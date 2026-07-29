@@ -1,0 +1,65 @@
+{
+  "claims": [
+    {
+      "claim": "The fresh fixed 16x4 INT8 MatVec simulation is bit-exact with the integer reference.",
+      "evidence": [
+        "stdout.log",
+        "correctness.json",
+        "waveform.vcd"
+      ],
+      "id": "G00-C01",
+      "label": "rtl_simulated",
+      "status": "supported"
+    },
+    {
+      "claim": "The defined completion polling interval is 65 cycles.",
+      "evidence": [
+        "stdout.log",
+        "counters.json",
+        "waveform.vcd"
+      ],
+      "id": "G00-C02",
+      "label": "rtl_simulated",
+      "status": "supported"
+    },
+    {
+      "claim": "The preserved legacy DE10-Lite records report 20/20 exact runs and an on-board internal counter of 65.",
+      "evidence": [
+        "raw_events.csv",
+        "legacy_data_manifest.json",
+        "known_differences.md"
+      ],
+      "id": "G00-C03",
+      "label": "physical_measured",
+      "status": "historical_provenance_incomplete"
+    },
+    {
+      "claim": "65 cycles / assumed 50 MHz equals 1.3 microseconds.",
+      "evidence": [
+        "raw_events.csv",
+        "known_differences.md"
+      ],
+      "id": "G00-C04",
+      "label": "modeled",
+      "status": "supported_but_not_used_as_measured_latency"
+    },
+    {
+      "claim": "Legacy pre/post file manifests are identical.",
+      "evidence": [
+        "correctness.json",
+        "legacy_hdl_manifest.json",
+        "legacy_data_manifest.json"
+      ],
+      "id": "G00-C05",
+      "label": "provenance",
+      "status": "supported"
+    }
+  ],
+  "prohibited_claims": [
+    "actual DDR3 effective bandwidth",
+    "projection-scale latency",
+    "end-to-end ONNX or LLM speedup",
+    "physical power or product performance"
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,48 @@
+{
+  "file_count": 8,
+  "files": [
+    {
+      "bytes": 2179,
+      "path": "BOARD_RUN_MANIFEST.md",
+      "sha256": "13359f5e6f62c26551c4a270e8ffe16c6b5b12f1fd6de660a8fb009bafb6cc75"
+    },
+    {
+      "bytes": 31141,
+      "path": "fpga_jtag_matvec.csv",
+      "sha256": "fda93476a2bd0cc9be9265bed54b5548b8ee5e962663679ae5759820bb295fb9"
+    },
+    {
+      "bytes": 0,
+      "path": "fpga_jtag_matvec_failure.csv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31141,
+      "path": "fpga_jtag_matvec_success.csv",
+      "sha256": "fda93476a2bd0cc9be9265bed54b5548b8ee5e962663679ae5759820bb295fb9"
+    },
+    {
+      "bytes": 1346,
+      "path": "fpga_jtag_summary.json",
+      "sha256": "9b48097489c52db350e1f41c1d3de6d6859abc2bc7d964e919288770d4b332cd"
+    },
+    {
+      "bytes": 1245,
+      "path": "fpga_jtag_summary.md",
+      "sha256": "6cf3830a5419f671f3874db80cdbd547aba47e3ce6c1e0d6099c403cf35f648e"
+    },
+    {
+      "bytes": 530,
+      "path": "jtag_stderr_20260701.txt",
+      "sha256": "0b51286dbc34155ec1063969aa8c48c0af930eaae98e76e45cfef68292146e79"
+    },
+    {
+      "bytes": 49380,
+      "path": "jtag_stdout_20260701.txt",
+      "sha256": "7e8a3ec6fa9efda2d1e33de73494850494cbbdab393923a5195e0d07f1b98d2f"
+    }
+  ],
+  "manifest_sha256": "c4fb90b69bad783110b63523ff063298279c07a7c8332ba3f80e3867129572dc",
+  "root": "/home/monad/develop/ai_accel/sllm-fpga-decode-accelerator/logs/jtag_cycle_counter_clean_rebuild_final",
+  "total_bytes": 116962
+}

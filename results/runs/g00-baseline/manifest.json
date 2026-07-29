@@ -1,0 +1,37 @@
+{
+  "board_data": "fpga_jtag_matvec.csv",
+  "expected_cycles": 65,
+  "expected_outputs": [
+    -271,
+    239,
+    287,
+    797
+  ],
+  "goal": "G00",
+  "inputs": [
+    {
+      "path": "src/main/scala/qk/DecodeMatVecInt8.scala",
+      "role": "rtl_source",
+      "sha256": "da528afdea6da88a2bc6e5925c8bd04ee7563703b20598491fde2d7bfe0eb23b"
+    },
+    {
+      "path": "src/test/scala/qk/DecodeMatVecInt8Sim.scala",
+      "role": "rtl_test",
+      "sha256": "670c016714c6d7b12195e430468cd99f909dec3731be7da90d8ca121c75a08b7"
+    },
+    {
+      "path": "fpga_jtag_matvec.csv",
+      "role": "historical_board_csv",
+      "sha256": "fda93476a2bd0cc9be9265bed54b5548b8ee5e962663679ae5759820bb295fb9"
+    }
+  ],
+  "legacy_data_root": "/home/monad/develop/ai_accel/sllm-fpga-decode-accelerator/logs/jtag_cycle_counter_clean_rebuild_final",
+  "legacy_hdl_root": "/home/monad/develop/ai_accel/sllm-fpga-decode-accelerator/hw/spinal",
+  "legacy_source": "src/main/scala/qk/DecodeMatVecInt8.scala",
+  "legacy_test": "src/test/scala/qk/DecodeMatVecInt8Sim.scala",
+  "license_status": "legacy repository has no root license; no legacy source is imported into the implementation tree",
+  "run_id": "g00-baseline",
+  "schema_version": 1,
+  "simulator_seed": 1947866326,
+  "workload": "16x4 INT8 MatVec"
+}

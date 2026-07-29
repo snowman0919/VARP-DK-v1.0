@@ -1,0 +1,4 @@
+evidence_type,runs,pass_count,cycles_mean,cycles_p50,cycles_p95,outputs,claim_scope
+physical measured,20,20,65,65.0,65,-271 239 287 797,DE10-Lite 16x4 primitive internal counter
+RTL simulated,1,1,65,65,65,-271 239 287 797,local SpinalHDL/Verilator 16x4 regression
+software reference,1,1,,,,-271 239 287 797,integer functional reference; no timing claim

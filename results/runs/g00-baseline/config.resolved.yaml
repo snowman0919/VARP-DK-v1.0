@@ -1,0 +1,12 @@
+goal: G00
+run_id: g00-baseline
+workload:
+  type: int8_matvec
+  input_dim: 16
+  output_dim: 4
+baseline:
+  expected_cycles: 65
+  simulator_seed: 1947866326
+claim_labels:
+  board_csv: physical measured
+  local_rerun: RTL simulated

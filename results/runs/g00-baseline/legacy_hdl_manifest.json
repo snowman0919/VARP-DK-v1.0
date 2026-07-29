@@ -1,0 +1,1748 @@
+{
+  "file_count": 348,
+  "files": [
+    {
+      "bytes": 647,
+      "path": "build.sbt",
+      "sha256": "57a4518f409d5128093a14bdd7f4c47a7c730c78d825345767dd719cf727d3ab"
+    },
+    {
+      "bytes": 284,
+      "path": "generated/De10LiteTop.lst",
+      "sha256": "c7817e297f0f8dcd7ef488fa05f29e6227d283f63bdfbaf7d80511f553ee63a3"
+    },
+    {
+      "bytes": 6029,
+      "path": "generated/De10LiteTop.v",
+      "sha256": "76f57ae1d17474bd3dc20d693826c522209510c68c726b9d1c7f937a0946b14e"
+    },
+    {
+      "bytes": 295,
+      "path": "generated/DecodeMatVecDemoTop.lst",
+      "sha256": "74c560e2798106d603a59396d603c5ceb03ae3eeabb1bda8a1b7663bf5f6e81e"
+    },
+    {
+      "bytes": 10353,
+      "path": "generated/DecodeMatVecDemoTop.v",
+      "sha256": "b8f54fcfc253c6225ffa2ed74ebbfd5be55826055ca6e63d0a50c7bff30ad090"
+    },
+    {
+      "bytes": 104,
+      "path": "generated/DecodeMatVecInt8_i16_o4.lst",
+      "sha256": "c63fe630def974ae97faa48d5268302eb422a5fe0f93a0f7cda4f461924d4488"
+    },
+    {
+      "bytes": 12665,
+      "path": "generated/DecodeMatVecInt8_i16_o4.v",
+      "sha256": "6509377d28245c15d468b51d02b5a0ccb74aaa00ab2e3449e50e4b6e9521a9ac"
+    },
+    {
+      "bytes": 31955,
+      "path": "generated/DecodeMatVecRegBank.v",
+      "sha256": "274eef57fda2b6389e6b959069bb1bde005750ae2e837ed092d195bf06a1c03d"
+    },
+    {
+      "bytes": 212,
+      "path": "generated/DotProductInt8SweepTop_dim128.lst",
+      "sha256": "3b6545ad12f6893fc499b888a928a4f8a693f08e79201657f16792a84986d1ff"
+    },
+    {
+      "bytes": 13672,
+      "path": "generated/DotProductInt8SweepTop_dim128.v",
+      "sha256": "abe147ca125fb6d3463091478cc11b108ac4098523a17bb8f8dfcc38d5a4abac"
+    },
+    {
+      "bytes": 210,
+      "path": "generated/DotProductInt8SweepTop_dim16.lst",
+      "sha256": "18cebcd00452f72dc9f0ca4c4f36782e72a6ebc436796c92beed6b778de03e4b"
+    },
+    {
+      "bytes": 2656,
+      "path": "generated/DotProductInt8SweepTop_dim16.v",
+      "sha256": "b200989ebf78ecec9c904a573631dc23107ca4a7322813287ca2809bda39b2fc"
+    },
+    {
+      "bytes": 210,
+      "path": "generated/DotProductInt8SweepTop_dim32.lst",
+      "sha256": "6eac5234bd04b914cbd01af4516c4ae31c4bc314c9f20b8995f3af841c7f763f"
+    },
+    {
+      "bytes": 4192,
+      "path": "generated/DotProductInt8SweepTop_dim32.v",
+      "sha256": "74ab449fa2c5a5bfc19391bee6b3fca08e8b152b193bb44ff42d5dab4feb89a2"
+    },
+    {
+      "bytes": 210,
+      "path": "generated/DotProductInt8SweepTop_dim64.lst",
+      "sha256": "4406bf5466acb8cada0aeb58d1be327d57652e8b4694f48a49745f4b284aba2f"
+    },
+    {
+      "bytes": 7264,
+      "path": "generated/DotProductInt8SweepTop_dim64.v",
+      "sha256": "45ccd72647fa48718765f160ceae473f306da76b8622e42545bb53e49eda4112"
+    },
+    {
+      "bytes": 102,
+      "path": "generated/DotProductInt8_dim128.lst",
+      "sha256": "68ac3c520b23862ff4a13f49b90f6fa3198f7c9d159b4f7ac6c2c9dfbeb01264"
+    },
+    {
+      "bytes": 25525,
+      "path": "generated/DotProductInt8_dim128.v",
+      "sha256": "470c3596422468faf2bb18e1d3407ecca2465bcf1e75a6a48c780ede50168af2"
+    },
+    {
+      "bytes": 101,
+      "path": "generated/DotProductInt8_dim16.lst",
+      "sha256": "5d113a7aba9bb713d853873c34d3afcbe7514d2a93a8b40efb80fe7f8c0b1da2"
+    },
+    {
+      "bytes": 4880,
+      "path": "generated/DotProductInt8_dim16.v",
+      "sha256": "d66eef66f630407bd26ce78d8b6f1c319f59f05fd5425a7f12964a0149e6da04"
+    },
+    {
+      "bytes": 101,
+      "path": "generated/DotProductInt8_dim32.lst",
+      "sha256": "26df92b658919281d6dd31c3f902321b910d2cca1210258b18e613bd212ec5a4"
+    },
+    {
+      "bytes": 7781,
+      "path": "generated/DotProductInt8_dim32.v",
+      "sha256": "91e5cf01453d822ba078e12928d5e249144aa2424fa82f1eb20a383a62bbeeb8"
+    },
+    {
+      "bytes": 101,
+      "path": "generated/DotProductInt8_dim64.lst",
+      "sha256": "3b490b559638f1b66f1d79ff14b3ad3cc34fa0603a48647563d299c3d7e02b9a"
+    },
+    {
+      "bytes": 13636,
+      "path": "generated/DotProductInt8_dim64.v",
+      "sha256": "e80d27334a6296694a8094abb3a8a11a56829aae63450179c681ce1e738775e4"
+    },
+    {
+      "bytes": 91,
+      "path": "generated/HexDisplay.lst",
+      "sha256": "8aaa4e17b1872cf9ea0b435eece4d33fce7f41b456673c5b0116f5922e5918aa"
+    },
+    {
+      "bytes": 1355,
+      "path": "generated/HexDisplay.v",
+      "sha256": "13be3aee591d1ac5691c38c25b605a44ed622d613417299523ef7b2f39654382"
+    },
+    {
+      "bytes": 398,
+      "path": "generated/JtagDecodeMatVecRegTop.lst",
+      "sha256": "a1038253f8e4b4573abfc95cb4226f5882cb4001d7d61a26e8ba5fc9f670f53c"
+    },
+    {
+      "bytes": 4068,
+      "path": "generated/JtagDecodeMatVecRegTop.v",
+      "sha256": "c717f2eadbab46579936e2681d3bd2fda4b26ea07c8fc775680cbed353230ec0"
+    },
+    {
+      "bytes": 593,
+      "path": "generated/README.md",
+      "sha256": "4590b1e484419ab7f4b3e94523f5c0a966bb7d3b56e7f755cd05363ac7a6f4cd"
+    },
+    {
+      "bytes": 469,
+      "path": "generated/UartDecodeMatVecTop.lst",
+      "sha256": "8e22f833322bbdbcf08853a27e6bda261bb26419bfa54735c59c7227ec2cb617"
+    },
+    {
+      "bytes": 37674,
+      "path": "generated/UartDecodeMatVecTop.v",
+      "sha256": "78aadb060ed008b0747546ffb4eb4c6c9e3a44eaa2623fdb912e8915c9b70e03"
+    },
+    {
+      "bytes": 2514,
+      "path": "generated/UartRx.v",
+      "sha256": "85928194bb96d4db63c669c1f058cbdb195188e691a15c5a0657ad355176ec45"
+    },
+    {
+      "bytes": 2310,
+      "path": "generated/UartTx.v",
+      "sha256": "a965be59ceebec047da1bad0967508a15298a3dc58abb1f9d8f208cbcb87d3d0"
+    },
+    {
+      "bytes": 1207560,
+      "path": "generated/simWorkspace/.cache/3faf36cd60fd94564b1272408e295346a715ec6a/verilator/verilator_8202933683362599830.so",
+      "sha256": "a86b34c9744397dc472879413442a55b607fccbbc7edbfde00b7bd2bae28cf8a"
+    },
+    {
+      "bytes": 1207560,
+      "path": "generated/simWorkspace/.cache/54ccf0f8f43e4ac24b23bcc1a1aa1d5dc1b3b441/verilator/verilator_6797588399043398591.so",
+      "sha256": "687a46dc8a7c4565f9d718c6f9d1be7b1e70858d203fbb48a06ffa8e82cb31e1"
+    },
+    {
+      "bytes": 1181440,
+      "path": "generated/simWorkspace/.cache/5f76c5437920a9e576417bcc7d319ef21929f1b2/verilator/verilator_9021166291241267634.so",
+      "sha256": "2a9ef7a0a8e90741cd8df7dadfb32643591392fb44945c5ed0bca762943bea9f"
+    },
+    {
+      "bytes": 1180472,
+      "path": "generated/simWorkspace/.cache/90821963635f66d7102e3ae5547b912cd9bf3616/verilator/verilator_6087618943139132950.so",
+      "sha256": "ec3a7fac49f55b43b2e4cd908c3785379928db976a6ec8bdbca9a2b5108474b0"
+    },
+    {
+      "bytes": 1207560,
+      "path": "generated/simWorkspace/.cache/9df3d200bbd65afd4069283f594c8ecd6237401e/verilator/verilator_6434674980372824094.so",
+      "sha256": "665e7450e26143702803420cbaa54fdf88aa0cfc43f382450b9a2f54a5e5aaa6"
+    },
+    {
+      "bytes": 1207536,
+      "path": "generated/simWorkspace/.cache/a98a8e7a7657dd5315e84f62708f9e98c6cb1ff5/verilator/verilator_544828458942537717.so",
+      "sha256": "25477fea7787314948f920c7131e4d0a7e9ccb2973bb5439bec79a0b6762e898"
+    },
+    {
+      "bytes": 1207560,
+      "path": "generated/simWorkspace/.cache/aec011d35a3e73fe24ddcaacd46e9c7c71d761c7/verilator/verilator_3139399831930838585.so",
+      "sha256": "1c0914889c2948d374dc6120885b82205507dbcb6f1decbab0466862c1b8e198"
+    },
+    {
+      "bytes": 1181440,
+      "path": "generated/simWorkspace/.cache/b82e1ffd5bffd7bbd67e5118ebec4e718dc2c55e/verilator/verilator_1446695130676148898.so",
+      "sha256": "e5697e070e407c86490bf5171399ae044328b0795cb400de834b481665b85145"
+    },
+    {
+      "bytes": 1207560,
+      "path": "generated/simWorkspace/.cache/dc80a539ddf6c021306f386f78e2b0834b6f4aa3/verilator/verilator_8710537287822166691.so",
+      "sha256": "3c7d4e38c08217cef35a678d962ac8410f9928d4ac2d966fc7c846317fc6b653"
+    },
+    {
+      "bytes": 1669080,
+      "path": "generated/simWorkspace/.cache/e13b7da999635f8221f918e4d0d17c42e69ad990/verilator/verilator_995713619404183952.so",
+      "sha256": "422c971c75df1e8b49f9e2f085fa2af436039bbf9168242acb39adb9e8cbf0cb"
+    },
+    {
+      "bytes": 12817,
+      "path": "generated/simWorkspace/DecodeMatVecInt8/rtl/DecodeMatVecInt8.v",
+      "sha256": "dae122b0eb5d265524c1b67a9da23540e80392401d1ab2217021222edf9f5993"
+    },
+    {
+      "bytes": 13586,
+      "path": "generated/simWorkspace/DecodeMatVecInt8/test/wave.vcd",
+      "sha256": "574196b883c03b06511d462ad4f6c56e5d883d115c847e57d24263352d6d6c64"
+    },
+    {
+      "bytes": 1180472,
+      "path": "generated/simWorkspace/DecodeMatVecInt8/verilator/verilator_6087618943139132950.so",
+      "sha256": "ec3a7fac49f55b43b2e4cd908c3785379928db976a6ec8bdbca9a2b5108474b0"
+    },
+    {
+      "bytes": 2400,
+      "path": "generated/simWorkspace/DecodeMatVecInt8/verilator/wrapper_verilator/VerilatorNative.class",
+      "sha256": "765d5715ea6eefb20c649a489558d324ddd71b763d248022af82dd12408e075c"
+    },
+    {
+      "bytes": 880,
+      "path": "generated/simWorkspace/DecodeMatVecInt8/verilatorScript.sh",
+      "sha256": "86cf492f3caaf55dda98ddbc9b2be0ffaffa832fe3088be82d069375083c9924"
+    },
+    {
+      "bytes": 139998,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_1/rtl/DecodeMatVecInt8.v",
+      "sha256": "b2081742d411c6ff261ff7fa15c90e2e211e71580d67e3bbeeb9da28b846c004"
+    },
+    {
+      "bytes": 132561,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_1/test/wave.vcd",
+      "sha256": "7669ed2dbb8c02fc0e8968b7ef959cf2e66a9f1e69d6fec88f3f1f446c8cbfb2"
+    },
+    {
+      "bytes": 1669080,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_1/verilator/verilator_995713619404183952.so",
+      "sha256": "422c971c75df1e8b49f9e2f085fa2af436039bbf9168242acb39adb9e8cbf0cb"
+    },
+    {
+      "bytes": 2385,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_1/verilator/wrapper_verilator/VerilatorNative.class",
+      "sha256": "80ac4a8dec53a5601f3c74120ada9e429c7c735cf64bc46464fe1b5736f0acc4"
+    },
+    {
+      "bytes": 880,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_1/verilatorScript.sh",
+      "sha256": "7456022430387856d6649706d438ad03d5f86bb81d3eba0214414ff901f35b55"
+    },
+    {
+      "bytes": 12447,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/rtl/DecodeMatVecInt8_i16_o4.v",
+      "sha256": "708778006a89576ac05c25c6039b03270a7c4fb3f9f94be6da753a5593984b74"
+    },
+    {
+      "bytes": 13589,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/test/wave.vcd",
+      "sha256": "f243669dea356ae86c9c8dae36b8650ba675ed440f5648666151a8a3742f5983"
+    },
+    {
+      "bytes": 1181440,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4",
+      "sha256": "2a9ef7a0a8e90741cd8df7dadfb32643591392fb44945c5ed0bca762943bea9f"
+    },
+    {
+      "bytes": 10523,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4.cpp",
+      "sha256": "17c20d5caf218068ce1ae4741c08eaf3babb9d241c989c747046ee13e3384c48"
+    },
+    {
+      "bytes": 401,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4.d",
+      "sha256": "5d67536de03b875408a2f8cade405c726a958a01a6638c2225f799e3752ce3c8"
+    },
+    {
+      "bytes": 6657,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4.h",
+      "sha256": "1185e66b1cd51afb77888186a0970b397d1b29a0f518781a37c0da32a3e478d0"
+    },
+    {
+      "bytes": 2709,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4.mk",
+      "sha256": "c5f345dd01aa76fdca465c048e02049333f3fbc0fde8749f9a1cfdc54c314916"
+    },
+    {
+      "bytes": 61488,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4.o",
+      "sha256": "52bd378a437dbd8c86f6498e79b7d7ab269d7a69605c42acab9691ca9e468783"
+    },
+    {
+      "bytes": 189802,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__ALL.a",
+      "sha256": "7cb249e1fc95d1cbf6fd35dd290cdc823502f4d83fb43fdcaa235424be988f47"
+    },
+    {
+      "bytes": 1284,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Syms.h",
+      "sha256": "fb0998ce291a15b52be1b49a7415ffe7a9f5a934171fe209a6e930193a6b6027"
+    },
+    {
+      "bytes": 971,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Syms__Slow.cpp",
+      "sha256": "61f426f68865a030036a2bf24686e74b1e518f677c8a196a6c2d84f3957f7eca"
+    },
+    {
+      "bytes": 116,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Syms__Slow.d",
+      "sha256": "0e4970603c9255c1ced200c93c9b617337078f274b52fcca6a8bddeba3dd9157"
+    },
+    {
+      "bytes": 20200,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Syms__Slow.o",
+      "sha256": "f90fa471119697582b71c3ca30bbdb508f03432690fc9b6a425ad3d962426fed"
+    },
+    {
+      "bytes": 351,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__TraceDecls__0__Slow.cpp",
+      "sha256": "f0a4a87ae013367cef34b08fea57886852cf6761d78319c1f043657ba8d390dc"
+    },
+    {
+      "bytes": 411,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__TraceDecls__0__Slow.d",
+      "sha256": "8fb5f2eb07d582b63cec4c1e21bde350aaabe4425e5274757a78052951fe36fd"
+    },
+    {
+      "bytes": 1600,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__TraceDecls__0__Slow.o",
+      "sha256": "adb9c2ae1aaba6f217b0ac7c811fcd89158ac7e87da665f928aad0c1b88d3e84"
+    },
+    {
+      "bytes": 7947,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Trace__0.cpp",
+      "sha256": "04414bb353da752dc9da99321b94149cb409cb0c55e8f76c51057b4795f68c6a"
+    },
+    {
+      "bytes": 425,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Trace__0.d",
+      "sha256": "7cbd743f40fecd85e39813a42cebfa3a4b2afec7a116789c6736bcb05cba6ee7"
+    },
+    {
+      "bytes": 20768,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Trace__0.o",
+      "sha256": "350de1cd5cee1ccc6d90d48e70d65cc2800fa4bb3ee6ba3149dd38a304df85da"
+    },
+    {
+      "bytes": 40974,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Trace__0__Slow.cpp",
+      "sha256": "862ed3d52a674d5e1d5bd466ae5fe0cf0e7bd9b043316e729c65468478558753"
+    },
+    {
+      "bytes": 437,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Trace__0__Slow.d",
+      "sha256": "c8aa4b8714cdab3c40ad4e8ed15ea85e1f0bdc48bf4007ba812165921cab9f41"
+    },
+    {
+      "bytes": 31928,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__Trace__0__Slow.o",
+      "sha256": "5142058ac5487e28d80c3c786ecc0dd38338e0c6de7ec61e6ecaa4efcf6ed9c5"
+    },
+    {
+      "bytes": 6655,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root.h",
+      "sha256": "ab6f31c36b69b9dfdb21048915e0bdf427caf172346cb2be59d1fb21ed0ad2cc"
+    },
+    {
+      "bytes": 46228,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__0.cpp",
+      "sha256": "ca9311c9b335c8664ad9a4a2eff80c0ab22441ccac0e192324682269e4915455"
+    },
+    {
+      "bytes": 121,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__0.d",
+      "sha256": "9c1b8e729ff419b8b73c26b1e03457181b2f6e9020c62e96d7fa741aa2305423"
+    },
+    {
+      "bytes": 16904,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__0.o",
+      "sha256": "c2936ad5b2d29ddfe7b79532a67e822f7309534c2e21adb28376193119e5fef7"
+    },
+    {
+      "bytes": 36191,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__0__Slow.cpp",
+      "sha256": "ff3c5c3400d3577b101be922f87e529279537f2a8e680ad64faa93c66cdbbc73"
+    },
+    {
+      "bytes": 133,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__0__Slow.d",
+      "sha256": "0b1e01831d199fe9b106511d1cda12e9e4eff90e23abed9676cef67e48c034e7"
+    },
+    {
+      "bytes": 18808,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__0__Slow.o",
+      "sha256": "009767fdbe40d80bff4f51aa3058bca24e793d2071820425d4e9a19e4612c155"
+    },
+    {
+      "bytes": 852,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__Slow.cpp",
+      "sha256": "362b50a799c20bf162bec183752448b7f8cffb5a29e3f240428ecd8bea96837a"
+    },
+    {
+      "bytes": 127,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__Slow.d",
+      "sha256": "6c893b12b85fbc5c3bc7d71d8a0e3298f7ca8d53f9349052010236c85ab7d686"
+    },
+    {
+      "bytes": 2224,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4___024root__Slow.o",
+      "sha256": "31ecf29ffffe2cc354af2a2032a12826a3221c8000ec9b6db572946f0d337b9d"
+    },
+    {
+      "bytes": 845,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__pch.h",
+      "sha256": "47ab4ef28cc009a7a7e87511fad4f051ff280e1c7c0aa4b9504814e27141c052"
+    },
+    {
+      "bytes": 693,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__pch.h.fast.d",
+      "sha256": "0456d56fba8be0fad429947ec97af0679aa767f08e7df9a62fc5ced8d90d49e8"
+    },
+    {
+      "bytes": 78781752,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__pch.h.fast.gch",
+      "sha256": "e0299befb1b0403c37b9ab4b6567c2665dc6420c8fc44363071848d187c94900"
+    },
+    {
+      "bytes": 693,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__pch.h.slow.d",
+      "sha256": "bf402eb2b0b5f56ca15b784716d989d793c0d02d5a496f28141938e6eb5bee31"
+    },
+    {
+      "bytes": 78781754,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__pch.h.slow.gch",
+      "sha256": "2af67c307eafa9590809c329f15a7ec021075c1eb072a20395fe08aada68944f"
+    },
+    {
+      "bytes": 18811,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__spinalWrapper.cpp",
+      "sha256": "cbc0396e65ecc9329d2d9b91fb365e5f682b9ec41384d45e21edfb28e3f3a650"
+    },
+    {
+      "bytes": 1258,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__spinalWrapper.d",
+      "sha256": "bbcd886dcf5db4bb398160a426a99d24336f82826b69301496cd6c04ddd701ab"
+    },
+    {
+      "bytes": 34432,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__spinalWrapper.o",
+      "sha256": "87cd20ee8a3117cbdad285b6b5d63864a58b6a3731a3c25e3daa38bf44638592"
+    },
+    {
+      "bytes": 1211,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__ver.d",
+      "sha256": "523379cbbdb6a0d829d67aa6f6363f683bdd1c697f7cf261a3dbbe3a2d348393"
+    },
+    {
+      "bytes": 3874,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4__verFiles.dat",
+      "sha256": "2c0034e2a02bbfdb2ff118996a000b6049c1d735aec1f179d1e3eeee7b93b46c"
+    },
+    {
+      "bytes": 1889,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/VDecodeMatVecInt8_i16_o4_classes.mk",
+      "sha256": "48071009cc6262a1f2c881aa2721349bd1d8de0c8597a29136c83b3449329301"
+    },
+    {
+      "bytes": 85,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/libcode.version",
+      "sha256": "09e20135e3ebc85542f6eae50fef7efc108e1883af439086b6af86ec80cb6aa7"
+    },
+    {
+      "bytes": 1261,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/verilated.d",
+      "sha256": "145a71d82ed6b00ec92a3dd293c3d23f854887e585bd20b86d3a80114b32d341"
+    },
+    {
+      "bytes": 1181040,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/verilated.o",
+      "sha256": "09a1a47644e075b262503798a8f5433925f4fda3a163cb6c9789c527b3849ff7"
+    },
+    {
+      "bytes": 753,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/verilated_threads.d",
+      "sha256": "7968a0eeda3230bd39410f5e10305be5ceefe55119526b9e1b1e4863edab34cb"
+    },
+    {
+      "bytes": 433920,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/verilated_threads.o",
+      "sha256": "8ea6b048027b76e70bf8455b2171bf9e47f8fe3e00c65338488afa3c69a36b33"
+    },
+    {
+      "bytes": 1178,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/verilated_vcd_c.d",
+      "sha256": "f7813319940fe613f3ca222d8b3f62fb18fe30bcd044c7443f13d80ffa6b850c"
+    },
+    {
+      "bytes": 542936,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/verilated_vcd_c.o",
+      "sha256": "ea08a40a29454f0ae1fdea2bf526a3e58d2feca6da133f563c0e46ba64f61574"
+    },
+    {
+      "bytes": 1181440,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/verilator_9021166291241267634.so",
+      "sha256": "2a9ef7a0a8e90741cd8df7dadfb32643591392fb44945c5ed0bca762943bea9f"
+    },
+    {
+      "bytes": 2407,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilator/wrapper_verilator/VerilatorNative.class",
+      "sha256": "f14351f66da99b4f1077074d6f9e767db1094a5e0eb8f70c876176e55dd65019"
+    },
+    {
+      "bytes": 901,
+      "path": "generated/simWorkspace/DecodeMatVecInt8_i16_o4/verilatorScript.sh",
+      "sha256": "47e6fcc0735b23cf58ac1deb18681e12be677cf9bdfa8d8815744ec50344f5dc"
+    },
+    {
+      "bytes": 45566,
+      "path": "generated/simWorkspace/DecodeMatVecRegBank/rtl/DecodeMatVecRegBank.v",
+      "sha256": "74ed3f328a50394e9f68762527cd1a58ade304c9a9b1035d66877c801a567119"
+    },
+    {
+      "bytes": 44018,
+      "path": "generated/simWorkspace/DecodeMatVecRegBank/test/wave.vcd",
+      "sha256": "453da5556509dd5288606d5e4b34aef271ffb28b6247aa0d550e8cbba85a5205"
+    },
+    {
+      "bytes": 1207536,
+      "path": "generated/simWorkspace/DecodeMatVecRegBank/verilator/verilator_544828458942537717.so",
+      "sha256": "25477fea7787314948f920c7131e4d0a7e9ccb2973bb5439bec79a0b6762e898"
+    },
+    {
+      "bytes": 2386,
+      "path": "generated/simWorkspace/DecodeMatVecRegBank/verilator/wrapper_verilator/VerilatorNative.class",
+      "sha256": "91a2caa6e38521325ec57fb619cbdba95674c5f0c9b28ff3fa570970d3334e38"
+    },
+    {
+      "bytes": 889,
+      "path": "generated/simWorkspace/DecodeMatVecRegBank/verilatorScript.sh",
+      "sha256": "ac5ea34206141bcb13488ff26eb923fbc9c763aa34689c9c9aeb397c47c66e7f"
+    },
+    {
+      "bytes": 12817,
+      "path": "generated/simWorkspace/tmp/job_1/DecodeMatVecInt8.v",
+      "sha256": "dae122b0eb5d265524c1b67a9da23540e80392401d1ab2217021222edf9f5993"
+    },
+    {
+      "bytes": 12447,
+      "path": "generated/simWorkspace/tmp/job_1/DecodeMatVecInt8_i16_o4.v",
+      "sha256": "708778006a89576ac05c25c6039b03270a7c4fb3f9f94be6da753a5593984b74"
+    },
+    {
+      "bytes": 45566,
+      "path": "generated/simWorkspace/tmp/job_1/DecodeMatVecRegBank.v",
+      "sha256": "74ed3f328a50394e9f68762527cd1a58ade304c9a9b1035d66877c801a567119"
+    },
+    {
+      "bytes": 139998,
+      "path": "generated/simWorkspace/tmp/job_2/DecodeMatVecInt8.v",
+      "sha256": "b2081742d411c6ff261ff7fa15c90e2e211e71580d67e3bbeeb9da28b846c004"
+    },
+    {
+      "bytes": 19,
+      "path": "project/build.properties",
+      "sha256": "83f6df600e7ddbf5031b6c88dba859d596be3de8f2da20d6f3983894bd44a4b9"
+    },
+    {
+      "bytes": 74,
+      "path": "project/plugins.sbt",
+      "sha256": "ed0e6ab67d5dfa582be5bbeca5d25e8fac91b129306e3bd1d5bda40bb4a5f6a8"
+    },
+    {
+      "bytes": 2354,
+      "path": "project/target/config-classes/$1a81b8444b8eb53205b8$.class",
+      "sha256": "057469c9a932de5ac2d210194dbe9c2a5e56bb9db533070e8f53f2fc302fc980"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$1a81b8444b8eb53205b8.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$1a81b8444b8eb53205b8.class",
+      "sha256": "240c7c4501cb36475882a3b7bd00148d7b80d310fe0dd1cb799bf7bdba733eb9"
+    },
+    {
+      "bytes": 2854,
+      "path": "project/target/config-classes/$1f37185626892cb873da$.class",
+      "sha256": "df73ef79b8eb25819ea424c7555fbdebea8ab2c02ef40b71b87b94f02cfd3648"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$1f37185626892cb873da.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$1f37185626892cb873da.class",
+      "sha256": "42c7b514ee16ec800716e63993301907d137ebdcf4b9cfa43cfd3bfbd57b76de"
+    },
+    {
+      "bytes": 2847,
+      "path": "project/target/config-classes/$3d29deb45bf9498b4b5d$.class",
+      "sha256": "aaf8c4245a59591361f2d2378fe529ce41e0a0c7034c161cc342d161128677d9"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$3d29deb45bf9498b4b5d.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$3d29deb45bf9498b4b5d.class",
+      "sha256": "c99c5a3b73eb60f8ed74d9127edba196b6b3ff2060bd27b1f5660ed9280cd0c0"
+    },
+    {
+      "bytes": 812,
+      "path": "project/target/config-classes/$46a41445cf20004ab1ae$.class",
+      "sha256": "7ac1a26cf625d63bf7ece8938ad1975d9719599cbaee539bdbe7b1c44249a675"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/config-classes/$46a41445cf20004ab1ae.cache",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 609,
+      "path": "project/target/config-classes/$46a41445cf20004ab1ae.class",
+      "sha256": "f91bc4dd5e70ab628726f7606c9941a28c29d64334ae0efa93889ac97abd061e"
+    },
+    {
+      "bytes": 2866,
+      "path": "project/target/config-classes/$67202fdc5ac558fa0bb7$.class",
+      "sha256": "84ea7e5172852c1d7902290eb425cafd4adeaf5c946f18ef2df170370dd70f03"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$67202fdc5ac558fa0bb7.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$67202fdc5ac558fa0bb7.class",
+      "sha256": "d59e62541ea3748bcf7214e485697db7c87c9a75e625490420188929c46967fe"
+    },
+    {
+      "bytes": 1799,
+      "path": "project/target/config-classes/$8aebf93a26fd18af4e51$.class",
+      "sha256": "cd88930b77bc4bad57872231082cc4f35d30079a967bf8447676c3fda2cf76a9"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$8aebf93a26fd18af4e51.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$8aebf93a26fd18af4e51.class",
+      "sha256": "53db97bbaafa544d7a1abccf3a286541e76b447574836b39771191ff8aab29f1"
+    },
+    {
+      "bytes": 4214,
+      "path": "project/target/config-classes/$93d08edda07c834be2bf$.class",
+      "sha256": "3dd951f691be06f950865c92c31e8b8f686bbee825519c9d3c8276365c588521"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$93d08edda07c834be2bf.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$93d08edda07c834be2bf.class",
+      "sha256": "cf31362b2b482b31bc3182c3cae90a56227eacb77f2d74db9ed5a7708480c52d"
+    },
+    {
+      "bytes": 2858,
+      "path": "project/target/config-classes/$a34433374b028f7f4f30$.class",
+      "sha256": "78529acddd5d3bc47f58d7587d7b27cb7b5a7538e197a20287612c6bcc05c393"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$a34433374b028f7f4f30.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$a34433374b028f7f4f30.class",
+      "sha256": "62ff41d354a607b157a3982f96e573c7601ae976fa54bc07838702f2749dbb4a"
+    },
+    {
+      "bytes": 2864,
+      "path": "project/target/config-classes/$aa91d911d3716b202393$.class",
+      "sha256": "cbf177c4afbf88f68a967667172a24c9f91e57583340a8035b3070c20442b44e"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$aa91d911d3716b202393.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$aa91d911d3716b202393.class",
+      "sha256": "77fca207dc32941711560d157013c622180a30b1cd350722b3c4470e677f47b1"
+    },
+    {
+      "bytes": 3132,
+      "path": "project/target/config-classes/$c8dfaccc7445f87f773d$.class",
+      "sha256": "52304feb4cb04896d257fd0e5b1ac403aafd76a4a4d785d1e454f9d66b5c8758"
+    },
+    {
+      "bytes": 21,
+      "path": "project/target/config-classes/$c8dfaccc7445f87f773d.cache",
+      "sha256": "8965325a75a6baf31c19c90bdd3f095c821dd7014b6c3c2726a8725f735b0678"
+    },
+    {
+      "bytes": 672,
+      "path": "project/target/config-classes/$c8dfaccc7445f87f773d.class",
+      "sha256": "2a89dda22944a958d599683efa868232fe83a031f25493c98ad39ce8eb76e0db"
+    },
+    {
+      "bytes": 12,
+      "path": "project/target/scala-2.12/sbt-1.0/sync/copy-resource",
+      "sha256": "a1d0fdb6702974a0f134b6bc64d1a1a4923dd922f0cdb165de904051de6798aa"
+    },
+    {
+      "bytes": 11,
+      "path": "project/target/scala-2.12/sbt-1.0/update/update_cache_2.12/inputs",
+      "sha256": "18aefdb9de8f7cd259ca4b3665350226f3346282854e5816eaaef1da59a77b14"
+    },
+    {
+      "bytes": 19395,
+      "path": "project/target/scala-2.12/sbt-1.0/update/update_cache_2.12/output",
+      "sha256": "d360ef6f1154f1fd1ddc3cfc91f66e35b3cf465a9e2cfa89545cc20b32fac373"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/_global/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/_global/csrLogger/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/csrConfiguration/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/csrProject/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 10,
+      "path": "project/target/streams/_global/dependencyPositions/_global/streams/update_cache_2.12/input_dsp",
+      "sha256": "1ae26288ca349c26fab65e6f0e96c76fcc76d1365de7be51d9746d8fecb0f82a"
+    },
+    {
+      "bytes": 450,
+      "path": "project/target/streams/_global/dependencyPositions/_global/streams/update_cache_2.12/output_dsp",
+      "sha256": "0c52dec46fede48514ff46e3e007c701c7d6b3204ef6faea188390f7f065ab6c"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/ivyConfiguration/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/ivySbt/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/moduleSettings/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/projectDescriptors/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/_global/scalaCompilerBridgeScope/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 332,
+      "path": "project/target/streams/_global/update/_global/streams/out",
+      "sha256": "dddf579d4f2219ca84202ec5c8d3d6431cf0eafff135d060a8dd4ac02e8c8fa5"
+    },
+    {
+      "bytes": 186,
+      "path": "project/target/streams/compile/_global/_global/compileOutputs/previous",
+      "sha256": "e744835312e5680df9ea777761d97f2d6029a7c9dc3bd0549982296f251bc6c2"
+    },
+    {
+      "bytes": 2,
+      "path": "project/target/streams/compile/_global/_global/discoveredMainClasses/data",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/compile/bspReporter/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/compile/compile/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/compile/compileIncremental/_global/streams/export",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 397,
+      "path": "project/target/streams/compile/compileIncremental/_global/streams/out",
+      "sha256": "1d693ccc13f700222603202b08782f352109f37d3f20d7889dfac17edc4da498"
+    },
+    {
+      "bytes": 43,
+      "path": "project/target/streams/compile/copyResources/_global/streams/out",
+      "sha256": "da3b2b55d682072e708508885c7842c7cc868d4432f605bfedca2b5e072c1f0f"
+    },
+    {
+      "bytes": 7738,
+      "path": "project/target/streams/compile/dependencyClasspath/_global/streams/export",
+      "sha256": "8e2f12f4aab3daa73e95c335185ffbe20b4ce620bd3b5c0ca5ed421aaed61e1c"
+    },
+    {
+      "bytes": 110,
+      "path": "project/target/streams/compile/exportedProducts/_global/streams/export",
+      "sha256": "c01220c8601a32063c37bc4571555d51eb5e1dedbd3a9d0044ee2bfa66f7f575"
+    },
+    {
+      "bytes": 7738,
+      "path": "project/target/streams/compile/externalDependencyClasspath/_global/streams/export",
+      "sha256": "8e2f12f4aab3daa73e95c335185ffbe20b4ce620bd3b5c0ca5ed421aaed61e1c"
+    },
+    {
+      "bytes": 608,
+      "path": "project/target/streams/compile/incOptions/_global/streams/out",
+      "sha256": "a60784a3d896a7e136f188959b750998a41a4d07b494499598a95757604a7dba"
+    },
+    {
+      "bytes": 1,
+      "path": "project/target/streams/compile/internalDependencyClasspath/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/compile/internalDependencyClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7738,
+      "path": "project/target/streams/compile/managedClasspath/_global/streams/export",
+      "sha256": "8e2f12f4aab3daa73e95c335185ffbe20b4ce620bd3b5c0ca5ed421aaed61e1c"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/compile/scalacOptions/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "project/target/streams/compile/unmanagedClasspath/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/compile/unmanagedClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "project/target/streams/compile/unmanagedJars/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 7848,
+      "path": "project/target/streams/runtime/dependencyClasspath/_global/streams/export",
+      "sha256": "559ce2978d11e613f709ec37a599189ba4b7471b56afcbe025aae4642dd44a96"
+    },
+    {
+      "bytes": 110,
+      "path": "project/target/streams/runtime/exportedProducts/_global/streams/export",
+      "sha256": "c01220c8601a32063c37bc4571555d51eb5e1dedbd3a9d0044ee2bfa66f7f575"
+    },
+    {
+      "bytes": 7738,
+      "path": "project/target/streams/runtime/externalDependencyClasspath/_global/streams/export",
+      "sha256": "eb67a3d134babec28e0644acd92b0d90f0c053b1ce73f2ec9af9e04b4838e699"
+    },
+    {
+      "bytes": 7848,
+      "path": "project/target/streams/runtime/fullClasspath/_global/streams/export",
+      "sha256": "559ce2978d11e613f709ec37a599189ba4b7471b56afcbe025aae4642dd44a96"
+    },
+    {
+      "bytes": 110,
+      "path": "project/target/streams/runtime/internalDependencyClasspath/_global/streams/export",
+      "sha256": "c01220c8601a32063c37bc4571555d51eb5e1dedbd3a9d0044ee2bfa66f7f575"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/runtime/internalDependencyClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7738,
+      "path": "project/target/streams/runtime/managedClasspath/_global/streams/export",
+      "sha256": "eb67a3d134babec28e0644acd92b0d90f0c053b1ce73f2ec9af9e04b4838e699"
+    },
+    {
+      "bytes": 1,
+      "path": "project/target/streams/runtime/unmanagedClasspath/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 0,
+      "path": "project/target/streams/runtime/unmanagedClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "project/target/streams/runtime/unmanagedJars/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 2701,
+      "path": "src/main/scala/qk/De10LiteTop.scala",
+      "sha256": "04f8f22231a01bdc8a1d8ffdc348c62b5890a98ed03e1fb4b66ee9f09b5b2ec1"
+    },
+    {
+      "bytes": 3035,
+      "path": "src/main/scala/qk/DecodeMatVecDemoTop.scala",
+      "sha256": "db010e4a8f76ec0a13e824424e1b8d9631e67db9a19db2b9a87d8a6047a4ba2c"
+    },
+    {
+      "bytes": 4581,
+      "path": "src/main/scala/qk/DecodeMatVecInt8.scala",
+      "sha256": "da528afdea6da88a2bc6e5925c8bd04ee7563703b20598491fde2d7bfe0eb23b"
+    },
+    {
+      "bytes": 6430,
+      "path": "src/main/scala/qk/DecodeMatVecRegBank.scala",
+      "sha256": "f1b6f99781f264fc6e2a6f9f0181e22f2be48465f7b37d26d92ebc9a8230133b"
+    },
+    {
+      "bytes": 4402,
+      "path": "src/main/scala/qk/DotProductInt8.scala",
+      "sha256": "84274ca279ca2df3cc9bc1c91711d6099df7d3ecc8abd4a06e568ea4488560c3"
+    },
+    {
+      "bytes": 1113,
+      "path": "src/main/scala/qk/DotProductInt8SweepTop.scala",
+      "sha256": "8e60c71b0e643e7102bc2bf969916b4781c87fa71609a66ae1e2f3080a6ca370"
+    },
+    {
+      "bytes": 1512,
+      "path": "src/main/scala/qk/GenerateVerilog.scala",
+      "sha256": "f189f6e9c68ec14267b5dd71fa6b6f56c1934a3fe48a6b2ae7c9c0210735c925"
+    },
+    {
+      "bytes": 1015,
+      "path": "src/main/scala/qk/HexDisplay.scala",
+      "sha256": "17fb2e4750c28a03d24a28aa2d40ff56d7bee7d93abb27570dcf6c07a9778248"
+    },
+    {
+      "bytes": 2163,
+      "path": "src/main/scala/qk/JtagDecodeMatVecRegTop.scala",
+      "sha256": "84b3b35bf0932a4cd2b53a336f040dbf8be243f5e9e0139731fbd3e686e804c5"
+    },
+    {
+      "bytes": 8469,
+      "path": "src/main/scala/qk/UartDecodeMatVecTop.scala",
+      "sha256": "fc9a025a0d10713a710011fcd0b10eaf525c1ce252376867f16a892aefc57061"
+    },
+    {
+      "bytes": 392,
+      "path": "src/main/scala/qk/UartPacketParser.scala",
+      "sha256": "d11a1e0c5bc05d066166936c08b84a5ef787664bcb887261c9812166817feb05"
+    },
+    {
+      "bytes": 1753,
+      "path": "src/main/scala/qk/UartRx.scala",
+      "sha256": "e920e7e92cf97462d03ae21cbeb4b596e232ae2c7c423fa2c4c9ab4f4fa8c320"
+    },
+    {
+      "bytes": 1650,
+      "path": "src/main/scala/qk/UartTx.scala",
+      "sha256": "ee9abe17bbe94933efce26c7a16a6a28f46f0b4023445229bdc323b28ce0dc5c"
+    },
+    {
+      "bytes": 3187,
+      "path": "src/test/scala/qk/DecodeMatVecInt8Sim.scala",
+      "sha256": "670c016714c6d7b12195e430468cd99f909dec3731be7da90d8ca121c75a08b7"
+    },
+    {
+      "bytes": 4720,
+      "path": "src/test/scala/qk/DecodeMatVecRegBankSim.scala",
+      "sha256": "dc27e79b9fa06fbaafe102f54e975b78b93ea512ba66698cb841dc3222229f77"
+    },
+    {
+      "bytes": 2672,
+      "path": "src/test/scala/qk/DotProductInt8DimSweepSim.scala",
+      "sha256": "3b783325f8931756de99ba6ba8f058052fe099f259ea9f76b2f91989372c6488"
+    },
+    {
+      "bytes": 1371,
+      "path": "src/test/scala/qk/DotProductInt8Sim.scala",
+      "sha256": "17a0f802977aca99f246849a6c5c2db9586d41db8d93d41dbb28c219bcc23d2d"
+    },
+    {
+      "bytes": 2648,
+      "path": "target/scala-2.12/classes/qk/De10LiteTop$$anon$1.class",
+      "sha256": "0ca908dbae719fbe6bb7a9b6718191b15c373847ebf176cb15a59c4f3570b194"
+    },
+    {
+      "bytes": 29672,
+      "path": "target/scala-2.12/classes/qk/De10LiteTop$$anon$2.class",
+      "sha256": "998f9f121181c7d212283bab295d98ea93518689c4dbb6ad3934a69905ee081d"
+    },
+    {
+      "bytes": 6008,
+      "path": "target/scala-2.12/classes/qk/De10LiteTop.class",
+      "sha256": "c14fa6470e50dc63aac964d907a87dd48cfefac87e7d6226771b4b2e9c3c4baf"
+    },
+    {
+      "bytes": 2696,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecDemoTop$$anon$1.class",
+      "sha256": "70493646b180ff312c30474699e97d814e63f6d7835fc4cfbcab1f5afd1cbcba"
+    },
+    {
+      "bytes": 29917,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecDemoTop$$anon$2.class",
+      "sha256": "0829c1b90a41718fc9585cc099b7b63cd6c69db6480da489743d6239ec1fefdc"
+    },
+    {
+      "bytes": 6167,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecDemoTop.class",
+      "sha256": "89bcf7b8bc790f1c5215f08e73f1be0f276aac9b2ec647c6554fce06a22de951"
+    },
+    {
+      "bytes": 4332,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecInt8$$anon$1.class",
+      "sha256": "d16aee7d1f8a0a16557d1b408a3e4367426bf1975bc45951c0be03fa2295dd32"
+    },
+    {
+      "bytes": 1585,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecInt8$.class",
+      "sha256": "3c6fba032b13c9a294cc5c93f411da413c49dc70e1853f1e4cbfcdfcda2d7bf3"
+    },
+    {
+      "bytes": 16950,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecInt8.class",
+      "sha256": "60db96e88628420f5ff9539fd66543b2ff1e86369d1c4eafc81ecfe473bd378d"
+    },
+    {
+      "bytes": 3246,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecInt8Config$.class",
+      "sha256": "7e40d3bf755afb511165b17e5b8dd546bd566cbc78161dce59fc705318485057"
+    },
+    {
+      "bytes": 9420,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecInt8Config.class",
+      "sha256": "2a7bf94bbcccfafd9fa52025a4a3a73c8450870e98a24cf8bc21ffac2a04fab4"
+    },
+    {
+      "bytes": 936,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecInt8Demo.class",
+      "sha256": "8f555c78f0bcf144433411a2b334ca82527bcc879fec5143447bea0983efe3c6"
+    },
+    {
+      "bytes": 6632,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecInt8Stimulus$.class",
+      "sha256": "e71439375b146de37f398e49bdfb968e897f323fc5da0a791e36d9d2c6771375"
+    },
+    {
+      "bytes": 1605,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecInt8Stimulus.class",
+      "sha256": "f196390dfdc9f2dacccbb9a8ee0a5c58ec8b251727e6759921621ab50c37d1ff"
+    },
+    {
+      "bytes": 2728,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecRegBank$$anon$1.class",
+      "sha256": "f5652298a62c6d0c0e452307ae3941762e8e35a7fc889aaae4f790a3b593ae87"
+    },
+    {
+      "bytes": 633,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecRegBank$.class",
+      "sha256": "293f3841b1fe6b38369ec883cefd3e16b3b5f85d7736c2bc018ebc8ae02c9c5e"
+    },
+    {
+      "bytes": 34177,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecRegBank.class",
+      "sha256": "95bfed617343d54fc281750773384bc031d84e458aef379ec311f646215faae6"
+    },
+    {
+      "bytes": 2152,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecRegMap$.class",
+      "sha256": "aa176cd4adb93628ff1e69a98766abf81f60f6a7eeb7c0c3067a1ec4352f0619"
+    },
+    {
+      "bytes": 1939,
+      "path": "target/scala-2.12/classes/qk/DecodeMatVecRegMap.class",
+      "sha256": "356cefce8eedb0ffa1d47a18fe4dd664d8d6ce608f3123db16f2009785d67432"
+    },
+    {
+      "bytes": 3797,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8$$anon$1.class",
+      "sha256": "6a029e0db7da798d17212b764a3450a260c481fb568232542bc42ca672e1d620"
+    },
+    {
+      "bytes": 758,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8$.class",
+      "sha256": "47d2583c1124f337f30027844d6c31b3d8561d0f4cac819cb82d967663a256e2"
+    },
+    {
+      "bytes": 12434,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8.class",
+      "sha256": "8a0bd9f441040afd52f478ca59b3c522fab757521ea9e9eaf087c2061cd0325d"
+    },
+    {
+      "bytes": 2589,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Config$.class",
+      "sha256": "672c1897d04c62b0d950dd0c5a57415037bddaf626cd075000d0be03ba9b0b1b"
+    },
+    {
+      "bytes": 7241,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Config.class",
+      "sha256": "a3ba55ad4aac84722828ce9564f0fa4335a779816bc5c7b04063bab7aa1e0718"
+    },
+    {
+      "bytes": 556,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Dim128.class",
+      "sha256": "6fd1b501e1ef2461ec4bdd548735e82b2557750b50ae593014358d8f956b4da6"
+    },
+    {
+      "bytes": 552,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Dim16.class",
+      "sha256": "fbb29a237860d8753602122ef20d3e3b68baea3a9a3da0ce276100a1985db972"
+    },
+    {
+      "bytes": 552,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Dim32.class",
+      "sha256": "59ddb0abf29225bce560f25c63b25fd66a8f4232b0966840a945991ce96199e0"
+    },
+    {
+      "bytes": 552,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Dim64.class",
+      "sha256": "d766a56176a18130a7c91d7a7749360b1dc0ecadf720f1ae26722adf1261ea8c"
+    },
+    {
+      "bytes": 1009,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Named.class",
+      "sha256": "b41248cc4afc694fea14e7bc4beefc5bb29b3de4ebb2d1f6f0b816116510adc5"
+    },
+    {
+      "bytes": 7232,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Stimulus$.class",
+      "sha256": "e8086072d4b907942f30b7729396a8e4368efa76e47011adc783ef95b4676ebe"
+    },
+    {
+      "bytes": 1552,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Stimulus.class",
+      "sha256": "2d838ab4c5a946e0485af1d6b8df55fdba69d1ecb364a39e9dc9abfdc0f93a9a"
+    },
+    {
+      "bytes": 3713,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Sweep$.class",
+      "sha256": "a074baebe19b7eb3049c4e439103d6836001e62248c5224e1392b078a4fd9937"
+    },
+    {
+      "bytes": 1415,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8Sweep.class",
+      "sha256": "4b4fc7b8999fabb147bde836193c9b980fe4847ed8f0f75dcc03b481bbbd36c2"
+    },
+    {
+      "bytes": 2035,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8SweepTop$$anon$1.class",
+      "sha256": "94a97332ef2abd1bf424691f498e4a6314899fb2bcd6bd66a0488ec6a10eb2ef"
+    },
+    {
+      "bytes": 8409,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8SweepTop$$anon$2.class",
+      "sha256": "d45f9c1f75a5b5055808ca577a0cad58dc38f5a8e5f8ccb5194f42f3b396d791"
+    },
+    {
+      "bytes": 10540,
+      "path": "target/scala-2.12/classes/qk/DotProductInt8SweepTop.class",
+      "sha256": "6efbfb64f4319aebeaeb0a50fd8f006f42ac9554a14fe2cebd26e4ad8c7cdfb4"
+    },
+    {
+      "bytes": 10901,
+      "path": "target/scala-2.12/classes/qk/GenerateVerilog$.class",
+      "sha256": "e77dd76ae2ec297986df82738374a7cf137d2ae59b0afd72deae150d2a3bef8e"
+    },
+    {
+      "bytes": 743,
+      "path": "target/scala-2.12/classes/qk/GenerateVerilog.class",
+      "sha256": "d5ee75e06b57ff7aa8d60872ebbd750d9ed2c1dcc45637b02e757084f23e982e"
+    },
+    {
+      "bytes": 1372,
+      "path": "target/scala-2.12/classes/qk/HexDisplay$$anon$1.class",
+      "sha256": "6391144e33c2b1baed8e91e7269accecf1f4f29892e7f592cdbe26e890386860"
+    },
+    {
+      "bytes": 14657,
+      "path": "target/scala-2.12/classes/qk/HexDisplay.class",
+      "sha256": "7dd5ac0857cfef35fab94f3c369e647d7feb8b6332215c6bf2ab9b8d601fe559"
+    },
+    {
+      "bytes": 3548,
+      "path": "target/scala-2.12/classes/qk/JtagDecodeMatVecRegTop$$anon$1.class",
+      "sha256": "f5953d206352b9387d49ad34af2e4db62284f28892ba93cf36f8d8c2a9a55b49"
+    },
+    {
+      "bytes": 30552,
+      "path": "target/scala-2.12/classes/qk/JtagDecodeMatVecRegTop$$anon$2.class",
+      "sha256": "a165a8fc3dfe05dc995c625a8f27c8c026f4bbd5b2b78dd5a78b3cd14cd79c44"
+    },
+    {
+      "bytes": 5789,
+      "path": "target/scala-2.12/classes/qk/JtagDecodeMatVecRegTop.class",
+      "sha256": "866b745f1c24bd1004eb575980fd8575a473ac28a6d32552fcf32c9694cde831"
+    },
+    {
+      "bytes": 2966,
+      "path": "target/scala-2.12/classes/qk/UartDecodeMatVecTop$$anon$1.class",
+      "sha256": "c273f6357024e592907789d25773904061cff73f12d5dab5b1611def9bc9dc1b"
+    },
+    {
+      "bytes": 58682,
+      "path": "target/scala-2.12/classes/qk/UartDecodeMatVecTop$$anon$2.class",
+      "sha256": "04c413846b773c7f57913df6a5df86e1ed4c28edee46d729a3dbdd1498e5fe28"
+    },
+    {
+      "bytes": 623,
+      "path": "target/scala-2.12/classes/qk/UartDecodeMatVecTop$.class",
+      "sha256": "ce2d7d9347edb54b6dfcc51a5ddb6678620fd5e668785b2e9b06d4142c2c5a1d"
+    },
+    {
+      "bytes": 7306,
+      "path": "target/scala-2.12/classes/qk/UartDecodeMatVecTop.class",
+      "sha256": "40a8cf6dd11d6ee2de9287eb804ca5db2172ee24b5ffb1e53a1b189f2d1759c0"
+    },
+    {
+      "bytes": 1936,
+      "path": "target/scala-2.12/classes/qk/UartPacketProtocol$.class",
+      "sha256": "cd8f854f44e476f23100a0e3f53dd2763c8f6fbb04a7321ba94215bfa53d45d6"
+    },
+    {
+      "bytes": 1969,
+      "path": "target/scala-2.12/classes/qk/UartPacketProtocol.class",
+      "sha256": "521662b41e3b0e64b7eed2f929e2737a8bed36dc343ddcc55870988104a71309"
+    },
+    {
+      "bytes": 1833,
+      "path": "target/scala-2.12/classes/qk/UartRx$$anon$1.class",
+      "sha256": "fd1352ee12a5fa4dfdf74659a548e714e9ce49937cfdc60c144bfd7d10ede77f"
+    },
+    {
+      "bytes": 584,
+      "path": "target/scala-2.12/classes/qk/UartRx$.class",
+      "sha256": "5dc37431a68ac8ef7070559a3011eb8cf7f0ec6f29eedc0ed32c3659b0dac49b"
+    },
+    {
+      "bytes": 15093,
+      "path": "target/scala-2.12/classes/qk/UartRx.class",
+      "sha256": "35d02cfb3edf43d40736a1cb6fae4a69cd0bf2c1c05a3deb0477d31745850597"
+    },
+    {
+      "bytes": 1954,
+      "path": "target/scala-2.12/classes/qk/UartTx$$anon$1.class",
+      "sha256": "91221bf4410198007ee4f48905ac725f3f4784256bfabff233a1104c6499a27b"
+    },
+    {
+      "bytes": 584,
+      "path": "target/scala-2.12/classes/qk/UartTx$.class",
+      "sha256": "fcc3b4bc53a1ef2fc5db7173ad399d227bf256d9652e065440fc95cae38574d6"
+    },
+    {
+      "bytes": 13406,
+      "path": "target/scala-2.12/classes/qk/UartTx.class",
+      "sha256": "8071a54ceb1fce901ee83ca21e31d33d57ce4e4244bc8e1b7e2027523a1fc901"
+    },
+    {
+      "bytes": 159298,
+      "path": "target/scala-2.12/spinal_2.12-0.1.0.jar",
+      "sha256": "74194521037b05de382355e1d24027fa2f901d2e53a3b3991ba45b3e9fb03725"
+    },
+    {
+      "bytes": 12,
+      "path": "target/scala-2.12/sync/copy-resource",
+      "sha256": "a1d0fdb6702974a0f134b6bc64d1a1a4923dd922f0cdb165de904051de6798aa"
+    },
+    {
+      "bytes": 20121,
+      "path": "target/scala-2.12/test-classes/qk/DecodeMatVecInt8Sim.class",
+      "sha256": "fc5f2364ffdffcb0b9b443868df36298432f45c320f05e9f8a7515466e5fafe3"
+    },
+    {
+      "bytes": 24756,
+      "path": "target/scala-2.12/test-classes/qk/DecodeMatVecRegBankSim.class",
+      "sha256": "231da3e1f8933ff4c51610b1d2468465370d109718da35853de72f3ab4f9737a"
+    },
+    {
+      "bytes": 18571,
+      "path": "target/scala-2.12/test-classes/qk/DotProductInt8DimSweepSim.class",
+      "sha256": "e3c9bac0c1e53f529f0268fd1717565b12f4ee0f9a40c99f321db6115ae637fa"
+    },
+    {
+      "bytes": 13218,
+      "path": "target/scala-2.12/test-classes/qk/DotProductInt8Sim.class",
+      "sha256": "e521bc980beb6543ba9bc228739e6ed998ce3edf7a80fb4942db7404ce728920"
+    },
+    {
+      "bytes": 12,
+      "path": "target/scala-2.12/test-sync/copy-resource",
+      "sha256": "a1d0fdb6702974a0f134b6bc64d1a1a4923dd922f0cdb165de904051de6798aa"
+    },
+    {
+      "bytes": 18184,
+      "path": "target/scala-2.12/test-zinc/inc_compile_2.12.zip",
+      "sha256": "eefee35e3fb47a96f0ad4e7a05fee88248a5510f5b8a0c1ebb7f2b676c30e3a6"
+    },
+    {
+      "bytes": 9,
+      "path": "target/scala-2.12/update/update_cache_2.12/inputs",
+      "sha256": "2bae62c4c34613bcd27cc4d4ae0c82aa905cdbe583dac4823fa8cef6447f4fb0"
+    },
+    {
+      "bytes": 158358,
+      "path": "target/scala-2.12/update/update_cache_2.12/output",
+      "sha256": "1762cb0c699b21ba13b520e6664c387aeed46907c21e9228cc6f34a5231d95ca"
+    },
+    {
+      "bytes": 37716,
+      "path": "target/scala-2.12/zinc/inc_compile_2.12.zip",
+      "sha256": "d1e08e5c13d78eaa36a75121d1c1b1f824138ff6280c7ee2a401f465f82469fe"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/_global/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/_global/csrLogger/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/csrConfiguration/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/csrProject/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 10,
+      "path": "target/streams/_global/dependencyPositions/_global/streams/update_cache_2.12/input_dsp",
+      "sha256": "5538e45336bf4db4930ddd6a039d91d0d4716fa7305a18b217811ff75b114791"
+    },
+    {
+      "bytes": 3176,
+      "path": "target/streams/_global/dependencyPositions/_global/streams/update_cache_2.12/output_dsp",
+      "sha256": "c7a16cc0bedc05003ef5a7c90ebf97254c3cff1214f0769f14b2d0a02cd07726"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/ivyConfiguration/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/ivySbt/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/moduleSettings/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/projectDescriptors/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/_global/scalaCompilerBridgeScope/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 100,
+      "path": "target/streams/_global/update/_global/streams/out",
+      "sha256": "2e0768f7faa390dc6845d98cc72c49c0d489d3ef3d64798d7e68914f2ae1a427"
+    },
+    {
+      "bytes": 7075,
+      "path": "target/streams/compile/_global/_global/compileOutputs/previous",
+      "sha256": "18f0d1a79038fb09349e39a4ba714de0ed22ac59358e05d4adc0f580fce3ac26"
+    },
+    {
+      "bytes": 22,
+      "path": "target/streams/compile/_global/_global/discoveredMainClasses/data",
+      "sha256": "a9bb526b703b425817e65f0fb5eec1d41def46c9b541fdd94603d59f1b43a7e2"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/compile/bspReporter/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 354,
+      "path": "target/streams/compile/compile/_global/streams/out",
+      "sha256": "ca778d4dd75355487d87415bc09bcd261e61b5e294d58642158cfc8ce74db2df"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/compile/compileIncremental/_global/streams/export",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 994,
+      "path": "target/streams/compile/compileIncremental/_global/streams/out",
+      "sha256": "3b780b4341a95877c82f87fbf2bf5afba8957345628bcdaf3f9c7fd65ea307b5"
+    },
+    {
+      "bytes": 43,
+      "path": "target/streams/compile/copyResources/_global/streams/out",
+      "sha256": "da3b2b55d682072e708508885c7842c7cc868d4432f605bfedca2b5e072c1f0f"
+    },
+    {
+      "bytes": 2351,
+      "path": "target/streams/compile/dependencyClasspath/_global/streams/export",
+      "sha256": "f6483ab0d428416ca10536987300d6c578c66c7f490696e2404ee9a53a29eeef"
+    },
+    {
+      "bytes": 108,
+      "path": "target/streams/compile/exportedProductJars/_global/streams/export",
+      "sha256": "c50f429005f0629e65ed079f028521a8b6889e745efbe77b55f87538495bbc86"
+    },
+    {
+      "bytes": 94,
+      "path": "target/streams/compile/exportedProducts/_global/streams/export",
+      "sha256": "028d74cbfe934111c994146bd66103891f470185e22ab7d03a3c4e9a6aafce47"
+    },
+    {
+      "bytes": 2351,
+      "path": "target/streams/compile/externalDependencyClasspath/_global/streams/export",
+      "sha256": "f6483ab0d428416ca10536987300d6c578c66c7f490696e2404ee9a53a29eeef"
+    },
+    {
+      "bytes": 332,
+      "path": "target/streams/compile/incOptions/_global/streams/out",
+      "sha256": "8b90be6eb921bd2878751aee0f5d846b714a65eaddbe9b5c11a632ac1d2da210"
+    },
+    {
+      "bytes": 1,
+      "path": "target/streams/compile/internalDependencyClasspath/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/compile/internalDependencyClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/compile/mainClass/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2351,
+      "path": "target/streams/compile/managedClasspath/_global/streams/export",
+      "sha256": "f6483ab0d428416ca10536987300d6c578c66c7f490696e2404ee9a53a29eeef"
+    },
+    {
+      "bytes": 9,
+      "path": "target/streams/compile/packageBin/_global/streams/inputs",
+      "sha256": "3e03819f12c3a2397461e6e6936b82796996c1c916010d8f690109cfda537745"
+    },
+    {
+      "bytes": 130,
+      "path": "target/streams/compile/packageBin/_global/streams/out",
+      "sha256": "50f6266706eced9fde47dd2652510c7597ab7a18fd58c8ac569fc8ec6e9b65fe"
+    },
+    {
+      "bytes": 10,
+      "path": "target/streams/compile/packageBin/_global/streams/output",
+      "sha256": "bd195b1717bc9fd6a30c111cc0bc0e190731329f9c2a9b547bdfc38d208e592a"
+    },
+    {
+      "bytes": 28,
+      "path": "target/streams/compile/run/_global/streams/out",
+      "sha256": "008541387f81ce0ab61393682fe5bc849220c26460026b2924bca721bf722bb0"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/compile/scalacOptions/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "target/streams/compile/unmanagedClasspath/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/compile/unmanagedClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "target/streams/compile/unmanagedJars/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 2459,
+      "path": "target/streams/runtime/dependencyClasspathAsJars/_global/streams/export",
+      "sha256": "40ad9088c720449a10ef1bf750f346a6a7e498a61734686e09a590bffbbc389d"
+    },
+    {
+      "bytes": 108,
+      "path": "target/streams/runtime/exportedProductJars/_global/streams/export",
+      "sha256": "c50f429005f0629e65ed079f028521a8b6889e745efbe77b55f87538495bbc86"
+    },
+    {
+      "bytes": 94,
+      "path": "target/streams/runtime/exportedProducts/_global/streams/export",
+      "sha256": "028d74cbfe934111c994146bd66103891f470185e22ab7d03a3c4e9a6aafce47"
+    },
+    {
+      "bytes": 2351,
+      "path": "target/streams/runtime/externalDependencyClasspath/_global/streams/export",
+      "sha256": "f6483ab0d428416ca10536987300d6c578c66c7f490696e2404ee9a53a29eeef"
+    },
+    {
+      "bytes": 2459,
+      "path": "target/streams/runtime/fullClasspathAsJars/_global/streams/export",
+      "sha256": "40ad9088c720449a10ef1bf750f346a6a7e498a61734686e09a590bffbbc389d"
+    },
+    {
+      "bytes": 108,
+      "path": "target/streams/runtime/internalDependencyAsJars/_global/streams/export",
+      "sha256": "c50f429005f0629e65ed079f028521a8b6889e745efbe77b55f87538495bbc86"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/runtime/internalDependencyAsJars/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2351,
+      "path": "target/streams/runtime/managedClasspath/_global/streams/export",
+      "sha256": "f6483ab0d428416ca10536987300d6c578c66c7f490696e2404ee9a53a29eeef"
+    },
+    {
+      "bytes": 1,
+      "path": "target/streams/runtime/unmanagedClasspath/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/runtime/unmanagedClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "target/streams/runtime/unmanagedJars/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 702,
+      "path": "target/streams/test/_global/_global/compileOutputs/previous",
+      "sha256": "fc983d34bac894bb7d3bfe5c5fad1a00976839dd5a6927288b1b0184d581c41c"
+    },
+    {
+      "bytes": 108,
+      "path": "target/streams/test/_global/_global/definedTestNames/data",
+      "sha256": "0a4e1cac53ea0a4ff92d2d2b316f78df4e9099a088ac4d0f738366a9690eaca3"
+    },
+    {
+      "bytes": 4671,
+      "path": "target/streams/test/_global/_global/dependencyClasspathFiles/previous",
+      "sha256": "95a5d936ff71215f3b777c62f81ef8182be1cfad880e575b462d3525343bc872"
+    },
+    {
+      "bytes": 2,
+      "path": "target/streams/test/_global/_global/discoveredMainClasses/data",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/test/bspReporter/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 86,
+      "path": "target/streams/test/compile/_global/streams/out",
+      "sha256": "6233473a2207af9bfa8b4fca6f191f281803b7e72ed0e20d2cc3baae2f76bc03"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/test/compileIncremental/_global/streams/export",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 574,
+      "path": "target/streams/test/compileIncremental/_global/streams/out",
+      "sha256": "8dcb0bd15ad8d5969ccf5102a0a3cd7bec5e5ae01817282037d69f1bfa44a931"
+    },
+    {
+      "bytes": 43,
+      "path": "target/streams/test/copyResources/_global/streams/out",
+      "sha256": "da3b2b55d682072e708508885c7842c7cc868d4432f605bfedca2b5e072c1f0f"
+    },
+    {
+      "bytes": 229,
+      "path": "target/streams/test/definedTests/_global/streams/out",
+      "sha256": "dd6fb7da8c149a35f9ac9c5db0f8ffe01d5e075b0e919d899c7522a2ffd26843"
+    },
+    {
+      "bytes": 4545,
+      "path": "target/streams/test/dependencyClasspath/_global/streams/export",
+      "sha256": "4c5c13fbd2ad51cc4b0a998fa40eca8c1ec9877fda3f19865378e0e20cd8542b"
+    },
+    {
+      "bytes": 99,
+      "path": "target/streams/test/exportedProducts/_global/streams/export",
+      "sha256": "1276881c26136285e4722399fe69fb67d024d8856f71263a21c5d27131e7841b"
+    },
+    {
+      "bytes": 4451,
+      "path": "target/streams/test/externalDependencyClasspath/_global/streams/export",
+      "sha256": "41e344d6946cc12382d2dbf8819057cb3637eec5b4674a67ac16df4396f87aa8"
+    },
+    {
+      "bytes": 4644,
+      "path": "target/streams/test/fullClasspath/_global/streams/export",
+      "sha256": "4387422d0c81bd330b4d1e03b2b59a320c638feeed5484c12fff2e8e3a1e9b9a"
+    },
+    {
+      "bytes": 342,
+      "path": "target/streams/test/incOptions/_global/streams/out",
+      "sha256": "fa1272f50b45f14d522b993e4c5d96e83b810e72772f0a244d91a9b9697611bd"
+    },
+    {
+      "bytes": 94,
+      "path": "target/streams/test/internalDependencyClasspath/_global/streams/export",
+      "sha256": "028d74cbfe934111c994146bd66103891f470185e22ab7d03a3c4e9a6aafce47"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/test/internalDependencyClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 695,
+      "path": "target/streams/test/loadedTestFrameworks/_global/streams/out",
+      "sha256": "e8f4a83331de344ebeffa49a537a077e2a77fef8ccb1036a7e99406ab2b9bd92"
+    },
+    {
+      "bytes": 4451,
+      "path": "target/streams/test/managedClasspath/_global/streams/export",
+      "sha256": "41e344d6946cc12382d2dbf8819057cb3637eec5b4674a67ac16df4396f87aa8"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/test/scalacOptions/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 125,
+      "path": "target/streams/test/test/_global/streams/succeeded_tests",
+      "sha256": "32af993d3ee31db0977c822ef72012bfc691784f664f5a9f5793378f4cee54af"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/test/testListeners/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 746,
+      "path": "target/streams/test/testOnly/_global/streams/out",
+      "sha256": "2d39db779ea21c41b1dd24421a8cc431a25ffb52d524623e07ce6ecb3ba2f7f0"
+    },
+    {
+      "bytes": 1,
+      "path": "target/streams/test/unmanagedClasspath/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 0,
+      "path": "target/streams/test/unmanagedClasspath/_global/streams/out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "target/streams/test/unmanagedJars/_global/streams/export",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "bytes": 4668,
+      "path": "target/test-reports/TEST-qk.DecodeMatVecInt8Sim.xml",
+      "sha256": "98d8e0a4b433c00756a734b0edbe91ba5b6a5539d4115ffd1895b5825ce39a86"
+    },
+    {
+      "bytes": 4493,
+      "path": "target/test-reports/TEST-qk.DecodeMatVecRegBankSim.xml",
+      "sha256": "e7fc133dcdf6ec3de611a1d7035172fae519b3ee779e6edba45c39d6346f81b6"
+    }
+  ],
+  "manifest_sha256": "995c738943ab6eb852cac96ff8d66adb9a4da5da2555fd57bff2dcdec795450c",
+  "root": "/home/monad/develop/ai_accel/sllm-fpga-decode-accelerator/hw/spinal",
+  "total_bytes": 181103798
+}

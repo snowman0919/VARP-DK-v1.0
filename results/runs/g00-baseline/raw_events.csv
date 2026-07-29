@@ -1,0 +1,22 @@
+evidence_type,sequence,input_dim,output_dim,compute_cycles,clock_hz,outputs,correctness_pass,source
+physical measured,0,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,1,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,2,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,3,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,4,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,5,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,6,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,7,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,8,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,9,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,10,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,11,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,12,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,13,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,14,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,15,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,16,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,17,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,18,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+physical measured,19,16,4,65,50000000,-271 239 287 797,true,fpga_jtag_matvec.csv
+RTL simulated,0,16,4,65,,-271 239 287 797,true,src/test/scala/qk/DecodeMatVecInt8Sim.scala

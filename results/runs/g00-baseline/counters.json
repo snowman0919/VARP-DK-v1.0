@@ -1,0 +1,13 @@
+{
+  "physical_board": {
+    "compute_cycles_mean": 65,
+    "compute_cycles_p50": 65.0,
+    "compute_cycles_p95": 65,
+    "runs": 20
+  },
+  "rtl_simulation": {
+    "compute_cycles": 65,
+    "runs": 1,
+    "simulator_seed": 1947866326
+  }
+}

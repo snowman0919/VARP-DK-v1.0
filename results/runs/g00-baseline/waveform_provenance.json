@@ -1,0 +1,17 @@
+{
+  "backend": "verilator",
+  "capture_command": "sbt testOnly qk.DecodeMatVecInt8Sim -- -t \"DecodeMatVecInt8 matches deterministic software reference\"",
+  "evidence_type": "rtl_simulated",
+  "format": "VCD",
+  "latency_definition": "waitSampling polls after start deassertion until done is high",
+  "run_id": "g00-baseline",
+  "schema_version": 1,
+  "simulator_seed": 1947866326,
+  "source_path": "src/main/scala/qk/DecodeMatVecInt8.scala",
+  "source_sha256": "da528afdea6da88a2bc6e5925c8bd04ee7563703b20598491fde2d7bfe0eb23b",
+  "test_path": "src/test/scala/qk/DecodeMatVecInt8Sim.scala",
+  "test_sha256": "670c016714c6d7b12195e430468cd99f909dec3731be7da90d8ca121c75a08b7",
+  "top": "DecodeMatVecInt8",
+  "waveform": "waveform.vcd",
+  "waveform_sha256": "d79dff07f32cdc14104a346f225a1df1aa05ee4de923aad5ea81a25a71537df5"
+}

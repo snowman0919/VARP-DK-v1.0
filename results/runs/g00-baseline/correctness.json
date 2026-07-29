@@ -1,0 +1,21 @@
+{
+  "board_all_exact": true,
+  "board_rows_checked": 20,
+  "cpu_reference": [
+    -271,
+    239,
+    287,
+    797
+  ],
+  "cycles_exact": true,
+  "legacy_data_unchanged": true,
+  "legacy_hdl_unchanged": true,
+  "rtl_exact": true,
+  "rtl_outputs": [
+    -271,
+    239,
+    287,
+    797
+  ],
+  "status": "pass"
+}
