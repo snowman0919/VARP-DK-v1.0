@@ -1,0 +1,11 @@
+{
+  "all": true,
+  "architecture_asset_valid": true,
+  "clean_git_archive": true,
+  "codegen_fresh": true,
+  "cpp_compiled": true,
+  "full_python_regression": true,
+  "packed_bytes_equal": true,
+  "python_semantics": true,
+  "scala_compiled": true
+}

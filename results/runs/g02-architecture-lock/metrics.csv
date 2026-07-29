@@ -1,0 +1,4 @@
+stage,duration_ms,status,classification
+schema_check,7789.506,pass,build_validation
+full_python_regression,454.067,pass,build_validation
+generated_fresh,21.489,pass,build_validation

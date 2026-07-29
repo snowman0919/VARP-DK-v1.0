@@ -1,0 +1,5 @@
+goal: G02
+run_id: g02-architecture-lock
+contract_version: 1.0.0
+contract_sha256: 4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1
+source: git_archive

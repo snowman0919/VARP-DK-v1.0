@@ -1,0 +1,61 @@
+===== schema_check =====
+{
+  "checks": {
+    "codegen_fresh": true,
+    "cpp_compiled": true,
+    "packed_bytes_equal": true,
+    "python_tests": true,
+    "scala_compiled": true
+  },
+  "contract_sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+  "contract_version": "1.0.0",
+  "diagnostics": {
+    "cmake_configured": true
+  },
+  "field_counts": {
+    "metrics": 40,
+    "request": 12,
+    "response": 10
+  },
+  "golden": {
+    "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+    "response_hex": "0100000002000000001000000000000080000000887766554433221103000000"
+  },
+  "languages": [
+    {
+      "language": "python",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+      "version": "1.0.0"
+    },
+    {
+      "language": "cpp",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+      "version": "1.0.0"
+    },
+    {
+      "language": "scala",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+      "version": "1.0.0"
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass"
+}
+===== full_python_regression =====
+===== generated_fresh =====
+G02_CODEGEN_CHECK PASS sha256=4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1

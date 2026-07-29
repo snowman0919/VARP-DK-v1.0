@@ -1,0 +1,10 @@
+{
+  "canonical_schemas": 8,
+  "languages_compared": 3,
+  "metric_registry_entries": 40,
+  "python_tests": 22,
+  "request_bits": 256,
+  "request_fields": 12,
+  "response_bits": 256,
+  "response_fields": 10
+}

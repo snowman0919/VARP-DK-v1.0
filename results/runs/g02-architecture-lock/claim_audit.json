@@ -1,0 +1,23 @@
+{
+  "build_validation_checks": [
+    {
+      "check": "The locked G02 schemas generate fresh Python, C++, and Scala bindings with identical compiled golden records on the recorded host.",
+      "evidence": [
+        "schema_parity.json",
+        "raw_events.csv",
+        "correctness.json",
+        "architecture.svg"
+      ],
+      "id": "G02-B01",
+      "status": "supported_build_claim"
+    }
+  ],
+  "claims": [],
+  "prohibited_claims": [
+    "policy or memory RTL functional correctness",
+    "DRAM timing or bandwidth correctness",
+    "physical FPGA, link, DDR3, power, or thermal performance",
+    "end-to-end ONNX or mobile LLM acceleration"
+  ],
+  "schema_version": 1
+}
