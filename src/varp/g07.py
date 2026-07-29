@@ -1378,6 +1378,10 @@ def _required_evidence_paths() -> set[str]:
 def _test_stage(source_root: Path = ROOT) -> tuple[str, int]:
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(source_root / "src")
+    environment["VARP_DRAMSIM3_ROOT"] = os.environ.get(
+        "VARP_DRAMSIM3_ROOT",
+        str(ROOT / "build/deps/DRAMsim3"),
+    )
     completed = subprocess.run(
         [
             sys.executable,
@@ -1524,6 +1528,9 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     temporary = clean_parent / "evidence"
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(clean_source / "src")
+    environment["VARP_DRAMSIM3_ROOT"] = str(
+        ROOT / "build/deps/DRAMsim3"
+    )
     completed = subprocess.run(
         [
             sys.executable,
