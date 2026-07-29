@@ -1,0 +1,11 @@
+{
+  "all": true,
+  "clean_git_archive": true,
+  "documented_example_discovered": true,
+  "full_python_regression": true,
+  "inventory_fresh": true,
+  "plugin_local_scala": true,
+  "python_scala_trace_equal": true,
+  "schema_check": true,
+  "verilator_passed": true
+}

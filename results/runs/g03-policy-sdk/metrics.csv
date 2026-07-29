@@ -1,0 +1,4 @@
+stage,duration_ms,status,classification
+schema_check,8034.319,pass,build_or_rtl_sim_validation
+plugin_check,15000.268,pass,build_or_rtl_sim_validation
+full_python_regression,100.267,pass,build_or_rtl_sim_validation

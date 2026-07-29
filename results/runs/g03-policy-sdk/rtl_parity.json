@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "canonical_fixture_python_passed": true,
+    "documented_example_discovered": true,
+    "documented_example_scala_is_plugin_local": true,
+    "inventory_fresh": true,
+    "python_tests": true,
+    "rtl_fixture_sha256": "0517b28748b558c486d5964770810937d6a08e426b8864e686373f9740aec142",
+    "scala_compiled": true,
+    "trace_equal": true,
+    "verilator_passed": true
+  },
+  "fixture_counts": {
+    "mapping": 21,
+    "prefetch": 3,
+    "queue": 3,
+    "workload": 3
+  },
+  "golden_cases": 12,
+  "trace_sha256": "d7d39ec2fdaee63355a2bba016eebff14b8278992bd2aa1e1daad0c028d67331"
+}

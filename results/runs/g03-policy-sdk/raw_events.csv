@@ -1,0 +1,4 @@
+stage,returncode,duration_ms,command
+schema_check,0,8034.319,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""varp.schema_check""]"
+plugin_check,0,15000.268,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""varp.plugin_check""]"
+full_python_regression,0,100.267,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""unittest"", ""discover"", ""-s"", ""tests"", ""-v""]"

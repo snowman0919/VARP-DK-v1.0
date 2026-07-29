@@ -1,0 +1,31 @@
+{
+  "build_validation_checks": [
+    {
+      "check": "Filesystem manifests resolve identical Python and Scala model traces, and the documented local plugin is compiled without a registry name switch.",
+      "evidence": [
+        "plugin_inventory.json",
+        "rtl_parity.json"
+      ],
+      "id": "G03-B01",
+      "status": "supported_build_claim"
+    },
+    {
+      "check": "The recorded mapping vectors and bounded queue/prefetch properties pass SpinalHDL Verilator tests.",
+      "evidence": [
+        "policy_cases.jsonl",
+        "policy_cases.sha256",
+        "rtl_parity.json"
+      ],
+      "id": "G03-B02",
+      "status": "supported_rtl_sim_claim"
+    }
+  ],
+  "claims": [],
+  "prohibited_claims": [
+    "DRAM timing or bandwidth correctness",
+    "FPGA timing closure, power, thermal, or physical performance",
+    "G04 memory pipeline correctness or timing",
+    "end-to-end ONNX or mobile LLM acceleration"
+  ],
+  "schema_version": 1
+}

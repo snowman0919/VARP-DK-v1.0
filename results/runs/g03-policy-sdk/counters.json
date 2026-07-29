@@ -1,0 +1,10 @@
+{
+  "golden_cases": 12,
+  "mapping_fixture_cases": 21,
+  "plugins": 11,
+  "prefetch_fixture_cases": 3,
+  "python_tests": 45,
+  "queue_fixture_cases": 3,
+  "verilator_suites": 3,
+  "workload_fixture_cases": 3
+}

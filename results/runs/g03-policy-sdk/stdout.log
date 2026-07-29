@@ -1,0 +1,177 @@
+===== schema_check =====
+{
+  "checks": {
+    "codegen_fresh": true,
+    "cpp_compiled": true,
+    "packed_bytes_equal": true,
+    "python_tests": true,
+    "scala_compiled": true
+  },
+  "contract_sha256": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
+  "contract_version": "1.1.0",
+  "diagnostics": {
+    "cmake_configured": true
+  },
+  "field_counts": {
+    "metrics": 40,
+    "request": 12,
+    "response": 10
+  },
+  "golden": {
+    "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+    "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+    "response_hex": "0100000002000000001000000000000080000000887766554433221103000000"
+  },
+  "languages": [
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "python",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
+      "version": "1.1.0"
+    },
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "cpp",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
+      "version": "1.1.0"
+    },
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "scala",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
+      "version": "1.1.0"
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass"
+}
+===== plugin_check =====
+{
+  "checks": {
+    "canonical_fixture_python_passed": true,
+    "documented_example_discovered": true,
+    "documented_example_scala_is_plugin_local": true,
+    "inventory_fresh": true,
+    "python_tests": true,
+    "rtl_fixture_sha256": "0517b28748b558c486d5964770810937d6a08e426b8864e686373f9740aec142",
+    "scala_compiled": true,
+    "trace_equal": true,
+    "verilator_passed": true
+  },
+  "fixture_counts": {
+    "mapping": 21,
+    "prefetch": 3,
+    "queue": 3,
+    "workload": 3
+  },
+  "golden_cases": 12,
+  "plugins": [
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/mapping/burst_interleaved/manifest.json",
+      "name": "burst_interleaved",
+      "scala_key": "varp.plugins.BurstInterleavedMapperProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/mapping/linear/manifest.json",
+      "name": "linear",
+      "scala_key": "varp.plugins.LinearMapperProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/examples/xor_interleaved/manifest.json",
+      "name": "xor_interleaved",
+      "scala_key": "varp.plugins.examples.XorInterleavedProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "prefetch",
+      "manifest": "plugins/prefetch/none/manifest.json",
+      "name": "none",
+      "scala_key": "varp.plugins.NoPrefetchProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "prefetch",
+      "manifest": "plugins/prefetch/sequential_next_tile/manifest.json",
+      "name": "sequential_next_tile",
+      "scala_key": "varp.plugins.SequentialNextTilePrefetchProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/queue/age_aware_fifo/manifest.json",
+      "name": "age_aware_fifo",
+      "scala_key": "varp.plugins.AgeAwareFifoQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/queue/fifo/manifest.json",
+      "name": "fifo",
+      "scala_key": "varp.plugins.FifoQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/examples/priority/manifest.json",
+      "name": "priority",
+      "scala_key": "varp.plugins.PriorityQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/attention/manifest.json",
+      "name": "attention",
+      "scala_key": "varp.plugins.AttentionWorkloadProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/lm_head/manifest.json",
+      "name": "lm_head",
+      "scala_key": "varp.plugins.LmHeadWorkloadProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/mlp/manifest.json",
+      "name": "mlp",
+      "scala_key": "varp.plugins.MlpWorkloadProvider"
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass",
+  "trace_sha256": "d7d39ec2fdaee63355a2bba016eebff14b8278992bd2aa1e1daad0c028d67331"
+}
+===== full_python_regression =====

@@ -1,0 +1,92 @@
+{
+  "plugins": [
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/mapping/burst_interleaved/manifest.json",
+      "name": "burst_interleaved",
+      "scala_key": "varp.plugins.BurstInterleavedMapperProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/mapping/linear/manifest.json",
+      "name": "linear",
+      "scala_key": "varp.plugins.LinearMapperProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/examples/xor_interleaved/manifest.json",
+      "name": "xor_interleaved",
+      "scala_key": "varp.plugins.examples.XorInterleavedProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "prefetch",
+      "manifest": "plugins/prefetch/none/manifest.json",
+      "name": "none",
+      "scala_key": "varp.plugins.NoPrefetchProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "prefetch",
+      "manifest": "plugins/prefetch/sequential_next_tile/manifest.json",
+      "name": "sequential_next_tile",
+      "scala_key": "varp.plugins.SequentialNextTilePrefetchProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/queue/age_aware_fifo/manifest.json",
+      "name": "age_aware_fifo",
+      "scala_key": "varp.plugins.AgeAwareFifoQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/queue/fifo/manifest.json",
+      "name": "fifo",
+      "scala_key": "varp.plugins.FifoQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/examples/priority/manifest.json",
+      "name": "priority",
+      "scala_key": "varp.plugins.PriorityQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/attention/manifest.json",
+      "name": "attention",
+      "scala_key": "varp.plugins.AttentionWorkloadProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/lm_head/manifest.json",
+      "name": "lm_head",
+      "scala_key": "varp.plugins.LmHeadWorkloadProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/mlp/manifest.json",
+      "name": "mlp",
+      "scala_key": "varp.plugins.MlpWorkloadProvider"
+    }
+  ]
+}
