@@ -189,8 +189,7 @@ class MetricPlot(QtWidgets.QWidget):
                 painter.drawText(x, baseline - height - 8, str(value))
             painter.drawText(
                 QtCore.QRect(x - 14, baseline + 8, width + 28, 44),
-                QtCore.Qt.AlignmentFlag.AlignHCenter
-                | QtCore.Qt.AlignmentFlag.TextWordWrap,
+                QtCore.Qt.AlignmentFlag.AlignHCenter,
                 f"{row['metric_name']}\n{row['unit']}",
             )
 
