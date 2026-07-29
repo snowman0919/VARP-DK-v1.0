@@ -1,4 +1,5 @@
-PYTHON ?= python3
+BOOTSTRAP_PYTHON ?= python3
+PYTHON ?= $(CURDIR)/.venv/bin/python
 PYTHONPATH := $(CURDIR)/src
 G00_RUN_ID ?= g00-baseline
 G00_SEED ?= 1
@@ -10,13 +11,13 @@ DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 .PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 rtl native dramsim3 reproduce
 
 doctor:
-	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
 
 gui-doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --gui
 
 bootstrap:
-	$(PYTHON) scripts/bootstrap.py
+	$(BOOTSTRAP_PYTHON) scripts/bootstrap.py
 
 test:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest discover -s tests -v
@@ -25,12 +26,12 @@ rtl:
 	sbt "testOnly varp.BootstrapProbeSpec"
 
 native:
-	$(CMAKE) -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT)
+	$(CMAKE) -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT) -DTHERMAL=OFF -DCMD_TRACE=OFF -DADDR_TRACE=OFF
 	$(CMAKE) --build build/cmake --target varp_native_probe
-	$(CTEST) --test-dir build/cmake --output-on-failure
+	$(CTEST) --test-dir build/cmake --verbose
 
 dramsim3:
-	$(CMAKE) -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT)
+	$(CMAKE) -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT) -DTHERMAL=OFF -DCMD_TRACE=OFF -DADDR_TRACE=OFF
 	$(CMAKE) --build build/cmake --target dramsim3
 
 smoke: test native rtl
@@ -49,4 +50,4 @@ g01:
 validate-g01:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g01 validate
 
-reproduce: test g00 validate g01 validate-g01
+reproduce: bootstrap test g00 validate g01 validate-g01

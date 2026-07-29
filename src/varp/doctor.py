@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 from importlib import metadata
 import json
@@ -91,6 +92,8 @@ def doctor_payload(gui: bool = False) -> dict[str, Any]:
     }
     dramsim = ROOT / "build/deps/DRAMsim3"
     commit = None
+    remote = None
+    tracked_status = None
     if (dramsim / ".git").is_dir():
         commit = subprocess.run(
             ["git", "-C", str(dramsim), "rev-parse", "HEAD"],
@@ -98,6 +101,35 @@ def doctor_payload(gui: bool = False) -> dict[str, Any]:
             capture_output=True,
             text=True,
         ).stdout.strip()
+        remote = subprocess.run(
+            ["git", "-C", str(dramsim), "remote", "get-url", "origin"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        tracked_status = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(dramsim),
+                "status",
+                "--short",
+                "--untracked-files=no",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    def optional_sha(path: Path) -> str | None:
+        return (
+            hashlib.sha256(path.read_bytes()).hexdigest()
+            if path.is_file()
+            else None
+        )
+
+    reference_config = (
+        dramsim / LOCK["dramsim3"]["reference_config"]
+    )
     payload: dict[str, Any] = {
         "schema_version": 1,
         "lock": LOCK,
@@ -106,7 +138,13 @@ def doctor_payload(gui: bool = False) -> dict[str, Any]:
             "path": str(dramsim),
             "available": commit is not None,
             "commit": commit,
+            "remote": remote,
+            "tracked_status": tracked_status,
             "license_present": (dramsim / "LICENSE").is_file(),
+            "license_sha256": optional_sha(dramsim / "LICENSE"),
+            "api_sha256": optional_sha(dramsim / "src/memory_system.h"),
+            "reference_config": str(reference_config),
+            "reference_config_sha256": optional_sha(reference_config),
         },
     }
     if gui:
@@ -149,6 +187,24 @@ def strict_failures(payload: dict[str, Any]) -> list[str]:
         )
     if not payload["dramsim3"]["license_present"]:
         failures.append("dramsim3: LICENSE missing")
+    for field in (
+        "remote",
+        "license_sha256",
+        "api_sha256",
+        "reference_config_sha256",
+    ):
+        expected = LOCK["dramsim3"].get(field)
+        observed_value = payload["dramsim3"].get(field)
+        if observed_value != expected:
+            failures.append(
+                f"dramsim3 {field}: expected={expected}, "
+                f"observed={observed_value}"
+            )
+    if payload["dramsim3"]["tracked_status"]:
+        failures.append(
+            "dramsim3: tracked checkout is dirty: "
+            f"{payload['dramsim3']['tracked_status']}"
+        )
     return failures
 
 

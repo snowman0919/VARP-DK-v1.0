@@ -35,6 +35,7 @@ def bootstrap_venv() -> None:
         "--disable-pip-version-check",
         "--no-input",
         "--only-binary=:all:",
+        "--require-hashes",
         "-r",
         "configs/toolchains/requirements-bootstrap.txt",
     )
@@ -81,9 +82,26 @@ def bootstrap_dramsim3() -> None:
         raise RuntimeError(
             f"DRAMsim3 commit mismatch: expected={commit}, actual={actual_commit}"
         )
-    license_text = (DRAMSIM3 / "LICENSE").read_text(encoding="utf-8")
+    license_path = DRAMSIM3 / "LICENSE"
+    license_text = license_path.read_text(encoding="utf-8")
     if "Permission is hereby granted, free of charge" not in license_text:
         raise RuntimeError("DRAMsim3 LICENSE is not the expected MIT text")
+    for path, expected in (
+        (license_path, LOCK["dramsim3"]["license_sha256"]),
+        (DRAMSIM3 / "src/memory_system.h", LOCK["dramsim3"]["api_sha256"]),
+        (
+            DRAMSIM3 / LOCK["dramsim3"]["reference_config"],
+            LOCK["dramsim3"]["reference_config_sha256"],
+        ),
+    ):
+        import hashlib
+
+        observed = hashlib.sha256(path.read_bytes()).hexdigest()
+        if observed != expected:
+            raise RuntimeError(
+                f"DRAMsim3 hash mismatch for {path}: "
+                f"expected={expected}, observed={observed}"
+            )
 
 
 def main() -> int:

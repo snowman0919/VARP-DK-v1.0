@@ -34,7 +34,13 @@ REQUIRED = {
     "claim_audit.json",
     "checksums.sha256",
 }
-STAGES = ("bootstrap", "doctor_strict", "smoke", "dramsim3_build")
+STAGES = (
+    "bootstrap",
+    "doctor_strict",
+    "gui_doctor",
+    "smoke",
+    "dramsim3_build",
+)
 
 
 def sha256(path: Path) -> str:
@@ -132,6 +138,17 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
                 "-m",
                 "varp.doctor",
                 "--strict",
+            ],
+            clean_source,
+            environment=environment,
+        ),
+        run_stage(
+            "gui_doctor",
+            [
+                str(clean_source / ".venv/bin/python"),
+                "-m",
+                "varp.doctor",
+                "--gui",
             ],
             clean_source,
             environment=environment,
@@ -323,12 +340,13 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
 
 ## Result
 
-All four clean-directory stages passed from Git commit `{commit}`:
+All five clean-directory stages passed from Git commit `{commit}`:
 
 1. project-local Python environment and pinned dependency checkout
 2. strict tool/version doctor
-3. Python + native CTest + SpinalHDL elaboration smoke
-4. pinned DRAMsim3 shared-library build
+3. GUI-readiness diagnostics (full GUI runtime remains deferred to G09)
+4. Python + native CTest + SpinalHDL elaboration smoke
+5. pinned DRAMsim3 shared-library build
 
 DRAMsim3 is fixed at `{dramsim_commit}` and its MIT license was verified.
 
