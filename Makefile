@@ -5,12 +5,13 @@ G00_RUN_ID ?= g00-baseline
 G00_SEED ?= 1
 G02_RUN_ID ?= g02-architecture-lock
 G03_RUN_ID ?= g03-policy-sdk
+G04_RUN_ID ?= g04-memory-fpga
 CMAKE ?= $(CURDIR)/.venv/bin/cmake
 CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
 DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
+.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
 
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
@@ -64,6 +65,15 @@ g03:
 validate-g03:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g03 validate --run-id $(G03_RUN_ID)
 
+g04-rtl:
+	sbt "testOnly varp.MemoryFpgaSpec"
+
+g04:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g04 run --run-id $(G04_RUN_ID)
+
+validate-g04:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g04 validate --run-id $(G04_RUN_ID)
+
 contract-python:
 	$(PYTHON) scripts/generate_contract.py --check
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest tests.test_contract -v
@@ -94,4 +104,4 @@ plugin-check:
 	$(PYTHON) scripts/generate_plugin_inventory.py --check
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.plugin_check
 
-reproduce: bootstrap test g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03
+reproduce: bootstrap test g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 g04 validate-g04
