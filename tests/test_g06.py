@@ -153,6 +153,13 @@ class G06UnitTest(unittest.TestCase):
             audit["prohibited_claims"],
         )
 
+    def test_rtl_generation_disables_repository_header(self) -> None:
+        source = (
+            ROOT
+            / "hw/src/main/scala/varp/cosim/G06CosimTop.scala"
+        ).read_text(encoding="utf-8")
+        self.assertIn("headerWithRepoHash = false", source)
+
     def test_compile_provenance_uses_actual_cmake_compiler(self) -> None:
         compiler = Path("/usr/bin/g++")
         self.assertTrue(compiler.is_file())

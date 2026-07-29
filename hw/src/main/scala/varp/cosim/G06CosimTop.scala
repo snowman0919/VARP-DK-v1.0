@@ -367,7 +367,8 @@ object GenerateG06CosimTop {
   def generateAll(root: Path): Vector[SpinalReport[G06CosimTop]] =
     G06CosimTop.SupportedChannels.map { channels =>
       SpinalConfig(
-        targetDirectory = root.resolve(s"ch$channels").toString
+        targetDirectory = root.resolve(s"ch$channels").toString,
+        headerWithRepoHash = false
       ).generateVerilog(new G06CosimTop(channels))
     }
 
