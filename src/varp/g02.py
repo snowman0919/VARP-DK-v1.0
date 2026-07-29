@@ -336,11 +336,11 @@ Producer commit `{commit}` was exported with `git archive`. The clean source
 passed generated-file freshness, {python_tests} Python tests, compiled C++ validation,
 compiled Scala validation, and byte-for-byte parity across all three bindings.
 
-Contract version: `{SCHEMA_VERSION}`  
-Contract SHA-256: `{CONTRACT_SHA256}`  
-Canonical schemas: 8  
-Request/response encoding: 256 bits each, little-endian  
-Metric registry entries: {parity["field_counts"]["metrics"]}
+- Contract version: `{SCHEMA_VERSION}`
+- Contract SHA-256: `{CONTRACT_SHA256}`
+- Canonical schemas: 8
+- Request/response encoding: 256 bits each, little-endian
+- Metric registry entries: {parity["field_counts"]["metrics"]}
 
 The architecture diagram is retained as `architecture.svg`. This is a build
 and contract-validation result, not a hardware performance result. G02 does not
