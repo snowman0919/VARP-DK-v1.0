@@ -485,7 +485,7 @@ def _expected_error_envelopes() -> dict[str, dict[str, Any]]:
             "reproduce",
             "reproduce",
             "REPRODUCE_MISMATCH",
-            "path does not exist",
+            "run target is not a nonsymlink directory",
             ["python", "-m", "varp.cli", "reproduce", "missing-run"],
         ),
     }
