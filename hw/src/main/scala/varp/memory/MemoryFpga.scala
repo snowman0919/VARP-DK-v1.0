@@ -378,7 +378,6 @@ class MemoryFpgaPipeline(
     addressLimit: BigInt = BigInt(1) << 64,
     prefetchIdStart: BigInt = 0
 ) extends Component {
-  require(queueDepth <= reorderDepth)
   require(
     burstBytes == geometry.burstBytes,
     "internal burst bytes must match mapper geometry burst bytes"
