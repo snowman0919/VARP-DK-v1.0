@@ -3,7 +3,10 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -149,6 +152,152 @@ class G06UnitTest(unittest.TestCase):
             "payload-data correctness or physical write completion",
             audit["prohibited_claims"],
         )
+
+    def test_compile_provenance_uses_actual_cmake_compiler(self) -> None:
+        compiler = Path("/usr/bin/g++")
+        self.assertTrue(compiler.is_file())
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "source"
+            build = source / "build/g06-native-ch4"
+            native = source / "native/g06_cosim.cpp"
+            build.mkdir(parents=True)
+            native.parent.mkdir(parents=True)
+            native.write_text("// unit fixture\n", encoding="utf-8")
+            (build / "CMakeCache.txt").write_text(
+                f"CMAKE_CXX_COMPILER:FILEPATH={compiler}\n",
+                encoding="utf-8",
+            )
+            command = [
+                str(compiler),
+                f"-ffile-prefix-map={source}=/varp/source",
+                "-c",
+                str(native),
+                "-o",
+                str(build / "g06_cosim.cpp.o"),
+            ]
+            database = [{"file": str(native), "arguments": command}]
+            (build / "compile_commands.json").write_text(
+                json.dumps(database), encoding="utf-8"
+            )
+            result = g06._compile_provenance(source)
+            self.assertEqual(result["compiler_path"], str(compiler))
+            self.assertTrue(result["compiler_version"].startswith("g++ "))
+            self.assertIn(
+                "$CLEAN_SOURCE/native/g06_cosim.cpp",
+                result["cosim_compile_command"],
+            )
+            database[0]["arguments"][0] = "/usr/bin/c++"
+            (build / "compile_commands.json").write_text(
+                json.dumps(database), encoding="utf-8"
+            )
+            with self.assertRaises(RuntimeError):
+                g06._compile_provenance(source)
+            local_compiler = source / "toolchain/cxx"
+            local_compiler.parent.mkdir()
+            local_compiler.write_text(
+                "#!/bin/sh\necho local-cxx 1.0\n", encoding="utf-8"
+            )
+            local_compiler.chmod(0o755)
+            (build / "CMakeCache.txt").write_text(
+                f"CMAKE_CXX_COMPILER:FILEPATH={local_compiler}\n",
+                encoding="utf-8",
+            )
+            database[0]["arguments"][0] = str(local_compiler)
+            (build / "compile_commands.json").write_text(
+                json.dumps(database), encoding="utf-8"
+            )
+            local = g06._compile_provenance(source)
+            self.assertEqual(
+                local["compiler_path"], "$CLEAN_SOURCE/toolchain/cxx"
+            )
+            self.assertEqual(
+                local["cosim_compile_command"][0],
+                "$CLEAN_SOURCE/toolchain/cxx",
+            )
+            with self.assertRaisesRegex(ValueError, "fields"):
+                g06._validate_build_provenance_shape(
+                    {"schema_version": 1}
+                )
+
+    def test_shared_dram_lock_excludes_cross_entrypoint_process(self) -> None:
+        script = (
+            "import sys,time\n"
+            "from pathlib import Path\n"
+            "from varp.g06_case import _exclusive_lock,shared_lock_path\n"
+            "with _exclusive_lock(shared_lock_path(Path(sys.argv[1]))):\n"
+            " Path(sys.argv[2]).write_text('acquired')\n"
+            " time.sleep(float(sys.argv[3]))\n"
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            dram = root / "shared/DRAMsim3"
+            dram.mkdir(parents=True)
+            lock = g06.shared_lock_path(dram)
+            first_marker = root / "first"
+            second_marker = root / "second"
+            environment = os.environ.copy()
+            environment["PYTHONPATH"] = str(ROOT / "src")
+            environment["VARP_G06_LOCK_HELD"] = str(lock.resolve())
+            first = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-c",
+                    script,
+                    str(dram),
+                    str(first_marker),
+                    "0.25",
+                ],
+                env=environment,
+            )
+            deadline = time.monotonic() + 2
+            while not first_marker.exists() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(first_marker.exists())
+            second = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-c",
+                    script,
+                    str(dram),
+                    str(second_marker),
+                    "0",
+                ],
+                env=environment,
+            )
+            time.sleep(0.05)
+            self.assertFalse(second_marker.exists())
+            self.assertEqual(first.wait(timeout=2), 0)
+            self.assertEqual(second.wait(timeout=2), 0)
+            self.assertTrue(second_marker.exists())
+
+    def test_case_library_hashes_bind_build_provenance(self) -> None:
+        digest = "a" * 64
+        with tempfile.TemporaryDirectory() as temporary:
+            run = Path(temporary)
+            success = {
+                "contract_version": "2.0.0",
+                "dramsim_library_sha256": digest,
+            }
+            for channels in g06.CASE_REQUESTS:
+                (run / f"summary_ch{channels}.json").write_text(
+                    json.dumps(success), encoding="utf-8"
+                )
+            (run / "fence_summary.json").write_text(
+                json.dumps(success), encoding="utf-8"
+            )
+            failure = {"dramsim_library_sha256": digest}
+            for event in ("timeout", "deadlock"):
+                (run / f"{event}_summary.json").write_text(
+                    json.dumps(failure), encoding="utf-8"
+                )
+            provenance = {"library_sha256": digest}
+            g06._validate_case_library_provenance(run, provenance)
+            failure["dramsim_library_sha256"] = "b" * 64
+            (run / "timeout_summary.json").write_text(
+                json.dumps(failure), encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "library hashes"):
+                g06._validate_case_library_provenance(run, provenance)
 
 
 if __name__ == "__main__":

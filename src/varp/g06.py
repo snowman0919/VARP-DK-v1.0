@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import csv
+import fcntl
+from functools import wraps
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any, Mapping
+from typing import Any, Iterator, Mapping
 
 from varp.contracts import (
     validate_g06_raw_event,
@@ -32,7 +36,12 @@ from varp.g03 import (
     validate_environment,
 )
 from varp.g05 import METRIC_FIELDS, RAW_EVENT_FIELDS
-from varp.g06_case import BASE_CONFIG_SHA256, DRAMSIM_COMMIT
+from varp.g06_case import (
+    BASE_CONFIG_SHA256,
+    DRAMSIM_COMMIT,
+    _exclusive_lock,
+    shared_lock_path,
+)
 from varp.g06_trace import (
     ChannelTraceMetrics,
     load_command_trace,
@@ -42,6 +51,10 @@ from varp.g06_trace import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
+DRAMSIM_ROOT = ROOT / "build/deps/DRAMsim3"
+CANONICAL_RTL_ROOT = ROOT / "build/g06-canonical-rtl"
+G06_LOCK_PATH = shared_lock_path(DRAMSIM_ROOT)
+G06_ORCHESTRATION_LOCK = ROOT / "build/.g06-orchestration.lock"
 DEFAULT_RUN_ID = "g06-dramsim-cosim"
 CASE_REQUESTS = {1: 16, 2: 16, 4: 64}
 STAGES = (
@@ -231,6 +244,12 @@ def _summary(path: Path) -> dict[str, Any]:
         if key == "contract_version":
             if item != "2.0.0":
                 raise ValueError("G06 summary contract mismatch")
+        elif key == "dramsim_library_sha256":
+            if (
+                not isinstance(item, str)
+                or re.fullmatch(r"[0-9a-f]{64}", item) is None
+            ):
+                raise ValueError("G06 summary library hash is invalid")
         elif isinstance(item, list):
             if any(
                 not isinstance(entry, int) or isinstance(entry, bool)
@@ -885,7 +904,11 @@ def validate_case(
 ]:
     summary = _summary(summary_path)
     rows = _read_raw_events(raw_path)
-    if summary["channels"] != channels or summary["requests"] != requests:
+    if (
+        "dramsim_library_sha256" not in summary
+        or summary["channels"] != channels
+        or summary["requests"] != requests
+    ):
         raise ValueError("G06 case identity mismatch")
     if any(row["event_type"] in {"timeout", "deadlock"} for row in rows):
         raise ValueError("G06 successful case contains terminal failure")
@@ -1020,6 +1043,8 @@ def validate_fence_case(
     trace_paths: Mapping[int, Path],
 ) -> None:
     summary = _summary(summary_path)
+    if "dramsim_library_sha256" not in summary:
+        raise ValueError("G06 fence library provenance is missing")
     rows = _read_raw_events(raw_path)
     by_type = _validate_raw_conservation(
         summary,
@@ -1143,12 +1168,21 @@ def validate_failure_case(
         "status",
         "failure_event",
         "reason",
+        "dramsim_library_sha256",
     }
-    if set(summary) != expected_fields or any(
-        isinstance(summary[name], bool)
-        or not isinstance(summary[name], int)
-        or summary[name] < 0
-        for name in counter_fields
+    if (
+        set(summary) != expected_fields
+        or not isinstance(summary["dramsim_library_sha256"], str)
+        or re.fullmatch(
+            r"[0-9a-f]{64}", summary["dramsim_library_sha256"]
+        )
+        is None
+        or any(
+            isinstance(summary[name], bool)
+            or not isinstance(summary[name], int)
+            or summary[name] < 0
+            for name in counter_fields
+        )
     ):
         raise ValueError("G06 failure queue/counter snapshot is invalid")
     rows = _read_raw_events(raw_path)
@@ -1624,6 +1658,80 @@ def _portable_command(command: list[str], source: Path) -> list[str]:
     return result
 
 
+@contextmanager
+def _orchestration_lock() -> Iterator[None]:
+    G06_ORCHESTRATION_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = G06_ORCHESTRATION_LOCK
+    with lock_path.open("w", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def _serialized_g06(function: Any) -> Any:
+    @wraps(function)
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        with _orchestration_lock():
+            return function(*args, **kwargs)
+
+    return wrapped
+
+
+def _compile_provenance(clean_source: Path) -> dict[str, Any]:
+    build_dir = clean_source / "build/g06-native-ch4"
+    cache = (build_dir / "CMakeCache.txt").read_text(encoding="utf-8")
+    compiler_match = re.search(
+        r"^CMAKE_CXX_COMPILER:FILEPATH=(.+)$", cache, re.MULTILINE
+    )
+    if compiler_match is None:
+        raise RuntimeError("G06 CMake compiler provenance is missing")
+    compiler = Path(compiler_match.group(1))
+    if not compiler.is_file():
+        raise RuntimeError("G06 recorded CMake compiler is unavailable")
+    database = json.loads(
+        (build_dir / "compile_commands.json").read_text(encoding="utf-8")
+    )
+    if not isinstance(database, list):
+        raise RuntimeError("G06 compile command database is invalid")
+    source = (clean_source / "native/g06_cosim.cpp").resolve()
+    records = [
+        record
+        for record in database
+        if isinstance(record, dict)
+        and isinstance(record.get("file"), str)
+        and Path(record["file"]).resolve() == source
+    ]
+    if len(records) != 1:
+        raise RuntimeError("G06 cosim compile command is not unique")
+    record = records[0]
+    if isinstance(record.get("arguments"), list) and all(
+        isinstance(item, str) for item in record["arguments"]
+    ):
+        arguments = list(record["arguments"])
+    elif isinstance(record.get("command"), str):
+        arguments = shlex.split(record["command"])
+    else:
+        raise RuntimeError("G06 cosim compile command is invalid")
+    command_compiler = Path(arguments[0])
+    if command_compiler.absolute() != compiler.absolute():
+        raise RuntimeError("G06 compile command compiler differs from CMake")
+    version = subprocess.run(
+        [str(compiler), "--version"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()[0]
+    compiler_locator = _portable_command([str(compiler)], clean_source)[0]
+    portable_arguments = [
+        compiler_locator,
+        *_portable_command(arguments[1:], clean_source),
+    ]
+    return {
+        "compiler_path": compiler_locator,
+        "compiler_version": version,
+        "cosim_compile_command": portable_arguments,
+    }
+
+
 def _checksums(run_dir: Path) -> None:
     content = "".join(
         f"{sha256(path)}  {path.name}\n"
@@ -1633,9 +1741,9 @@ def _checksums(run_dir: Path) -> None:
     (run_dir / "checksums.sha256").write_text(content, encoding="utf-8")
 
 
-def _build_provenance(clean_source: Path) -> dict[str, Any]:
+def _build_provenance_unlocked(clean_source: Path) -> dict[str, Any]:
     executable = clean_source / "build/g06-native-ch4/varp_g06_cosim"
-    library = ROOT / "build/deps/DRAMsim3/libdramsim3.so"
+    library = DRAMSIM_ROOT / "libdramsim3.so"
     if not executable.is_file() or not library.is_file():
         raise RuntimeError("G06 built executable or DRAMsim3 library is missing")
     ldd = subprocess.run(
@@ -1660,17 +1768,18 @@ def _build_provenance(clean_source: Path) -> dict[str, Any]:
     if build_id is None:
         raise RuntimeError("G06 DRAMsim3 ELF build ID is missing")
     commit = subprocess.run(
-        ["git", "-C", str(ROOT / "build/deps/DRAMsim3"), "rev-parse", "HEAD"],
+        ["git", "-C", str(DRAMSIM_ROOT), "rev-parse", "HEAD"],
         check=True,
         capture_output=True,
         text=True,
     ).stdout.strip()
     status = subprocess.run(
-        ["git", "-C", str(ROOT / "build/deps/DRAMsim3"), "status", "--short"],
+        ["git", "-C", str(DRAMSIM_ROOT), "status", "--short"],
         check=True,
         capture_output=True,
         text=True,
     ).stdout.strip()
+    compile_provenance = _compile_provenance(clean_source)
     return {
         "schema_version": 1,
         "dramsim3_commit": commit,
@@ -1686,12 +1795,7 @@ def _build_provenance(clean_source: Path) -> dict[str, Any]:
             capture_output=True,
             text=True,
         ).stdout.splitlines()[0],
-        "compiler_version": subprocess.run(
-            ["c++", "--version"],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.splitlines()[0],
+        **compile_provenance,
         "verilator_version": subprocess.run(
             ["verilator", "--version"],
             check=True,
@@ -1706,6 +1810,9 @@ def _build_provenance(clean_source: Path) -> dict[str, Any]:
             "-Wpedantic",
             "-Werror",
         ],
+        "canonical_rtl_path": (
+            "$PROJECT_ROOT/build/g06-canonical-rtl/ch4/G06CosimTop.v"
+        ),
         "verilator_args": ["--threads", "1", "-Wno-fatal", "--trace-fst"],
         "dramsim_cmake": {
             "CMD_TRACE": True,
@@ -1720,6 +1827,134 @@ def _build_provenance(clean_source: Path) -> dict[str, Any]:
             for channel in CASE_REQUESTS
         },
     }
+
+
+def _build_provenance(clean_source: Path) -> dict[str, Any]:
+    with _exclusive_lock(G06_LOCK_PATH):
+        return _build_provenance_unlocked(clean_source)
+
+
+def _validate_build_provenance_shape(provenance: Any) -> None:
+    keys = {
+        "schema_version",
+        "dramsim3_commit",
+        "dramsim3_tracked_status",
+        "library_realpath",
+        "library_sha256",
+        "library_elf_build_id",
+        "loaded_library_realpath",
+        "executable_sha256",
+        "cmake_version",
+        "compiler_path",
+        "compiler_version",
+        "cosim_compile_command",
+        "verilator_version",
+        "cmake_build_type",
+        "cxx_standard",
+        "adapter_compile_flags",
+        "canonical_rtl_path",
+        "verilator_args",
+        "dramsim_cmake",
+        "generated_rtl_sha256",
+    }
+    if not isinstance(provenance, dict) or set(provenance) != keys:
+        raise ValueError("G06 build provenance fields are invalid")
+    generated = provenance["generated_rtl_sha256"]
+    if not isinstance(generated, dict) or set(generated) != {"1", "2", "4"}:
+        raise ValueError("G06 generated RTL provenance is invalid")
+    hashes = [
+        provenance["library_sha256"],
+        provenance["executable_sha256"],
+        *generated.values(),
+    ]
+    if any(
+        not isinstance(value, str)
+        or re.fullmatch(r"[0-9a-f]{64}", value) is None
+        for value in hashes
+    ):
+        raise ValueError("G06 build provenance hashes are invalid")
+    build_id = provenance["library_elf_build_id"]
+    if (
+        not isinstance(build_id, str)
+        or re.fullmatch(r"[0-9a-f]+", build_id) is None
+        or not isinstance(provenance["cmake_version"], str)
+        or not provenance["cmake_version"]
+        or not isinstance(provenance["verilator_version"], str)
+        or not provenance["verilator_version"]
+    ):
+        raise ValueError("G06 build tool provenance is invalid")
+    command = provenance["cosim_compile_command"]
+    compiler_locator = provenance["compiler_path"]
+    locator_is_valid = isinstance(compiler_locator, str) and (
+        Path(compiler_locator).is_absolute()
+        or compiler_locator.startswith("$PROJECT_ROOT/")
+        or compiler_locator.startswith("$CLEAN_SOURCE/")
+    )
+    required_arguments = {
+        "-DVARP_G06_CHANNELS=4",
+        "-ffile-prefix-map=$CLEAN_SOURCE=/varp/source",
+        (
+            "-ffile-prefix-map=$CLEAN_SOURCE/build/g06-native-ch4="
+            "/varp/build"
+        ),
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "$CLEAN_SOURCE/native/g06_cosim.cpp",
+    }
+    if (
+        provenance["schema_version"] != 1
+        or provenance["dramsim3_commit"] != DRAMSIM_COMMIT
+        or provenance["dramsim3_tracked_status"] != ""
+        or provenance["library_realpath"]
+        != "$PROJECT_ROOT/build/deps/DRAMsim3/libdramsim3.so"
+        or provenance["loaded_library_realpath"]
+        != "$PROJECT_ROOT/build/deps/DRAMsim3/libdramsim3.so"
+        or not locator_is_valid
+        or not isinstance(provenance["compiler_version"], str)
+        or not provenance["compiler_version"]
+        or not isinstance(command, list)
+        or not command
+        or not all(isinstance(item, str) for item in command)
+        or command[0] != provenance["compiler_path"]
+        or not required_arguments.issubset(command)
+        or provenance["cmake_build_type"] != "Release"
+        or provenance["cxx_standard"] != 17
+        or provenance["adapter_compile_flags"]
+        != ["-Wall", "-Wextra", "-Wpedantic", "-Werror"]
+        or provenance["canonical_rtl_path"]
+        != "$PROJECT_ROOT/build/g06-canonical-rtl/ch4/G06CosimTop.v"
+        or provenance["verilator_args"]
+        != ["--threads", "1", "-Wno-fatal", "--trace-fst"]
+        or provenance["dramsim_cmake"]
+        != {"ADDR_TRACE": False, "CMD_TRACE": True, "THERMAL": False}
+    ):
+        raise ValueError("G06 build provenance is invalid")
+
+
+def _validate_case_library_provenance(
+    run_dir: Path, provenance: Mapping[str, Any]
+) -> None:
+    summaries = [
+        _summary(run_dir / f"summary_ch{channels}.json")
+        for channels in CASE_REQUESTS
+    ]
+    summaries.append(_summary(run_dir / "fence_summary.json"))
+    hashes = {
+        summary.get("dramsim_library_sha256") for summary in summaries
+    }
+    for expected_event in ("timeout", "deadlock"):
+        failure = json.loads(
+            (
+                run_dir / f"{expected_event}_summary.json"
+            ).read_text(encoding="utf-8")
+        )
+        hashes.add(failure.get("dramsim_library_sha256"))
+    if hashes != {provenance["library_sha256"]}:
+        raise ValueError(
+            "G06 case library hashes differ from build provenance"
+        )
 
 
 def _report(
@@ -1801,9 +2036,11 @@ def _case_command(
         "--source-root",
         str(clean_source),
         "--dramsim-root",
-        str(ROOT / "build/deps/DRAMsim3"),
+        str(DRAMSIM_ROOT),
         "--rtl-source",
         str(clean_source / f"build/g06-rtl/ch{channels}/G06CosimTop.v"),
+        "--canonical-rtl-root",
+        str(CANONICAL_RTL_ROOT),
         "--case-dir",
         str(case_dir),
         "--channels",
@@ -1843,6 +2080,8 @@ def _failure_command(
         str(case_dir.parent / "ch1/derived.ini"),
         "--case-dir",
         str(case_dir),
+        "--dramsim-root",
+        str(DRAMSIM_ROOT),
         "--expected-event",
         expected_event,
         "--max-time-fs",
@@ -1922,6 +2161,7 @@ def _determinism(primary: Path, repeat: Path) -> dict[str, Any]:
     }
 
 
+@_serialized_g06
 def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     if re.fullmatch(r"[A-Za-z0-9_-]+", run_id) is None:
         raise ValueError("run-id may contain only letters, digits, '-' and '_'")
@@ -2182,6 +2422,8 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     write_json(run_dir / "claim_audit.json", expected_claim_audit())
     write_json(run_dir / "determinism.json", determinism)
     provenance = _build_provenance(clean_source)
+    _validate_build_provenance_shape(provenance)
+    _validate_case_library_provenance(run_dir, provenance)
     write_json(run_dir / "build_provenance.json", provenance)
     write_json(
         run_dir / "waveform_provenance.json",
@@ -2464,6 +2706,7 @@ def _replay_cases(
                 raise ValueError(f"G06 clean replay differs: {expected}")
 
 
+@_serialized_g06
 def validate(
     run_id: str = DEFAULT_RUN_ID, *, replay: bool = True
 ) -> dict[str, Any]:
@@ -2669,6 +2912,14 @@ def validate(
     provenance = json.loads(
         (run_dir / "build_provenance.json").read_text(encoding="utf-8")
     )
+    _validate_build_provenance_shape(provenance)
+    _validate_case_library_provenance(run_dir, provenance)
+    current_library_sha: str | None = None
+    if expected_provenance is None:
+        with _exclusive_lock(G06_LOCK_PATH):
+            current_library_sha = sha256(
+                DRAMSIM_ROOT / "libdramsim3.so"
+            )
     if expected_provenance is not None:
         if provenance != expected_provenance:
             raise ValueError(
@@ -2677,8 +2928,7 @@ def validate(
     elif (
         provenance.get("dramsim3_commit") != DRAMSIM_COMMIT
         or provenance.get("dramsim3_tracked_status") != ""
-        or provenance.get("library_sha256")
-        != sha256(ROOT / "build/deps/DRAMsim3/libdramsim3.so")
+        or provenance.get("library_sha256") != current_library_sha
         or provenance.get("dramsim_cmake")
         != {"ADDR_TRACE": False, "CMD_TRACE": True, "THERMAL": False}
     ):

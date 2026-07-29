@@ -70,6 +70,11 @@ if(G06_RTL_SOURCE)
   target_compile_definitions(
     varp_g06_cosim PRIVATE "VARP_G06_CHANNELS=${G06_CHANNELS}"
   )
+  target_compile_options(
+    varp_g06_cosim PRIVATE
+    "-ffile-prefix-map=${CMAKE_SOURCE_DIR}=/varp/source"
+    "-ffile-prefix-map=${CMAKE_BINARY_DIR}=/varp/build"
+  )
   set_source_files_properties(
     native/g06_adapter.cpp
     native/g06_cosim.cpp

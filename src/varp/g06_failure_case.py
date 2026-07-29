@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -11,6 +12,8 @@ import shutil
 import subprocess
 import sys
 from typing import Any
+
+from varp.g06_case import _exclusive_lock, shared_lock_path
 
 
 def _reject_constant(value: str) -> None:
@@ -33,7 +36,11 @@ def _finite(value: Any) -> bool:
     )
 
 
-def run_failure(
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _run_failure_unlocked(
     *,
     executable: Path,
     config: Path,
@@ -118,11 +125,42 @@ def run_failure(
     return result
 
 
+def run_failure(
+    *,
+    executable: Path,
+    config: Path,
+    case_dir: Path,
+    dramsim_root: Path,
+    expected_event: str,
+    max_time_fs: int,
+    deadlock_fs: int,
+) -> dict[str, Any]:
+    with _exclusive_lock(shared_lock_path(dramsim_root)):
+        result = _run_failure_unlocked(
+            executable=executable,
+            config=config,
+            case_dir=case_dir,
+            expected_event=expected_event,
+            max_time_fs=max_time_fs,
+            deadlock_fs=deadlock_fs,
+        )
+        summary_path = case_dir / "summary.json"
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        summary["dramsim_library_sha256"] = _sha256(
+            dramsim_root / "libdramsim3.so"
+        )
+        summary_path.write_text(
+            json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+        )
+        return result
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--executable", type=Path, required=True)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--case-dir", type=Path, required=True)
+    parser.add_argument("--dramsim-root", type=Path, required=True)
     parser.add_argument(
         "--expected-event", choices=("timeout", "deadlock"), required=True
     )
@@ -134,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             executable=args.executable.resolve(),
             config=args.config.resolve(),
             case_dir=args.case_dir.resolve(),
+            dramsim_root=args.dramsim_root.resolve(),
             expected_event=args.expected_event,
             max_time_fs=args.max_time_fs,
             deadlock_fs=args.deadlock_fs,
