@@ -15,25 +15,25 @@
     "capabilities": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "enum": ["python_reference", "scala_synthesizable", "scala_simulation", "golden_trace"]}},
     "parameter_schema": {"type": "object"},
     "defaults": {"type": "object"},
-    "python_entrypoint": {"type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$"},
-    "scala_key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+    "python_entrypoint": {"type": "string", "pattern": "^([a-zA-Z_][a-zA-Z0-9_.]*|\\./[A-Za-z0-9_./-]+\\.py):[a-zA-Z_][a-zA-Z0-9_]*$"},
+    "scala_key": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"}
   },
   "x-varp-apis": {
     "queue": {
-      "methods": ["canAccept", "push", "select", "pop", "occupancy", "ageMetadata"],
-      "semantics": "state changes only on accepted push/pop; equal-priority ties use request_id"
+      "methods": ["canAccept", "push", "select", "pop", "occupancy", "ageMetadata", "reset"],
+      "semantics": "bounded state changes only on accepted push/pop; a full queue permits same-edge pop plus push; stalled output is stable; reset empties all entries"
     },
     "mapping": {
       "methods": ["map"],
       "semantics": "pure request plus geometry to channel/rank/bank/row/column mapping"
     },
     "prefetch": {
-      "methods": ["observe", "candidates", "reset"],
-      "semantics": "bounded candidates; demand order/result unchanged; duplicate suppression explicit"
+      "methods": ["observe", "candidates", "accept", "reset"],
+      "semantics": "bounded ID-less candidates remain stable until accepted; demand order/result unchanged; recursive prefetch and duplicates are suppressed"
     },
     "workload": {
       "methods": ["configure", "reset", "hasNext", "nextRequest", "expectedDataTag"],
-      "semantics": "seeded local RNG only; no environment, wall clock, or global RNG"
+      "semantics": "tile-major deterministic iteration with an explicit seed and reset; no environment, wall clock, or global RNG"
     }
   },
   "x-varp-registration": [

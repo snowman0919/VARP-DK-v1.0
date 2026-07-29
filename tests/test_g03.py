@@ -1,0 +1,135 @@
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+import unittest
+import xml.etree.ElementTree as ET
+
+from varp import g03
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class G03UnitTest(unittest.TestCase):
+    def test_default_run_and_stage_contract(self) -> None:
+        self.assertEqual(g03.DEFAULT_RUN_ID, "g03-policy-sdk")
+        self.assertEqual(
+            g03.STAGES,
+            ("schema_check", "plugin_check", "full_python_regression"),
+        )
+        self.assertIn("plugin_inventory.json", g03.REQUIRED)
+        self.assertIn("rtl_parity.json", g03.REQUIRED)
+
+    def test_capability_svg_is_accessible_source(self) -> None:
+        path = ROOT / "docs/figures/G03_plugin_capabilities.svg"
+        root = ET.parse(path).getroot()
+        namespace = {"svg": "http://www.w3.org/2000/svg"}
+        self.assertIsNotNone(root.find("svg:title", namespace))
+        self.assertIsNotNone(root.find("svg:desc", namespace))
+        self.assertGreaterEqual(len(root.findall("svg:rect", namespace)), 5)
+
+    def test_claim_boundary_is_explicit(self) -> None:
+        self.assertIn(
+            "DRAM timing or bandwidth correctness",
+            g03.PROHIBITED_CLAIMS,
+        )
+
+    def test_metadata_mutations_are_rejected(self) -> None:
+        producer = "a" * 40
+        contract_sha = "b" * 64
+        inputs = [{"path": "source.txt", "sha256": "c" * 64}]
+        plugins = [
+            {
+                "kind": "mapping",
+                "name": "example",
+                "api_version": "1.0.0",
+                "implementation_version": "1.0.0",
+                "manifest": "plugins/example/manifest.json",
+                "scala_key": "example.Provider",
+            }
+        ]
+        manifest = {
+            "schema_version": 1,
+            "goal": "G03",
+            "run_id": "run",
+            "producer_commit": producer,
+            "contract_version": "1.1.0",
+            "contract_sha256": contract_sha,
+            "clean_source": True,
+            "reproduce": "make g03 G03_RUN_ID=run",
+            "inputs": inputs,
+            "visualization": "capabilities.svg",
+        }
+        inventory = {"plugins": plugins}
+        checks = {
+            "canonical_fixture_python_passed": True,
+            "documented_example_discovered": True,
+            "documented_example_scala_is_plugin_local": True,
+            "inventory_fresh": True,
+            "python_tests": True,
+            "rtl_fixture_sha256": "d" * 64,
+            "scala_compiled": True,
+            "trace_equal": True,
+            "verilator_passed": True,
+        }
+        parity = {
+            "trace_sha256": "e" * 64,
+            "golden_cases": 2,
+            "fixture_counts": {
+                "mapping": 1,
+                "queue": 0,
+                "prefetch": 0,
+                "workload": 0,
+            },
+            "checks": checks,
+        }
+        arguments = {
+            "run_id": "run",
+            "producer": producer,
+            "contract_version": "1.1.0",
+            "contract_sha256": contract_sha,
+            "expected_inputs": inputs,
+            "expected_plugins": plugins,
+            "fixture_sha256": "d" * 64,
+            "fixture_counts": parity["fixture_counts"],
+            "expected_trace_sha256": "e" * 64,
+        }
+        g03.validate_metadata(manifest, inventory, parity, **arguments)
+        mutations = []
+        forged = copy.deepcopy(parity)
+        forged["checks"]["verilator_passed"] = False
+        mutations.append((manifest, inventory, forged))
+        junk_inventory = {"plugins": [dict(plugins[0], name="junk")]}
+        mutations.append((manifest, junk_inventory, parity))
+        wrong_contract = dict(manifest, contract_sha256="f" * 64)
+        mutations.append((wrong_contract, inventory, parity))
+        missing_input = dict(manifest, inputs=[])
+        mutations.append((missing_input, inventory, parity))
+        wrong_trace = dict(parity, trace_sha256="f" * 64)
+        mutations.append((manifest, inventory, wrong_trace))
+        for mutated_manifest, mutated_inventory, mutated_parity in mutations:
+            with self.assertRaises(ValueError):
+                g03.validate_metadata(
+                    mutated_manifest,
+                    mutated_inventory,
+                    mutated_parity,
+                    **arguments,
+                )
+
+        digest = "a" * 64
+        lines = [f"{digest}  one.json", f"{digest}  two.json"]
+        self.assertEqual(
+            len(g03.parse_checksum_index(lines, {"one.json", "two.json"})),
+            2,
+        )
+        with self.assertRaises(ValueError):
+            g03.parse_checksum_index(lines[:1], {"one.json", "two.json"})
+        self.assertIn(
+            "FPGA timing closure, power, thermal, or physical performance",
+            g03.PROHIBITED_CLAIMS,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,8 @@
 # VARP Architecture Contract
 
-Status: locked for G02  
-Contract version: 1.0.0  
+Status: G02 base locked; G03 compatible minor active
+Current contract version: 1.1.0
+G02 evidence version: 1.0.0
 Canonical source: `schemas/index.json`
 
 ## Scope
@@ -123,9 +124,10 @@ from another domain's cycle counter.
 method names.
 
 - Queue policy: `canAccept`, `push`, `select`, `pop`, `occupancy`,
-  `ageMetadata`.
+  `ageMetadata`, `reset`; full same-edge pop/push is allowed and stalled
+  output remains stable.
 - Address mapper: pure `map` to channel/rank/bank/row/column.
-- Prefetch policy: `observe`, bounded `candidates`, `reset`.
+- Prefetch policy: `observe`, bounded ID-less `candidates`, `accept`, `reset`.
 - Workload plugin: `configure`, `reset`, `hasNext`, `nextRequest`,
   `expectedDataTag`.
 

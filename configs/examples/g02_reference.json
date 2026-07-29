@@ -1,6 +1,6 @@
 {
-  "contract_version": "1.0.0",
-  "schema_fingerprint": "5c7a5a1cd13cc6e5b7242a3417d2050509c300ba1a49c0d041dfac7ab057c944",
+  "contract_version": "1.1.0",
+  "schema_fingerprint": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
   "experiment_id": "g02_reference",
   "run": {
     "seed": 1,

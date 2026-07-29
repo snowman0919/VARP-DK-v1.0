@@ -288,6 +288,15 @@ def validate_raw_event_ledger(events: list[dict[str, Any]]) -> None:
 
 def validate_plugin_manifest(manifest: dict[str, Any]) -> None:
     validate_instance(load_schema("plugins.schema.json"), manifest)
+    parameter_schema = manifest["parameter_schema"]
+    if (
+        parameter_schema.get("type") != "object"
+        or parameter_schema.get("additionalProperties") is not False
+    ):
+        raise ContractError(
+            "$.parameter_schema: must reject unknown parameters"
+        )
+    validate_instance(parameter_schema, manifest["defaults"], "$.defaults")
     capabilities = set(manifest["capabilities"])
     if not {"python_reference", "golden_trace"} <= capabilities:
         raise ContractError(

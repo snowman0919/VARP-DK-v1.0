@@ -1,0 +1,20 @@
+{
+  "kind": "prefetch",
+  "name": "sequential_next_tile",
+  "api_version": "1.0.0",
+  "implementation_version": "1.0.0",
+  "contract_major": 1,
+  "deterministic": true,
+  "capabilities": ["python_reference", "scala_synthesizable", "golden_trace"],
+  "parameter_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "tile_stride_bytes": {"type": "integer", "minimum": 32, "multipleOf": 32},
+      "address_limit": {"type": "integer", "minimum": 32, "maximum": 18446744073709551616}
+    }
+  },
+  "defaults": {"tile_stride_bytes": 128, "address_limit": 18446744073709551616},
+  "python_entrypoint": "varp.plugins.prefetch:SequentialNextTilePrefetch",
+  "scala_key": "varp.plugins.SequentialNextTilePrefetchProvider"
+}

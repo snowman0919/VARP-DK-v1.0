@@ -63,7 +63,7 @@ class ContractTest(unittest.TestCase):
         )
 
     def test_generated_identity_and_field_counts(self) -> None:
-        self.assertEqual(SCHEMA_VERSION, "1.0.0")
+        self.assertEqual(SCHEMA_VERSION, "1.1.0")
         self.assertEqual(self.config["schema_fingerprint"], CONTRACT_SHA256)
         self.assertRegex(CONTRACT_SHA256, r"^[0-9a-f]{64}$")
         self.assertEqual(len(REQUEST_FIELDS), 12)
@@ -272,7 +272,11 @@ class ContractTest(unittest.TestCase):
                 "scala_synthesizable",
                 "golden_trace",
             ],
-            "parameter_schema": {},
+            "parameter_schema": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {},
+            },
             "defaults": {},
             "python_entrypoint": "varp.plugins:Fifo",
             "scala_key": "fifo",

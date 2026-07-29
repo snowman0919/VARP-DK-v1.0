@@ -13,6 +13,7 @@ build/
 dist/
 *.egg-info/
 generated/bootstrap/
+simWorkspace/
 
 # Evidence is intentionally versioned. Only transient run work is ignored.
 results/runs/.tmp-*/

@@ -383,9 +383,15 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     parity = json.loads(
         (run_dir / "schema_parity.json").read_text(encoding="utf-8")
     )
+    manifest = json.loads(
+        (run_dir / "manifest.json").read_text(encoding="utf-8")
+    )
+    evidence_contract_sha = manifest.get("contract_sha256")
     if (
         parity.get("status") != "pass"
-        or parity.get("contract_sha256") != CONTRACT_SHA256
+        or not isinstance(evidence_contract_sha, str)
+        or re.fullmatch(r"[0-9a-f]{64}", evidence_contract_sha) is None
+        or parity.get("contract_sha256") != evidence_contract_sha
         or len(parity.get("languages", [])) != 3
     ):
         raise ValueError("G02 cross-language parity is invalid")
@@ -410,11 +416,6 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
         value for name, value in correctness.items() if name != "all"
     ):
         raise ValueError("G02 correctness gate failed")
-    manifest = json.loads(
-        (run_dir / "manifest.json").read_text(encoding="utf-8")
-    )
-    if manifest.get("contract_sha256") != CONTRACT_SHA256:
-        raise ValueError("G02 manifest fingerprint mismatch")
     git_state = json.loads(
         (run_dir / "git_state.json").read_text(encoding="utf-8")
     )
@@ -441,7 +442,7 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
         "status": "valid",
         "checksums": len(checksum_lines),
         "stages": len(events),
-        "contract_sha256": CONTRACT_SHA256,
+        "contract_sha256": evidence_contract_sha,
     }
 
 

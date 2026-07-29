@@ -9,6 +9,10 @@ fork := true
 Test / fork := true
 Compile / scalaSource := baseDirectory.value / "hw/src/main/scala"
 Test / scalaSource := baseDirectory.value / "hw/src/test/scala"
+Compile / unmanagedSourceDirectories ++= {
+  val pluginRoot = baseDirectory.value / "plugins"
+  (pluginRoot ** "scala").get.filter(_.isDirectory)
+}
 
 resolvers ++= Resolver.sonatypeOssRepos("public")
 

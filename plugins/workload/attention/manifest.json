@@ -1,0 +1,13 @@
+{
+  "kind": "workload",
+  "name": "attention",
+  "api_version": "1.0.0",
+  "implementation_version": "1.0.0",
+  "contract_major": 1,
+  "deterministic": true,
+  "capabilities": ["python_reference", "scala_simulation", "golden_trace"],
+  "parameter_schema": {"type": "object", "additionalProperties": false, "properties": {}},
+  "defaults": {},
+  "python_entrypoint": "varp.plugins.workload:AttentionWorkload",
+  "scala_key": "varp.plugins.AttentionWorkloadProvider"
+}

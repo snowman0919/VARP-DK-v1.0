@@ -4,12 +4,13 @@ PYTHONPATH := $(CURDIR)/src
 G00_RUN_ID ?= g00-baseline
 G00_SEED ?= 1
 G02_RUN_ID ?= g02-architecture-lock
+G03_RUN_ID ?= g03-policy-sdk
 CMAKE ?= $(CURDIR)/.venv/bin/cmake
 CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
 DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 g02 validate-g02 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check reproduce
+.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
 
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
@@ -57,6 +58,12 @@ g02:
 validate-g02:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g02 validate --run-id $(G02_RUN_ID)
 
+g03:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g03 run --run-id $(G03_RUN_ID)
+
+validate-g03:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g03 validate --run-id $(G03_RUN_ID)
+
 contract-python:
 	$(PYTHON) scripts/generate_contract.py --check
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest tests.test_contract -v
@@ -77,4 +84,14 @@ schema-generate:
 schema-check:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.schema_check
 
-reproduce: bootstrap test g00 validate g01 validate-g01 g02 validate-g02
+plugin-generate:
+	$(PYTHON) scripts/generate_plugin_inventory.py
+
+plugin-rtl:
+	sbt "testOnly varp.PolicyRtlSpec"
+
+plugin-check:
+	$(PYTHON) scripts/generate_plugin_inventory.py --check
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.plugin_check
+
+reproduce: bootstrap test g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03

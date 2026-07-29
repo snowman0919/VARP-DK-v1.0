@@ -2,8 +2,8 @@
 package varp.generated
 
 object VarpContract {
-  val SchemaVersion: String = "1.0.0"
-  val ContractSha256: String = "5c7a5a1cd13cc6e5b7242a3417d2050509c300ba1a49c0d041dfac7ab057c944"
+  val SchemaVersion: String = "1.1.0"
+  val ContractSha256: String = "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c"
   val RequestFields: Vector[String] = Vector("request_id", "sequence_id", "address_bytes", "length_bytes", "tile_id", "stream_id", "burst_index", "burst_count", "operation", "traffic_class", "flags", "reserved")
   val ResponseFields: Vector[String] = Vector("request_id", "sequence_id", "address_bytes", "length_bytes", "data_tag", "channel_id", "status", "flags", "error_code", "reserved")
   val MetricFields: Vector[String] = Vector("sim_time_fs", "main_cycles", "link_cycles", "memory_fpga_cycles", "dram_cycles", "requests_offered", "requests_accepted", "requests_issued", "requests_completed", "requests_canceled", "requests_failed", "outstanding_peak", "requested_payload_bytes", "completed_payload_bytes", "delivered_payload_bytes", "wire_bytes", "projection_latency_fs", "projection_latency_main_cycles", "effective_bandwidth_bytes_per_second", "memory_wait_memory_cycles", "link_wait_main_cycles", "queue_wait_memory_cycles", "npu_starvation_main_cycles", "npu_starvation_ratio", "row_hits", "row_misses", "row_hit_ratio", "channel_busy_ratio", "link_wire_busy_ratio", "payload_efficiency", "queue_peak_occupancy", "queue_mean_occupancy", "fifo_peak_occupancy", "prefetch_issued", "prefetch_useful", "prefetch_wasted", "prefetch_deduplicated", "reorder_latency_p50_memory_cycles", "reorder_latency_p95_memory_cycles", "reorder_latency_max_memory_cycles")

@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["contract_version", "schema_fingerprint", "experiment_id", "run", "workload", "architecture", "clocks", "consumer", "memory", "links", "policies", "evidence"],
   "properties": {
-    "contract_version": {"const": "1.0.0"},
+    "contract_version": {"const": "1.1.0"},
     "schema_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "experiment_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
     "run": {
@@ -29,7 +29,7 @@
       "additionalProperties": false,
       "required": ["name", "api_version", "implementation_version", "k", "n", "batch", "dtype", "element_bytes", "tile_k", "tile_n", "request_bytes", "params"],
       "properties": {
-        "name": {"type": "string", "enum": ["sequential", "random", "attention", "lm_head", "mlp"]},
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
         "api_version": {"const": "1.0.0"},
         "implementation_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
         "k": {"type": "integer", "minimum": 1},
@@ -111,9 +111,9 @@
       "additionalProperties": false,
       "required": ["queue", "mapping", "prefetch"],
       "properties": {
-        "queue": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "enum": ["fifo", "age_aware_fifo", "priority", "fr_fcfs_approx"]}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}},
-        "mapping": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "enum": ["linear", "burst_interleaved", "output_channel_partition", "lane_affine", "bank_aware"]}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}},
-        "prefetch": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "enum": ["none", "sequential_next_tile", "fixed_distance", "adaptive_threshold"]}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}}
+        "queue": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}},
+        "mapping": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}},
+        "prefetch": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}}
       }
     },
     "evidence": {
@@ -129,6 +129,7 @@
     }
   },
   "x-varp-resolution-precedence": ["built_in_defaults", "base_config", "case_override", "explicit_cli_override"],
+  "x-varp-plugin-resolution": "names are registry-resolved; unknown name/version/capability tuples are configuration errors",
   "x-varp-structure-constraints": {
     "A": "one channel, zero links, memory FPGA inactive, prefetch none",
     "B": "two or four channels, zero links, memory FPGA inactive, prefetch none",
