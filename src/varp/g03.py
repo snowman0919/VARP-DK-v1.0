@@ -66,6 +66,9 @@ def _environment(clean_source: Path) -> dict[str, str]:
         {
             "PYTHONPATH": str(clean_source / "src"),
             "VARP_PYTHON": str(ROOT / ".venv/bin/python"),
+            "VARP_CMAKE": str(ROOT / ".venv/bin/cmake"),
+            "VARP_NINJA": str(ROOT / ".venv/bin/ninja"),
+            "VARP_DRAMSIM3_ROOT": str(ROOT / "build/deps/DRAMsim3"),
             "VARP_SBT": "sbt",
         }
     )
