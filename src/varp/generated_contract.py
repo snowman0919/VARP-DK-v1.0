@@ -2,11 +2,11 @@
 
 from dataclasses import dataclass
 
-SCHEMA_VERSION = '1.1.0'
-CONTRACT_SHA256 = '33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c'
+SCHEMA_VERSION = '1.2.0'
+CONTRACT_SHA256 = '4725dcc302c7531d3e82f63be210195b9288eb223938740203dedc0525d6e11a'
 REQUEST_FIELDS = ('request_id', 'sequence_id', 'address_bytes', 'length_bytes', 'tile_id', 'stream_id', 'burst_index', 'burst_count', 'operation', 'traffic_class', 'flags', 'reserved')
 RESPONSE_FIELDS = ('request_id', 'sequence_id', 'address_bytes', 'length_bytes', 'data_tag', 'channel_id', 'status', 'flags', 'error_code', 'reserved')
-METRIC_FIELDS = ('sim_time_fs', 'main_cycles', 'link_cycles', 'memory_fpga_cycles', 'dram_cycles', 'requests_offered', 'requests_accepted', 'requests_issued', 'requests_completed', 'requests_canceled', 'requests_failed', 'outstanding_peak', 'requested_payload_bytes', 'completed_payload_bytes', 'delivered_payload_bytes', 'wire_bytes', 'projection_latency_fs', 'projection_latency_main_cycles', 'effective_bandwidth_bytes_per_second', 'memory_wait_memory_cycles', 'link_wait_main_cycles', 'queue_wait_memory_cycles', 'npu_starvation_main_cycles', 'npu_starvation_ratio', 'row_hits', 'row_misses', 'row_hit_ratio', 'channel_busy_ratio', 'link_wire_busy_ratio', 'payload_efficiency', 'queue_peak_occupancy', 'queue_mean_occupancy', 'fifo_peak_occupancy', 'prefetch_issued', 'prefetch_useful', 'prefetch_wasted', 'prefetch_deduplicated', 'reorder_latency_p50_memory_cycles', 'reorder_latency_p95_memory_cycles', 'reorder_latency_max_memory_cycles')
+METRIC_FIELDS = ('sim_time_fs', 'main_cycles', 'link_cycles', 'memory_fpga_cycles', 'dram_cycles', 'requests_offered', 'requests_accepted', 'requests_issued', 'internal_bursts_issued', 'requests_completed', 'requests_canceled', 'requests_failed', 'outstanding_peak', 'requested_payload_bytes', 'completed_payload_bytes', 'delivered_payload_bytes', 'wire_bytes', 'projection_latency_fs', 'projection_latency_main_cycles', 'effective_bandwidth_bytes_per_second', 'memory_wait_memory_cycles', 'link_wait_main_cycles', 'link_credit_stall_link_cycles', 'link_rx_fifo_stall_link_cycles', 'main_reorder_wait_main_cycles', 'queue_wait_memory_cycles', 'npu_starvation_main_cycles', 'npu_starvation_ratio', 'row_hits', 'row_misses', 'row_hit_ratio', 'channel_busy_ratio', 'link_wire_busy_ratio', 'payload_efficiency', 'queue_peak_occupancy', 'queue_mean_occupancy', 'fifo_peak_occupancy', 'prefetch_issued', 'prefetch_useful', 'prefetch_wasted', 'prefetch_deduplicated', 'reorder_latency_p50_memory_cycles', 'reorder_latency_p95_memory_cycles', 'reorder_latency_max_memory_cycles')
 
 
 @dataclass(frozen=True)

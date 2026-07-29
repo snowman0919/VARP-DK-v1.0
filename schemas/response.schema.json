@@ -25,7 +25,7 @@
     "channel_id": {"type": "integer", "minimum": 0, "maximum": 255, "x-varp-type": "u8", "x-varp-bit-offset": 224, "x-varp-bit-width": 8},
     "status": {"type": "integer", "enum": [0, 1, 2, 3], "x-varp-enum": {"ok": 0, "canceled_reset": 1, "error": 2, "crc_error": 3}, "x-varp-type": "u4", "x-varp-bit-offset": 232, "x-varp-bit-width": 4},
     "flags": {"type": "integer", "minimum": 0, "maximum": 7, "x-varp-type": "u4", "x-varp-bit-offset": 236, "x-varp-bit-width": 4},
-    "error_code": {"type": "integer", "minimum": 0, "maximum": 255, "x-varp-type": "u8", "x-varp-bit-offset": 240, "x-varp-bit-width": 8},
+    "error_code": {"type": "integer", "minimum": 0, "maximum": 255, "x-varp-enum": {"none": 0, "request_data_tag_mismatch": 1, "chip_link_crc": 2}, "x-varp-type": "u8", "x-varp-bit-offset": 240, "x-varp-bit-width": 8},
     "reserved": {"type": "integer", "const": 0, "x-varp-type": "u8", "x-varp-bit-offset": 248, "x-varp-bit-width": 8}
   },
   "x-varp-encoding": {
@@ -38,6 +38,7 @@
     "identity, address, and length echo the accepted request",
     "channel_id is less than resolved memory channel count",
     "status ok has error_code zero",
+    "the additive G05 chip-link profile requires generated error_code 2 to use status crc_error, while status crc_error may preserve another DRAM or adapter error code",
     "reserved field and reserved flag bit are zero",
     "timeout and deadlock are harness terminal states, not response statuses"
   ]

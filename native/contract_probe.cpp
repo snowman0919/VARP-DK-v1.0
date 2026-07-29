@@ -54,7 +54,7 @@ int main() {
   }
   if (varp::contract::kRequestFields.size() != 12u ||
       varp::contract::kResponseFields.size() != 10u ||
-      varp::contract::kMetricFields.size() != 40u) {
+      varp::contract::kMetricFields.size() != 44u) {
     std::cerr << "G02_CONTRACT_CPP FAILED field-count\n";
     return 1;
   }

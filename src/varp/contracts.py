@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 import math
 from pathlib import Path
 import re
 from typing import Any
 
-from varp.generated_contract import CONTRACT_SHA256, Request, Response
+from varp.generated_contract import (
+    CONTRACT_SHA256,
+    SCHEMA_VERSION,
+    Request,
+    Response,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -129,6 +135,25 @@ def validate_experiment(config: dict[str, Any]) -> None:
     for name, clock in config["clocks"].items():
         if clock["phase_fs"] >= clock["period_fs"]:
             raise ContractError(f"$.clocks.{name}: phase must be below period")
+    link_config = config["links"]
+    if link_config["credit_depth"] > link_config["fifo_depth"]:
+        raise ContractError(
+            "$.links.credit_depth: must not exceed receiver fifo_depth"
+        )
+    if (
+        link_config["crc_bytes"] == 0
+        and link_config["error_rate_ppm"] != 0
+    ):
+        raise ContractError(
+            "$.links.error_rate_ppm: must be zero when CRC is disabled"
+        )
+    if (
+        config["run"]["warmup_requests"] + config["run"]["max_requests"]
+        > 1 << 32
+    ):
+        raise ContractError(
+            "$.run: warmup_requests plus max_requests must fit u32 ordinals"
+        )
     structure = config["architecture"]["structure"]
     channels = config["memory"]["channels"]
     links = config["links"]["count"]
@@ -203,6 +228,20 @@ def validate_experiment(config: dict[str, Any]) -> None:
         raise ContractError("$.memory.config_path: must be repository-relative")
 
 
+def resolve_experiment_input(config: dict[str, Any]) -> dict[str, Any]:
+    """Materialize current defaults into an immutable resolved config copy."""
+
+    resolved = deepcopy(config)
+    resolved["contract_version"] = SCHEMA_VERSION
+    resolved["schema_fingerprint"] = CONTRACT_SHA256
+    links = resolved.get("links")
+    if not isinstance(links, dict):
+        raise ContractError("$.links: expected object")
+    links.setdefault("reorder_depth", 16)
+    validate_experiment(resolved)
+    return resolved
+
+
 def validate_metric_row(row: dict[str, Any]) -> None:
     schema = load_schema("metrics.schema.json")
     validate_instance(schema, row)
@@ -269,6 +308,77 @@ def validate_raw_event(event: dict[str, Any]) -> None:
         raise ContractError("$.length_bytes: must be a multiple of 32")
 
 
+def validate_g05_raw_event(event: dict[str, Any]) -> None:
+    """Validate the fully expanded, edge-precise G05 RawEventV1 profile."""
+
+    schema = load_schema("raw_event.schema.json")
+    validate_raw_event(event)
+    missing_columns = sorted(set(schema["properties"]) - set(event))
+    if missing_columns:
+        raise ContractError(
+            "$: G05 event missing columns " + ", ".join(missing_columns)
+        )
+    required_values = schema["x-varp-g05-event-fields"].get(
+        event["event_type"], []
+    )
+    null_fields = [name for name in required_values if event[name] is None]
+    if null_fields:
+        raise ContractError(
+            "$: G05 event requires non-null " + ", ".join(null_fields)
+        )
+    if event["event_type"] == "link_tx":
+        if event["domain"] != "link" or event["wire_bytes"] <= 0:
+            raise ContractError(
+                "$: link_tx requires link domain and positive beat bytes"
+            )
+    if event["event_type"] == "link_rx":
+        if (
+            event["domain"] != "link"
+            or event["wire_bytes"] <= 0
+            or event["beat_index"] is not None
+        ):
+            raise ContractError(
+                "$: link_rx requires link domain, positive packet bytes, "
+                "and null beat_index"
+            )
+    if event["event_type"] == "link_stall":
+        if (
+            event["domain"] != "link"
+            or event["credit_available"] != 0
+            or not event["reason"]
+        ):
+            raise ContractError(
+                "$: link_stall requires link domain, zero post-edge credit, "
+                "and a nonempty reason"
+            )
+    if event["event_type"] == "fifo_stall":
+        if (
+            event["domain"] != "link"
+            or event["occupancy"] <= 0
+            or not event["reason"]
+        ):
+            raise ContractError(
+                "$: fifo_stall requires link domain, positive post-edge "
+                "occupancy, and a nonempty reason"
+            )
+    if event["event_type"] == "failed":
+        if (
+            event["domain"] != "main"
+            or event["direction"] != "response"
+            or event["status"] == 0
+            or event["error_code"] == 0
+            or not event["reason"]
+        ):
+            raise ContractError(
+                "$: failed requires main-domain response terminal status, "
+                "error code, and reason"
+            )
+    if event["error_code"] == 2 and event["status"] != 3:
+        raise ContractError(
+            "$.error_code: chip-link CRC code requires CRC status"
+        )
+
+
 def validate_raw_event_ledger(events: list[dict[str, Any]]) -> None:
     previous_index = -1
     previous_time = -1
@@ -333,3 +443,13 @@ def validate_transaction(
         raise ContractError("response channel is outside resolved geometry")
     if response.status == 0 and response.error_code != 0:
         raise ContractError("successful response has a nonzero error code")
+
+
+def validate_chip_link_transaction(
+    request: Request, response: Response, *, channels: int
+) -> None:
+    """Apply the additive G05 chip-link response profile."""
+
+    validate_transaction(request, response, channels=channels)
+    if response.error_code == 2 and response.status != 3:
+        raise ContractError("chip-link CRC error code requires CRC status")

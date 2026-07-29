@@ -8,7 +8,10 @@ import unittest
 from varp.contracts import (
     ContractError,
     load_schema,
+    resolve_experiment_input,
+    validate_chip_link_transaction,
     validate_experiment,
+    validate_g05_raw_event,
     validate_metric_row,
     validate_plugin_manifest,
     validate_raw_event_ledger,
@@ -63,12 +66,12 @@ class ContractTest(unittest.TestCase):
         )
 
     def test_generated_identity_and_field_counts(self) -> None:
-        self.assertEqual(SCHEMA_VERSION, "1.1.0")
+        self.assertEqual(SCHEMA_VERSION, "1.2.0")
         self.assertEqual(self.config["schema_fingerprint"], CONTRACT_SHA256)
         self.assertRegex(CONTRACT_SHA256, r"^[0-9a-f]{64}$")
         self.assertEqual(len(REQUEST_FIELDS), 12)
         self.assertEqual(len(RESPONSE_FIELDS), 10)
-        self.assertEqual(len(METRIC_FIELDS), 40)
+        self.assertEqual(len(METRIC_FIELDS), 44)
 
     def test_256_bit_little_endian_golden_roundtrip(self) -> None:
         request_bytes = self.request.pack()
@@ -129,6 +132,31 @@ class ContractTest(unittest.TestCase):
                 Response(**{**self.response.__dict__, "channel_id": 4}),
                 channels=4,
             )
+        crc_error = Response(
+            **{**self.response.__dict__, "status": 3, "error_code": 2}
+        )
+        self.assertTrue(crc_error.is_valid())
+        validate_transaction(self.request, crc_error, channels=4)
+        validate_chip_link_transaction(self.request, crc_error, channels=4)
+        preserved_tag_error = Response(
+            **{**self.response.__dict__, "status": 3, "error_code": 1}
+        )
+        self.assertTrue(preserved_tag_error.is_valid())
+        validate_transaction(self.request, preserved_tag_error, channels=4)
+        base_only = Response(
+            **{**self.response.__dict__, "status": 2, "error_code": 2}
+        )
+        self.assertTrue(base_only.is_valid())
+        validate_transaction(self.request, base_only, channels=4)
+        with self.assertRaisesRegex(ContractError, "CRC error code"):
+            validate_chip_link_transaction(
+                self.request, base_only, channels=4
+            )
+        preserved_crc = Response(
+            **{**self.response.__dict__, "status": 3, "error_code": 5}
+        )
+        self.assertTrue(preserved_crc.is_valid())
+        validate_transaction(self.request, preserved_crc, channels=4)
 
     def test_reference_experiment_and_structure_constraints(self) -> None:
         validate_experiment(self.config)
@@ -147,11 +175,53 @@ class ContractTest(unittest.TestCase):
         direct["architecture"]["double_buffer_depth"] = 7
         with self.assertRaisesRegex(ContractError, "structure"):
             validate_experiment(direct)
-
         direct["architecture"]["structure"] = "B"
         direct["memory"]["channels"] = 2
         with self.assertRaisesRegex(ContractError, "structure"):
             validate_experiment(direct)
+
+    def test_link_credit_and_crc_constraints(self) -> None:
+        invalid = deepcopy(self.config)
+        invalid["links"]["credit_depth"] = (
+            invalid["links"]["fifo_depth"] + 1
+        )
+        with self.assertRaisesRegex(ContractError, "credit_depth"):
+            validate_experiment(invalid)
+
+        invalid = deepcopy(self.config)
+        invalid["links"]["error_rate_ppm"] = 1
+        with self.assertRaisesRegex(ContractError, "CRC is disabled"):
+            validate_experiment(invalid)
+
+        enabled = deepcopy(self.config)
+        enabled["links"]["crc_bytes"] = 4
+        enabled["links"]["error_rate_ppm"] = 1_000_000
+        validate_experiment(enabled)
+
+        invalid = deepcopy(self.config)
+        invalid["links"]["header_bytes"] = 7
+        with self.assertRaisesRegex(ContractError, "minimum 8"):
+            validate_experiment(invalid)
+
+        invalid = deepcopy(self.config)
+        invalid["links"]["crc_bytes"] = 8
+        with self.assertRaisesRegex(ContractError, "enum"):
+            validate_experiment(invalid)
+
+        missing = deepcopy(self.config)
+        del missing["links"]["reorder_depth"]
+        with self.assertRaisesRegex(ContractError, "reorder_depth"):
+            validate_experiment(missing)
+        resolved = resolve_experiment_input(missing)
+        self.assertEqual(resolved["links"]["reorder_depth"], 16)
+        self.assertNotIn("reorder_depth", missing["links"])
+        validate_experiment(resolved)
+
+        overflow = deepcopy(self.config)
+        overflow["run"]["warmup_requests"] = 1 << 32
+        overflow["run"]["max_requests"] = 1
+        with self.assertRaisesRegex(ContractError, "u32 ordinals"):
+            validate_experiment(overflow)
 
     def test_dram_profile_binds_rate_tck_path_hash_commit_and_geometry(self) -> None:
         config = deepcopy(self.config)
@@ -235,19 +305,100 @@ class ContractTest(unittest.TestCase):
             "domain": "main",
             "domain_cycle": 1,
             "event_type": "accepted",
+            "direction": "request",
+            "epoch": 0,
+            "transport_ordinal": 0,
             "request_id": 1,
             "sequence_id": 1,
             "tile_id": 0,
             "address_bytes": 0x1000,
             "length_bytes": 32,
+            "internal_burst_index": None,
             "channel_id": None,
             "link_id": 0,
             "queue_id": None,
             "occupancy": 1,
+            "credit_available": 15,
+            "beat_index": None,
+            "wire_bytes": None,
+            "status": None,
+            "error_code": None,
             "reason": None,
         }
+        validate_g05_raw_event(event)
         later = {**event, "event_index": 1, "sim_time_fs": 20}
         validate_raw_event_ledger([event, later])
+        extension_fields = {
+            "direction",
+            "epoch",
+            "transport_ordinal",
+            "internal_burst_index",
+            "credit_available",
+            "beat_index",
+            "wire_bytes",
+            "status",
+            "error_code",
+        }
+        legacy = {
+            name: value
+            for name, value in event.items()
+            if name not in extension_fields
+        }
+        validate_raw_event_ledger([legacy])
+        with self.assertRaisesRegex(ContractError, "missing columns"):
+            validate_g05_raw_event(legacy)
+        link_tx = {
+            **event,
+            "domain": "link",
+            "event_type": "link_tx",
+            "beat_index": 0,
+            "wire_bytes": 16,
+        }
+        validate_g05_raw_event(link_tx)
+        with self.assertRaisesRegex(ContractError, "positive beat"):
+            validate_g05_raw_event({**link_tx, "wire_bytes": 0})
+        link_stall = {
+            **event,
+            "domain": "link",
+            "event_type": "link_stall",
+            "credit_available": 0,
+            "reason": "no_packet_credit",
+        }
+        validate_g05_raw_event(link_stall)
+        with self.assertRaisesRegex(ContractError, "requires non-null"):
+            validate_g05_raw_event(
+                {**link_stall, "credit_available": None}
+            )
+        with self.assertRaisesRegex(ContractError, "zero post-edge"):
+            validate_g05_raw_event(
+                {**link_stall, "credit_available": 1}
+            )
+        fifo_stall = {
+            **event,
+            "domain": "link",
+            "event_type": "fifo_stall",
+            "occupancy": 16,
+            "reason": "receiver_packet_fifo_full",
+        }
+        validate_g05_raw_event(fifo_stall)
+        with self.assertRaisesRegex(ContractError, "requires non-null"):
+            validate_g05_raw_event({**fifo_stall, "occupancy": None})
+        failed = {
+            **event,
+            "domain": "main",
+            "event_type": "failed",
+            "direction": "response",
+            "status": 3,
+            "error_code": 2,
+            "reason": "chip_link_crc",
+        }
+        validate_g05_raw_event(failed)
+        with self.assertRaisesRegex(ContractError, "requires non-null"):
+            validate_g05_raw_event({**failed, "error_code": None})
+        with self.assertRaisesRegex(ContractError, "CRC status"):
+            validate_g05_raw_event(
+                {**event, "status": 2, "error_code": 2}
+            )
         with self.assertRaisesRegex(ContractError, "strictly increase"):
             validate_raw_event_ledger([later, event])
         with self.assertRaisesRegex(ContractError, "minimum"):

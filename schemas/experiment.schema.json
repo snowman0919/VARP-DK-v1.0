@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["contract_version", "schema_fingerprint", "experiment_id", "run", "workload", "architecture", "clocks", "consumer", "memory", "links", "policies", "evidence"],
   "properties": {
-    "contract_version": {"const": "1.1.0"},
+    "contract_version": {"const": "1.2.0"},
     "schema_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "experiment_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
     "run": {
@@ -92,7 +92,7 @@
     "links": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["count", "width_bits", "fixed_latency_cycles", "fifo_depth", "credit_depth", "credit_return_cycles", "header_bytes", "crc_bytes", "error_rate_ppm", "error_seed"],
+      "required": ["count", "width_bits", "fixed_latency_cycles", "fifo_depth", "credit_depth", "credit_return_cycles", "reorder_depth", "header_bytes", "crc_bytes", "error_rate_ppm", "error_seed"],
       "properties": {
         "count": {"type": "integer", "enum": [0, 1, 2, 4]},
         "width_bits": {"type": "integer", "enum": [32, 64, 128, 256]},
@@ -100,8 +100,9 @@
         "fifo_depth": {"type": "integer", "minimum": 1},
         "credit_depth": {"type": "integer", "minimum": 1},
         "credit_return_cycles": {"type": "integer", "minimum": 0},
-        "header_bytes": {"type": "integer", "minimum": 0},
-        "crc_bytes": {"type": "integer", "minimum": 0},
+        "reorder_depth": {"type": "integer", "enum": [4, 8, 16, 32, 64], "default": 16},
+        "header_bytes": {"type": "integer", "minimum": 8},
+        "crc_bytes": {"type": "integer", "enum": [0, 4]},
         "error_rate_ppm": {"type": "integer", "minimum": 0, "maximum": 1000000},
         "error_seed": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
       }
@@ -129,6 +130,8 @@
     }
   },
   "x-varp-resolution-precedence": ["built_in_defaults", "base_config", "case_override", "explicit_cli_override"],
+  "x-varp-compatibility-defaults": {"links.reorder_depth": 16},
+  "x-varp-input-resolution": "human and pre-1.2 input passes through resolve_experiment_input, which materializes links.reorder_depth=16 before this immutable resolved schema is validated, fingerprinted, or hashed",
   "x-varp-plugin-resolution": "names are registry-resolved; unknown name/version/capability tuples are configuration errors",
   "x-varp-structure-constraints": {
     "A": "one channel, zero links, memory FPGA inactive, prefetch none",

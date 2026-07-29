@@ -62,7 +62,7 @@ class ContractParitySpec extends AnyFunSuite {
     assert(VarpContract.pack(VarpContract.unpackResponse(responseBytes)) == responseBytes)
     assert(VarpContract.RequestFields.size == 12)
     assert(VarpContract.ResponseFields.size == 10)
-    assert(VarpContract.MetricFields.size == 40)
+    assert(VarpContract.MetricFields.size == 44)
     println(
       s"G02_CONTRACT_SCALA PASS version=${VarpContract.SchemaVersion} " +
         s"sha256=${VarpContract.ContractSha256} " +

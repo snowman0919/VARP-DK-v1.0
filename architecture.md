@@ -1,7 +1,7 @@
 # VARP Architecture Contract
 
 Status: G02 base locked; G03 compatible minor active
-Current contract version: 1.1.0
+Current contract version: 1.2.0
 G02 evidence version: 1.0.0
 Canonical source: `schemas/index.json`
 
@@ -83,7 +83,7 @@ from runtime failures.
 
 ## Metric ownership
 
-`schemas/metrics.schema.json` defines a tidy row contract and a 40-name metric
+`schemas/metrics.schema.json` defines a tidy row contract and a 44-name metric
 registry with unit, source, and evidence type. Rows carry run/case/repetition/
 seed, scope and scope ID, value, aggregation, validity, and reason. Undefined
 ratios are null with an explicit reason. Cycle metrics name their domain.
