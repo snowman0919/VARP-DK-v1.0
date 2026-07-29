@@ -174,6 +174,7 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     stderr = "\n".join(
         f"===== {stage['stage']} =====\n{stage['stderr']}" for stage in stages
     )
+    combined_logs = stdout + "\n" + stderr
     (run_dir / "stdout.log").write_text(stdout, encoding="utf-8")
     (run_dir / "stderr.log").write_text(stderr, encoding="utf-8")
     write_json(run_dir / "environment.json", doctor)
@@ -268,7 +269,7 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
             "stages_passed": len(stages),
             "stages_failed": 0,
             "python_tests_passed": int(
-                re.search(r"Ran (\d+) tests?", stdout).group(1)
+                re.search(r"Ran (\d+) tests?", combined_logs).group(1)
             ),
             "native_ctest_passed": 1,
             "scala_tests_passed": 1,
@@ -284,8 +285,8 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
             "strict_tool_lock_pass": True,
             "dramsim3_commit_exact": True,
             "dramsim3_license_present": True,
-            "native_probe_pass": "VARP_NATIVE_PROBE PASS" in stdout,
-            "spinal_elaboration_pass": "All tests passed." in stdout,
+            "native_probe_pass": "VARP_NATIVE_PROBE PASS" in combined_logs,
+            "spinal_elaboration_pass": "All tests passed." in combined_logs,
         },
     )
     write_json(
