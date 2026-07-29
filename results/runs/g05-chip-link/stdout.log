@@ -1,0 +1,929 @@
+===== g05_rtl =====
+[info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
+[info] loading settings for project source-build from plugins.sbt ...
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/project
+[info] loading settings for project source from build.sbt ...
+[info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/)
+[info] compiling 8 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/target/scala-2.12/classes ...
+[info] done compiling
+[info] compiling 6 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/target/scala-2.12/test-classes ...
+[warn] 212 feature warnings; re-run with -feature for details
+[warn] one warning found
+[info] done compiling
+[info] ChipLinkSpec:
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:40:58
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.152 : Checks and transforms
+[Progress] at 0.232 : Generate Verilog to ./simWorkspace/tmp/job_1
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 0.295
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1438.724 ms
+[Progress] Start PacketCreditLink test simulation with seed 1281
+[Done] Simulation done in 9.550 ms
+[info] - packet credits, whole-packet lanes, latency, and return are exact
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:00
+[Progress] at 1.756 : Elaborate components
+[Progress] at 1.782 : Checks and transforms
+[Progress] at 1.834 : Generate Verilog to ./simWorkspace/tmp/job_2
+[Warning] 89 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 1.878
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1324.557 ms
+[Progress] Start PacketCreditLink test simulation with seed 1289
+[Done] Simulation done in 21.267 ms
+[info] - random saturation is lossless under output backpressure
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:02
+[Progress] at 3.228 : Elaborate components
+[Progress] at 3.238 : Checks and transforms
+[Progress] at 3.253 : Generate Verilog to ./simWorkspace/tmp/job_3
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 3.266
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_2' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_2
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1270.921 ms
+[Progress] Start PacketCreditLink test simulation with seed 1290
+[Done] Simulation done in 4.030 ms
+[info] - reset flushes in-flight packets and restores exact credits
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:03
+[Progress] at 4.545 : Elaborate components
+[Progress] at 4.631 : Checks and transforms
+[Progress] at 4.774 : Generate Verilog to build/g05-sweep-elaboration
+[Warning] 8202 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 4.886
+[info] - link sweep axes elaborate for every count and width
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:03
+[Progress] at 4.890 : Elaborate components
+[Progress] at 4.894 : Checks and transforms
+[Progress] at 4.900 : Generate Verilog to ./simWorkspace/tmp/job_4
+[Warning] 16 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 4.905
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_3' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_3
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1211.337 ms
+[Progress] Start PacketCreditLink test simulation with seed 1312
+G05_LINK_SWEEP links=1 width_bits=32 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=1629 busy_beats=1376 wire_bytes=5504 credit_stall_cycles=217 rx_fifo_stall_cycles=0
+[Done] Simulation done in 36.307 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:05
+[Progress] at 6.155 : Elaborate components
+[Progress] at 6.159 : Checks and transforms
+[Progress] at 6.164 : Generate Verilog to ./simWorkspace/tmp/job_5
+[Warning] 16 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 6.168
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_4' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_4
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1225.672 ms
+[Progress] Start PacketCreditLink test simulation with seed 1313
+G05_LINK_SWEEP links=1 width_bits=64 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=957 busy_beats=704 wire_bytes=5632 credit_stall_cycles=217 rx_fifo_stall_cycles=0
+[Done] Simulation done in 18.056 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:06
+[Progress] at 7.413 : Elaborate components
+[Progress] at 7.415 : Checks and transforms
+[Progress] at 7.418 : Generate Verilog to ./simWorkspace/tmp/job_6
+[Warning] 16 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 7.422
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_5' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_5
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1207.579 ms
+[Progress] Start PacketCreditLink test simulation with seed 1314
+G05_LINK_SWEEP links=1 width_bits=128 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=605 busy_beats=352 wire_bytes=5632 credit_stall_cycles=217 rx_fifo_stall_cycles=0
+[Done] Simulation done in 10.681 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:07
+[Progress] at 8.642 : Elaborate components
+[Progress] at 8.646 : Checks and transforms
+[Progress] at 8.649 : Generate Verilog to ./simWorkspace/tmp/job_7
+[Warning] 16 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 8.653
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_6' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_6
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1202.651 ms
+[Progress] Start PacketCreditLink test simulation with seed 1315
+G05_LINK_SWEEP links=1 width_bits=256 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=445 busy_beats=192 wire_bytes=6144 credit_stall_cycles=217 rx_fifo_stall_cycles=0
+[Done] Simulation done in 7.794 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:08
+[Progress] at 9.865 : Elaborate components
+[Progress] at 9.868 : Checks and transforms
+[Progress] at 9.873 : Generate Verilog to ./simWorkspace/tmp/job_8
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 9.878
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_7' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_7
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1246.217 ms
+[Progress] Start PacketCreditLink test simulation with seed 1316
+G05_LINK_SWEEP links=2 width_bits=32 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=814 busy_beats=1376 wire_bytes=5504 credit_stall_cycles=195 rx_fifo_stall_cycles=0
+[Done] Simulation done in 14.783 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:10
+[Progress] at 11.141 : Elaborate components
+[Progress] at 11.145 : Checks and transforms
+[Progress] at 11.149 : Generate Verilog to ./simWorkspace/tmp/job_9
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 11.155
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_8' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_8
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1276.419 ms
+[Progress] Start PacketCreditLink test simulation with seed 1317
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=478 busy_beats=704 wire_bytes=5632 credit_stall_cycles=195 rx_fifo_stall_cycles=0
+[Done] Simulation done in 9.412 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:11
+[Progress] at 12.442 : Elaborate components
+[Progress] at 12.445 : Checks and transforms
+[Progress] at 12.450 : Generate Verilog to ./simWorkspace/tmp/job_10
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 12.455
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_9' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_9
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1241.785 ms
+[Progress] Start PacketCreditLink test simulation with seed 1318
+G05_LINK_SWEEP links=2 width_bits=128 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=302 busy_beats=352 wire_bytes=5632 credit_stall_cycles=195 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.228 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:12
+[Progress] at 13.704 : Elaborate components
+[Progress] at 13.709 : Checks and transforms
+[Progress] at 13.714 : Generate Verilog to ./simWorkspace/tmp/job_11
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 13.719
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_10' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_10
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1235.140 ms
+[Progress] Start PacketCreditLink test simulation with seed 1319
+G05_LINK_SWEEP links=2 width_bits=256 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=222 busy_beats=192 wire_bytes=6144 credit_stall_cycles=195 rx_fifo_stall_cycles=0
+[Done] Simulation done in 4.904 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:13
+[Progress] at 14.960 : Elaborate components
+[Progress] at 14.965 : Checks and transforms
+[Progress] at 14.974 : Generate Verilog to ./simWorkspace/tmp/job_12
+[Warning] 49 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 14.982
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_11' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_11
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1271.016 ms
+[Progress] Start PacketCreditLink test simulation with seed 1320
+G05_LINK_SWEEP links=4 width_bits=32 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=408 busy_beats=1376 wire_bytes=5504 credit_stall_cycles=154 rx_fifo_stall_cycles=0
+[Done] Simulation done in 8.867 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:15
+[Progress] at 16.264 : Elaborate components
+[Progress] at 16.270 : Checks and transforms
+[Progress] at 16.282 : Generate Verilog to ./simWorkspace/tmp/job_13
+[Warning] 49 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 16.290
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_12' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_12
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1254.690 ms
+[Progress] Start PacketCreditLink test simulation with seed 1321
+G05_LINK_SWEEP links=4 width_bits=64 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=240 busy_beats=704 wire_bytes=5632 credit_stall_cycles=154 rx_fifo_stall_cycles=0
+[Done] Simulation done in 4.901 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:16
+[Progress] at 17.552 : Elaborate components
+[Progress] at 17.556 : Checks and transforms
+[Progress] at 17.564 : Generate Verilog to ./simWorkspace/tmp/job_14
+[Warning] 49 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 17.572
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_13' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_13
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1309.018 ms
+[Progress] Start PacketCreditLink test simulation with seed 1322
+G05_LINK_SWEEP links=4 width_bits=128 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=152 busy_beats=352 wire_bytes=5632 credit_stall_cycles=154 rx_fifo_stall_cycles=0
+[Done] Simulation done in 3.530 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:17
+[Progress] at 18.886 : Elaborate components
+[Progress] at 18.891 : Checks and transforms
+[Progress] at 18.899 : Generate Verilog to ./simWorkspace/tmp/job_15
+[Warning] 49 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 18.907
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_14' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_14
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1301.883 ms
+[Progress] Start PacketCreditLink test simulation with seed 1323
+G05_LINK_SWEEP links=4 width_bits=256 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=112 busy_beats=192 wire_bytes=6144 credit_stall_cycles=154 rx_fifo_stall_cycles=0
+[Done] Simulation done in 4.594 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:19
+[Progress] at 20.215 : Elaborate components
+[Progress] at 20.219 : Checks and transforms
+[Progress] at 20.225 : Generate Verilog to ./simWorkspace/tmp/job_16
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 20.231
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_15' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_15
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1236.836 ms
+[Progress] Start PacketCreditLink test simulation with seed 1324
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=1 fixed_latency_cycles=1 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 10.424 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:20
+[Progress] at 21.480 : Elaborate components
+[Progress] at 21.485 : Checks and transforms
+[Progress] at 21.491 : Generate Verilog to ./simWorkspace/tmp/job_17
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 21.496
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_16' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_16
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1260.181 ms
+[Progress] Start PacketCreditLink test simulation with seed 1325
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=1 fixed_latency_cycles=2 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 9.066 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:21
+[Progress] at 22.767 : Elaborate components
+[Progress] at 22.770 : Checks and transforms
+[Progress] at 22.776 : Generate Verilog to ./simWorkspace/tmp/job_18
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 22.781
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_17' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_17
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1267.087 ms
+[Progress] Start PacketCreditLink test simulation with seed 1326
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=1 fixed_latency_cycles=4 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=376 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.572 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:23
+[Progress] at 24.056 : Elaborate components
+[Progress] at 24.060 : Checks and transforms
+[Progress] at 24.066 : Generate Verilog to ./simWorkspace/tmp/job_19
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 24.071
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_18' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_18
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1247.961 ms
+[Progress] Start PacketCreditLink test simulation with seed 1327
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=1 fixed_latency_cycles=8 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=380 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.604 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:24
+[Progress] at 25.327 : Elaborate components
+[Progress] at 25.330 : Checks and transforms
+[Progress] at 25.336 : Generate Verilog to ./simWorkspace/tmp/job_20
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 25.341
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_19' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_19
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1276.484 ms
+[Progress] Start PacketCreditLink test simulation with seed 1328
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=2 fixed_latency_cycles=2 fifo_depth=2 credit_depth=2 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 7.044 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:25
+[Progress] at 26.626 : Elaborate components
+[Progress] at 26.630 : Checks and transforms
+[Progress] at 26.635 : Generate Verilog to ./simWorkspace/tmp/job_21
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 26.640
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_20' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_20
+[Progress] Verilator compilation started
+[info] Found cached verilator binaries
+[Progress] Verilator compilation done in 39.430 ms
+[Progress] Start PacketCreditLink test simulation with seed 1329
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=2 fixed_latency_cycles=2 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.012 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:25
+[Progress] at 26.687 : Elaborate components
+[Progress] at 26.691 : Checks and transforms
+[Progress] at 26.700 : Generate Verilog to ./simWorkspace/tmp/job_22
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 26.706
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_21' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/PacketCreditLink_21
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1276.683 ms
+[Progress] Start PacketCreditLink test simulation with seed 1330
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=2 fixed_latency_cycles=2 fifo_depth=8 credit_depth=8 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.843 ms
+[info] - link count and width sweep records RTL saturation counters
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:26
+[Progress] at 27.992 : Elaborate components
+[Progress] at 28.017 : Checks and transforms
+[Progress] at 28.057 : Generate Verilog to ./simWorkspace/tmp/job_23
+[Warning] 487 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 28.076
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/CdcTransportProbe
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1292.173 ms
+[Progress] Start CdcTransportProbe test simulation with seed 1291
+[Done] Simulation done in 6.414 ms
+[info] - asynchronous endpoint FIFOs preserve packets across three clocks
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:28
+[Progress] at 29.378 : Elaborate components
+[Progress] at 29.379 : Checks and transforms
+[Progress] at 29.380 : Generate Verilog to ./simWorkspace/tmp/job_24
+[Done] at 29.382
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MainLinkRequester
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1180.467 ms
+[Progress] Start MainLinkRequester test simulation with seed 1292
+[Done] Simulation done in 1.606 ms
+[info] - transport ordinal accepts u32 max once and never wraps
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:29
+[Progress] at 30.567 : Elaborate components
+[Progress] at 30.568 : Checks and transforms
+[Progress] at 30.570 : Generate Verilog to ./simWorkspace/tmp/job_25
+[Done] at 30.572
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/TransportResequencer
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1196.734 ms
+[Progress] Start TransportResequencer test simulation with seed 1282
+[Done] Simulation done in 1.663 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:30
+[Progress] at 31.772 : Elaborate components
+[Progress] at 31.774 : Checks and transforms
+[Progress] at 31.776 : Generate Verilog to ./simWorkspace/tmp/job_26
+[Warning] 12 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 31.779
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MainOutstandingReorder
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1211.152 ms
+[Progress] Start MainOutstandingReorder test simulation with seed 1283
+[Done] Simulation done in 1.593 ms
+[info] - transport and main resequencers restore ordinals and reconstruct CRC
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:31
+[Progress] at 32.994 : Elaborate components
+[Progress] at 32.996 : Checks and transforms
+[Progress] at 32.999 : Generate Verilog to ./simWorkspace/tmp/job_27
+[Warning] 1 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 33.002
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/WeightTokenConsumer
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1215.894 ms
+[Progress] Start WeightTokenConsumer test simulation with seed 1284
+[Done] Simulation done in 1.258 ms
+[info] - weight consumer crosses tokens and starvation preserves phase
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:33
+[Progress] at 34.221 : Elaborate components
+[Progress] at 34.223 : Checks and transforms
+[Progress] at 34.225 : Generate Verilog to ./simWorkspace/tmp/job_28
+[Warning] 1 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 34.228
+[Info] Workspace 'WeightTokenConsumer' was reallocated as 'WeightTokenConsumer_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/WeightTokenConsumer_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1203.711 ms
+[Progress] Start WeightTokenConsumer test simulation with seed 1308
+[Done] Simulation done in 1.516 ms
+[info] - fractional weight rate advances and holds exact rational phase
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:34
+[Progress] at 35.436 : Elaborate components
+[Progress] at 35.437 : Checks and transforms
+[Progress] at 35.437 : Generate Verilog to ./simWorkspace/tmp/job_29
+[Done] at 35.439
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MeasurementTracker
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1178.955 ms
+[Progress] Start MeasurementTracker test simulation with seed 1285
+[Done] Simulation done in 1.177 ms
+[info] - measurement waits for every successful measured token after final error
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:35
+[Progress] at 36.622 : Elaborate components
+[Progress] at 36.643 : Checks and transforms
+[Progress] at 36.678 : Generate Verilog to build/g05-simWorkspace/tmp/job_30
+[Warning] 230 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 36.703
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/build/g05-simWorkspace/AsyncLinkSystemProbe
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1972.715 ms
+[Progress] Start AsyncLinkSystemProbe test simulation with seed 1286
+G05_RAW event_type=accepted sim_time_fs=181000 domain=main domain_cycle=18 direction=request epoch=3 ordinal=0 request_id=1 sequence_id=101 address_bytes=4096 length_bytes=64
+G05_RAW event_type=accepted sim_time_fs=191000 domain=main domain_cycle=19 direction=request epoch=3 ordinal=1 request_id=2 sequence_id=102 address_bytes=8192 length_bytes=128
+G05_RAW event_type=accepted sim_time_fs=201000 domain=main domain_cycle=20 direction=request epoch=3 ordinal=2 request_id=3 sequence_id=103 address_bytes=12288 length_bytes=32
+G05_RAW event_type=credit_debit sim_time_fs=295000 domain=link domain_cycle=5 direction=request epoch=3 ordinal=0 link_id=0 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=309000 domain=link domain_cycle=6 direction=request epoch=3 ordinal=0 link_id=0 beat_index=0 wire_bytes=8
+G05_RAW event_type=credit_debit sim_time_fs=309000 domain=link domain_cycle=6 direction=request epoch=3 ordinal=1 link_id=1 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=323000 domain=link domain_cycle=7 direction=request epoch=3 ordinal=0 link_id=0 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=323000 domain=link domain_cycle=7 direction=request epoch=3 ordinal=1 link_id=1 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=337000 domain=link domain_cycle=8 direction=request epoch=3 ordinal=0 link_id=0 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=337000 domain=link domain_cycle=8 direction=request epoch=3 ordinal=1 link_id=1 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=351000 domain=link domain_cycle=9 direction=request epoch=3 ordinal=0 link_id=0 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=351000 domain=link domain_cycle=9 direction=request epoch=3 ordinal=1 link_id=1 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=365000 domain=link domain_cycle=10 direction=request epoch=3 ordinal=0 link_id=0 beat_index=4 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=365000 domain=link domain_cycle=10 direction=request epoch=3 ordinal=1 link_id=1 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=379000 domain=link domain_cycle=11 direction=request epoch=3 ordinal=0 link_id=0 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=379000 domain=link domain_cycle=11 direction=request epoch=3 ordinal=1 link_id=1 beat_index=4 wire_bytes=8
+G05_RAW event_type=credit_debit sim_time_fs=393000 domain=link domain_cycle=12 direction=request epoch=3 ordinal=2 link_id=0 credit_available=0
+G05_RAW event_type=link_tx sim_time_fs=393000 domain=link domain_cycle=12 direction=request epoch=3 ordinal=1 link_id=1 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=407000 domain=link domain_cycle=13 direction=request epoch=3 ordinal=2 link_id=0 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_rx sim_time_fs=407000 domain=link domain_cycle=13 direction=request epoch=3 ordinal=0 link_id=0 wire_bytes=48
+G05_RAW event_type=link_tx sim_time_fs=421000 domain=link domain_cycle=14 direction=request epoch=3 ordinal=2 link_id=0 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_rx sim_time_fs=421000 domain=link domain_cycle=14 direction=request epoch=3 ordinal=1 link_id=1 wire_bytes=48
+G05_RAW event_type=link_tx sim_time_fs=435000 domain=link domain_cycle=15 direction=request epoch=3 ordinal=2 link_id=0 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=449000 domain=link domain_cycle=16 direction=request epoch=3 ordinal=2 link_id=0 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=463000 domain=link domain_cycle=17 direction=request epoch=3 ordinal=2 link_id=0 beat_index=4 wire_bytes=8
+G05_RAW event_type=credit_return sim_time_fs=463000 domain=link domain_cycle=17 direction=request epoch=3 ordinal=0 link_id=0 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=477000 domain=link domain_cycle=18 direction=request epoch=3 ordinal=2 link_id=0 beat_index=5 wire_bytes=8
+G05_RAW event_type=credit_return sim_time_fs=477000 domain=link domain_cycle=18 direction=request epoch=3 ordinal=1 link_id=1 credit_available=2
+G05_RAW event_type=link_rx sim_time_fs=505000 domain=link domain_cycle=20 direction=request epoch=3 ordinal=2 link_id=0 wire_bytes=48
+G05_RAW event_type=reorder_insert sim_time_fs=507000 domain=memory_fpga domain_cycle=23 direction=request epoch=3 ordinal=0 occupancy=1
+G05_RAW event_type=reorder_insert sim_time_fs=529000 domain=memory_fpga domain_cycle=24 direction=request epoch=3 ordinal=1 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=529000 domain=memory_fpga domain_cycle=24 direction=request epoch=3 ordinal=0 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=551000 domain=memory_fpga domain_cycle=25 direction=request epoch=3 ordinal=1 occupancy=0
+G05_RAW event_type=credit_return sim_time_fs=561000 domain=link domain_cycle=24 direction=request epoch=3 ordinal=2 link_id=0 credit_available=2
+G05_RAW event_type=reorder_insert sim_time_fs=595000 domain=memory_fpga domain_cycle=27 direction=request epoch=3 ordinal=2 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=617000 domain=memory_fpga domain_cycle=28 direction=request epoch=3 ordinal=2 occupancy=0
+G05_RAW event_type=credit_debit sim_time_fs=715000 domain=link domain_cycle=35 direction=response epoch=3 ordinal=0 link_id=0 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=729000 domain=link domain_cycle=36 direction=response epoch=3 ordinal=0 link_id=0 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=743000 domain=link domain_cycle=37 direction=response epoch=3 ordinal=0 link_id=0 beat_index=1 wire_bytes=8
+G05_RAW event_type=credit_debit sim_time_fs=743000 domain=link domain_cycle=37 direction=response epoch=3 ordinal=1 link_id=1 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=757000 domain=link domain_cycle=38 direction=response epoch=3 ordinal=0 link_id=0 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=757000 domain=link domain_cycle=38 direction=response epoch=3 ordinal=1 link_id=1 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=771000 domain=link domain_cycle=39 direction=response epoch=3 ordinal=0 link_id=0 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=771000 domain=link domain_cycle=39 direction=response epoch=3 ordinal=1 link_id=1 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=785000 domain=link domain_cycle=40 direction=response epoch=3 ordinal=0 link_id=0 beat_index=4 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=785000 domain=link domain_cycle=40 direction=response epoch=3 ordinal=1 link_id=1 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=799000 domain=link domain_cycle=41 direction=response epoch=3 ordinal=0 link_id=0 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=799000 domain=link domain_cycle=41 direction=response epoch=3 ordinal=1 link_id=1 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=813000 domain=link domain_cycle=42 direction=response epoch=3 ordinal=0 link_id=0 beat_index=6 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=813000 domain=link domain_cycle=42 direction=response epoch=3 ordinal=1 link_id=1 beat_index=4 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=827000 domain=link domain_cycle=43 direction=response epoch=3 ordinal=0 link_id=0 beat_index=7 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=827000 domain=link domain_cycle=43 direction=response epoch=3 ordinal=1 link_id=1 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=841000 domain=link domain_cycle=44 direction=response epoch=3 ordinal=0 link_id=0 beat_index=8 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=841000 domain=link domain_cycle=44 direction=response epoch=3 ordinal=1 link_id=1 beat_index=6 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=855000 domain=link domain_cycle=45 direction=response epoch=3 ordinal=0 link_id=0 beat_index=9 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=855000 domain=link domain_cycle=45 direction=response epoch=3 ordinal=1 link_id=1 beat_index=7 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=869000 domain=link domain_cycle=46 direction=response epoch=3 ordinal=0 link_id=0 beat_index=10 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=869000 domain=link domain_cycle=46 direction=response epoch=3 ordinal=1 link_id=1 beat_index=8 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=883000 domain=link domain_cycle=47 direction=response epoch=3 ordinal=0 link_id=0 beat_index=11 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=883000 domain=link domain_cycle=47 direction=response epoch=3 ordinal=1 link_id=1 beat_index=9 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=897000 domain=link domain_cycle=48 direction=response epoch=3 ordinal=0 link_id=0 beat_index=12 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=897000 domain=link domain_cycle=48 direction=response epoch=3 ordinal=1 link_id=1 beat_index=10 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=911000 domain=link domain_cycle=49 direction=response epoch=3 ordinal=0 link_id=0 beat_index=13 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=911000 domain=link domain_cycle=49 direction=response epoch=3 ordinal=1 link_id=1 beat_index=11 wire_bytes=8
+G05_RAW event_type=credit_debit sim_time_fs=925000 domain=link domain_cycle=50 direction=response epoch=3 ordinal=2 link_id=0 credit_available=0
+G05_RAW event_type=link_tx sim_time_fs=925000 domain=link domain_cycle=50 direction=response epoch=3 ordinal=1 link_id=1 beat_index=12 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=939000 domain=link domain_cycle=51 direction=response epoch=3 ordinal=2 link_id=0 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_rx sim_time_fs=939000 domain=link domain_cycle=51 direction=response epoch=3 ordinal=0 link_id=0 wire_bytes=112
+G05_RAW event_type=link_tx sim_time_fs=939000 domain=link domain_cycle=51 direction=response epoch=3 ordinal=1 link_id=1 beat_index=13 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=953000 domain=link domain_cycle=52 direction=response epoch=3 ordinal=2 link_id=0 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=953000 domain=link domain_cycle=52 direction=response epoch=3 ordinal=1 link_id=1 beat_index=14 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=967000 domain=link domain_cycle=53 direction=response epoch=3 ordinal=2 link_id=0 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=967000 domain=link domain_cycle=53 direction=response epoch=3 ordinal=1 link_id=1 beat_index=15 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=981000 domain=link domain_cycle=54 direction=response epoch=3 ordinal=2 link_id=0 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=981000 domain=link domain_cycle=54 direction=response epoch=3 ordinal=1 link_id=1 beat_index=16 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=995000 domain=link domain_cycle=55 direction=response epoch=3 ordinal=2 link_id=0 beat_index=4 wire_bytes=8
+G05_RAW event_type=credit_return sim_time_fs=995000 domain=link domain_cycle=55 direction=response epoch=3 ordinal=0 link_id=0 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=995000 domain=link domain_cycle=55 direction=response epoch=3 ordinal=1 link_id=1 beat_index=17 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1009000 domain=link domain_cycle=56 direction=response epoch=3 ordinal=2 link_id=0 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1009000 domain=link domain_cycle=56 direction=response epoch=3 ordinal=1 link_id=1 beat_index=18 wire_bytes=8
+G05_RAW event_type=reorder_insert sim_time_fs=1011000 domain=main domain_cycle=101 direction=response epoch=3 ordinal=0 occupancy=3
+G05_RAW event_type=reorder_release sim_time_fs=1021000 domain=main domain_cycle=102 direction=response epoch=3 ordinal=0 occupancy=2
+G05_RAW event_type=link_tx sim_time_fs=1023000 domain=link domain_cycle=57 direction=response epoch=3 ordinal=2 link_id=0 beat_index=6 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1023000 domain=link domain_cycle=57 direction=response epoch=3 ordinal=1 link_id=1 beat_index=19 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1037000 domain=link domain_cycle=58 direction=response epoch=3 ordinal=2 link_id=0 beat_index=7 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1037000 domain=link domain_cycle=58 direction=response epoch=3 ordinal=1 link_id=1 beat_index=20 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1051000 domain=link domain_cycle=59 direction=response epoch=3 ordinal=2 link_id=0 beat_index=8 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1051000 domain=link domain_cycle=59 direction=response epoch=3 ordinal=1 link_id=1 beat_index=21 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1065000 domain=link domain_cycle=60 direction=response epoch=3 ordinal=2 link_id=0 beat_index=9 wire_bytes=8
+G05_RAW event_type=link_rx sim_time_fs=1079000 domain=link domain_cycle=61 direction=response epoch=3 ordinal=1 link_id=1 wire_bytes=176
+G05_RAW event_type=link_rx sim_time_fs=1093000 domain=link domain_cycle=62 direction=response epoch=3 ordinal=2 link_id=0 wire_bytes=80
+G05_RAW event_type=credit_return sim_time_fs=1135000 domain=link domain_cycle=65 direction=response epoch=3 ordinal=1 link_id=1 credit_available=2
+G05_RAW event_type=credit_return sim_time_fs=1149000 domain=link domain_cycle=66 direction=response epoch=3 ordinal=2 link_id=0 credit_available=2
+G05_RAW event_type=reorder_insert sim_time_fs=1151000 domain=main domain_cycle=115 direction=response epoch=3 ordinal=1 occupancy=2
+G05_RAW event_type=reorder_insert sim_time_fs=1161000 domain=main domain_cycle=116 direction=response epoch=3 ordinal=2 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=1161000 domain=main domain_cycle=116 direction=response epoch=3 ordinal=1 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=1171000 domain=main domain_cycle=117 direction=response epoch=3 ordinal=2 occupancy=0
+G05_RAW event_type=consumed sim_time_fs=1191000 domain=main domain_cycle=119 epoch=3 ordinal=0 request_id=1 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1201000 domain=main domain_cycle=120 epoch=3 ordinal=0 request_id=1 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1211000 domain=main domain_cycle=121 epoch=3 ordinal=0 request_id=1 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1221000 domain=main domain_cycle=122 epoch=3 ordinal=0 request_id=1 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1231000 domain=main domain_cycle=123 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1241000 domain=main domain_cycle=124 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1251000 domain=main domain_cycle=125 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1261000 domain=main domain_cycle=126 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1271000 domain=main domain_cycle=127 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1281000 domain=main domain_cycle=128 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1291000 domain=main domain_cycle=129 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1301000 domain=main domain_cycle=130 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1311000 domain=main domain_cycle=131 epoch=3 ordinal=2 request_id=3 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1321000 domain=main domain_cycle=132 epoch=3 ordinal=2 request_id=3 wire_bytes=16
+G05_INTEGRATION_COUNTERS link_cycles=78 measurement_cycles=115 consumer_active_cycles=14 accepted=3 terminal=3 buffered=0 delivered=224 consumed=224 token_peak=3 starvation=0 link_wait=0 main_reorder_wait=0 ingress_reorder_wait=0 request_wire=144 response_wire=368 request_busy=18 response_busy=46 request_credit_stall=0 response_credit_stall=0 rx_fifo_stall=0 ingress_duplicates=0 ingress_invalid=0 ingress_old_epoch=0 main_duplicates=0 main_invalid=0 main_old_epoch=0
+[Done] Simulation done in 14.889 ms
+[info] - integrated main-link-memory loop is lossless with a fixed-latency stub
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:37
+[Progress] at 38.698 : Elaborate components
+[Progress] at 38.706 : Checks and transforms
+[Progress] at 38.723 : Generate Verilog to ./simWorkspace/tmp/job_31
+[Warning] 274 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 38.735
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/G05LinkSystem
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1308.426 ms
+[Progress] Start G05LinkSystem test simulation with seed 1287
+[Done] Simulation done in 1.618 ms
+[info] - request CRC failure is terminal exactly once without memory issue
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:39
+[Progress] at 40.048 : Elaborate components
+[Progress] at 40.055 : Checks and transforms
+[Progress] at 40.071 : Generate Verilog to ./simWorkspace/tmp/job_32
+[Warning] 274 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 40.084
+[Info] Workspace 'G05LinkSystem' was reallocated as 'G05LinkSystem_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/G05LinkSystem_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1343.830 ms
+[Progress] Start G05LinkSystem test simulation with seed 1288
+G05_LINK_RTL PASS no_loss=1 backpressure=1 reorder=1 request_crc=1 response_crc=1 reset=1 multi_clock=1 ordinal_nonwrap=1 rational_consumer=1 measurement=1 sweep_cases=19
+[Done] Simulation done in 2.402 ms
+[info] - return CRC failure reconstructs identity from main outstanding state
+[info] Run completed in 41 seconds, 797 milliseconds.
+[info] Total number of tests run: 14
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 14, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 48 s, completed Jul 30, 2026, 1:41:40 AM
+===== g04_rtl_regression =====
+[info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
+[info] loading settings for project source-build from plugins.sbt ...
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/project
+[info] loading settings for project source from build.sbt ...
+[info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/)
+[info] MemoryFpgaSpec:
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:42
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.156 : Checks and transforms
+[Progress] at 0.260 : Generate Verilog to build/g04-simWorkspace/tmp/job_1
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 0.321
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/build/g04-simWorkspace/MemoryFpgaPipeline
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1567.472 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1025
+[Done] Simulation done in 9.438 ms
+[info] - internal bursts preserve RequestV1 and reorder unique completions
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:44
+[Progress] at 1.911 : Elaborate components
+[Progress] at 1.925 : Checks and transforms
+[Progress] at 1.950 : Generate Verilog to ./simWorkspace/tmp/job_2
+[Warning] 18 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 1.963
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MemoryFpgaPipeline
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1286.386 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1026
+[Done] Simulation done in 5.297 ms
+[info] - queue full, command backpressure, reset epoch, and late response
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:46
+[Progress] at 3.259 : Elaborate components
+[Progress] at 3.290 : Checks and transforms
+[Progress] at 3.381 : Generate Verilog to ./simWorkspace/tmp/job_3
+[Warning] 20 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 3.431
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MemoryFpgaPipeline_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1557.351 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1027
+[Done] Simulation done in 16.809 ms
+[info] - random traffic is lossless and ordered under backpressure
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:47
+[Progress] at 5.012 : Elaborate components
+[Progress] at 5.016 : Checks and transforms
+[Progress] at 5.020 : Generate Verilog to ./simWorkspace/tmp/job_4
+[Done] at 5.024
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/ResponseReorder
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1225.397 ms
+[Progress] Start ResponseReorder test simulation with seed 1028
+[Done] Simulation done in 2.658 ms
+[info] - response aggregation is deterministic under completion reordering
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:49
+[Progress] at 6.255 : Elaborate components
+[Progress] at 6.261 : Checks and transforms
+[Progress] at 6.273 : Generate Verilog to ./simWorkspace/tmp/job_5
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 6.284
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_2' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MemoryFpgaPipeline_2
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1267.642 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1041
+[Done] Simulation done in 2.153 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:50
+[Progress] at 7.557 : Elaborate components
+[Progress] at 7.563 : Checks and transforms
+[Progress] at 7.571 : Generate Verilog to ./simWorkspace/tmp/job_6
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 7.578
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_3' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MemoryFpgaPipeline_3
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1268.858 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1042
+[Done] Simulation done in 2.019 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:51
+[Progress] at 8.851 : Elaborate components
+[Progress] at 8.857 : Checks and transforms
+[Progress] at 8.865 : Generate Verilog to ./simWorkspace/tmp/job_7
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 8.874
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_4' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MemoryFpgaPipeline_4
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1271.118 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1044
+[Done] Simulation done in 1.893 ms
+[info] - integrated burst mapping covers one, two, and four channels
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:52
+[Progress] at 10.150 : Elaborate components
+[Progress] at 10.155 : Checks and transforms
+[Progress] at 10.160 : Generate Verilog to ./simWorkspace/tmp/job_8
+[Warning] 18 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 10.166
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_5' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MemoryFpgaPipeline_5
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1317.415 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1029
+[Done] Simulation done in 2.328 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 01:41:54
+[Progress] at 11.489 : Elaborate components
+[Progress] at 11.493 : Checks and transforms
+[Progress] at 11.501 : Generate Verilog to ./simWorkspace/tmp/job_9
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 11.508
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_6' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g05-clean-room/source/./simWorkspace/MemoryFpgaPipeline_6
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1264.600 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1030
+G04_MEMORY_RTL PASS no_loss=1 no_duplicate=1 ordering=1 backpressure=1 reset_epoch=1 random_requests=32 queue_full=1 aggregation=1 out_of_range=1 channels=1,2,4 prefetch_reinject=1 prefetch_stall=1 id_exhaustion=1
+[Done] Simulation done in 1.935 ms
+[info] - prefetch stalls safely, reenters once, and exhausts IDs without wrap
+[info] Run completed in 13 seconds, 112 milliseconds.
+[info] Total number of tests run: 6
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 13 s, completed Jul 30, 2026, 1:41:55 AM
+===== schema_check =====
+{
+  "checks": {
+    "codegen_fresh": true,
+    "cpp_compiled": true,
+    "packed_bytes_equal": true,
+    "python_tests": true,
+    "scala_compiled": true
+  },
+  "contract_sha256": "4725dcc302c7531d3e82f63be210195b9288eb223938740203dedc0525d6e11a",
+  "contract_version": "1.2.0",
+  "diagnostics": {
+    "cmake_configured": true
+  },
+  "field_counts": {
+    "metrics": 44,
+    "request": 12,
+    "response": 10
+  },
+  "golden": {
+    "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+    "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+    "response_hex": "0100000002000000001000000000000080000000887766554433221103000000"
+  },
+  "languages": [
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "python",
+      "metric_fields": 44,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "4725dcc302c7531d3e82f63be210195b9288eb223938740203dedc0525d6e11a",
+      "version": "1.2.0"
+    },
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "cpp",
+      "metric_fields": 44,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "4725dcc302c7531d3e82f63be210195b9288eb223938740203dedc0525d6e11a",
+      "version": "1.2.0"
+    },
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "scala",
+      "metric_fields": 44,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "4725dcc302c7531d3e82f63be210195b9288eb223938740203dedc0525d6e11a",
+      "version": "1.2.0"
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass"
+}
+===== plugin_check =====
+{
+  "checks": {
+    "canonical_fixture_python_passed": true,
+    "documented_example_discovered": true,
+    "documented_example_scala_is_plugin_local": true,
+    "inventory_fresh": true,
+    "python_tests": true,
+    "rtl_fixture_sha256": "0517b28748b558c486d5964770810937d6a08e426b8864e686373f9740aec142",
+    "scala_compiled": true,
+    "trace_equal": true,
+    "verilator_passed": true
+  },
+  "fixture_counts": {
+    "mapping": 21,
+    "prefetch": 3,
+    "queue": 3,
+    "workload": 3
+  },
+  "golden_cases": 12,
+  "plugins": [
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/mapping/burst_interleaved/manifest.json",
+      "name": "burst_interleaved",
+      "scala_key": "varp.plugins.BurstInterleavedMapperProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/mapping/linear/manifest.json",
+      "name": "linear",
+      "scala_key": "varp.plugins.LinearMapperProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/examples/xor_interleaved/manifest.json",
+      "name": "xor_interleaved",
+      "scala_key": "varp.plugins.examples.XorInterleavedProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "prefetch",
+      "manifest": "plugins/prefetch/none/manifest.json",
+      "name": "none",
+      "scala_key": "varp.plugins.NoPrefetchProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "prefetch",
+      "manifest": "plugins/prefetch/sequential_next_tile/manifest.json",
+      "name": "sequential_next_tile",
+      "scala_key": "varp.plugins.SequentialNextTilePrefetchProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/queue/age_aware_fifo/manifest.json",
+      "name": "age_aware_fifo",
+      "scala_key": "varp.plugins.AgeAwareFifoQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/queue/fifo/manifest.json",
+      "name": "fifo",
+      "scala_key": "varp.plugins.FifoQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/examples/priority/manifest.json",
+      "name": "priority",
+      "scala_key": "varp.plugins.PriorityQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/attention/manifest.json",
+      "name": "attention",
+      "scala_key": "varp.plugins.AttentionWorkloadProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/lm_head/manifest.json",
+      "name": "lm_head",
+      "scala_key": "varp.plugins.LmHeadWorkloadProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/mlp/manifest.json",
+      "name": "mlp",
+      "scala_key": "varp.plugins.MlpWorkloadProvider"
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass",
+  "trace_sha256": "d7d39ec2fdaee63355a2bba016eebff14b8278992bd2aa1e1daad0c028d67331"
+}
+===== full_python_regression =====

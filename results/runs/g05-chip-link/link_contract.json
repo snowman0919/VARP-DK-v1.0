@@ -1,0 +1,13 @@
+{
+  "boundary": "RequestV1/ResponseV1 whole-packet full-duplex",
+  "crc": "CRC-32C reflected Castagnoli init/xorout 0xffffffff",
+  "crc_virtual_payload_protected": false,
+  "credit_unit": "receiver packet FIFO entry",
+  "decision": "docs/decisions/G05_link_transport_contract.md",
+  "decision_sha256": "22d2fbbe2dabb2b9137061fa6b7765f5d348a7680a0578cdfb9544b5f430ca58",
+  "evidence_model": "deterministic packet-level RTL",
+  "header_bytes": 8,
+  "ordinal": "contiguous nonwrapping u32 per reset epoch",
+  "reset": "coordinated all-domain flush",
+  "schema_version": 1
+}

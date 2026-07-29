@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img">
+<title>G05 RTL link sweep observed cycles</title>
+<desc>Observed packet-level link cycles for 32 packets, grouped by one, two, and four links across four beat widths.</desc>
+<rect width="960" height="560" fill="white"/>
+<text x="480" y="35" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700">G05 RTL sweep: observed link cycles</text>
+<line x1="90" y1="470" x2="890" y2="470" stroke="#263238" stroke-width="2"/>
+<line x1="90" y1="70" x2="90" y2="470" stroke="#263238" stroke-width="2"/>
+<line x1="90" y1="470.00" x2="890" y2="470.00" stroke="#e0e0e0"/>
+<text x="78" y="475.00" text-anchor="end" font-family="sans-serif" font-size="13">0</text>
+<line x1="90" y1="370.00" x2="890" y2="370.00" stroke="#e0e0e0"/>
+<text x="78" y="375.00" text-anchor="end" font-family="sans-serif" font-size="13">407</text>
+<line x1="90" y1="270.00" x2="890" y2="270.00" stroke="#e0e0e0"/>
+<text x="78" y="275.00" text-anchor="end" font-family="sans-serif" font-size="13">814</text>
+<line x1="90" y1="170.00" x2="890" y2="170.00" stroke="#e0e0e0"/>
+<text x="78" y="175.00" text-anchor="end" font-family="sans-serif" font-size="13">1222</text>
+<line x1="90" y1="70.00" x2="890" y2="70.00" stroke="#e0e0e0"/>
+<text x="78" y="75.00" text-anchor="end" font-family="sans-serif" font-size="13">1629</text>
+<text x="180" y="500" text-anchor="middle" font-family="sans-serif" font-size="14">32</text>
+<text x="400" y="500" text-anchor="middle" font-family="sans-serif" font-size="14">64</text>
+<text x="620" y="500" text-anchor="middle" font-family="sans-serif" font-size="14">128</text>
+<text x="840" y="500" text-anchor="middle" font-family="sans-serif" font-size="14">256</text>
+<text x="490" y="535" text-anchor="middle" font-family="sans-serif" font-size="15">Link width (bits)</text>
+<circle cx="180" cy="70.00" r="6" fill="#1769aa"/>
+<text x="180" y="60.00" text-anchor="middle" font-family="sans-serif" font-size="12">1629</text>
+<circle cx="400" cy="235.01" r="6" fill="#1769aa"/>
+<text x="400" y="225.01" text-anchor="middle" font-family="sans-serif" font-size="12">957</text>
+<circle cx="620" cy="321.44" r="6" fill="#1769aa"/>
+<text x="620" y="311.44" text-anchor="middle" font-family="sans-serif" font-size="12">605</text>
+<circle cx="840" cy="360.73" r="6" fill="#1769aa"/>
+<text x="840" y="350.73" text-anchor="middle" font-family="sans-serif" font-size="12">445</text>
+<polyline points="180,70.00 400,235.01 620,321.44 840,360.73" fill="none" stroke="#1769aa" stroke-width="3"/>
+<line x1="675" y1="52" x2="700" y2="52" stroke="#1769aa" stroke-width="3"/>
+<text x="706" y="57" font-family="sans-serif" font-size="13">1 link</text>
+<circle cx="180" cy="270.12" r="6" fill="#2e7d32"/>
+<text x="180" y="260.12" text-anchor="middle" font-family="sans-serif" font-size="12">814</text>
+<circle cx="400" cy="352.63" r="6" fill="#2e7d32"/>
+<text x="400" y="342.63" text-anchor="middle" font-family="sans-serif" font-size="12">478</text>
+<circle cx="620" cy="395.84" r="6" fill="#2e7d32"/>
+<text x="620" y="385.84" text-anchor="middle" font-family="sans-serif" font-size="12">302</text>
+<circle cx="840" cy="415.49" r="6" fill="#2e7d32"/>
+<text x="840" y="405.49" text-anchor="middle" font-family="sans-serif" font-size="12">222</text>
+<polyline points="180,270.12 400,352.63 620,395.84 840,415.49" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<line x1="765" y1="52" x2="790" y2="52" stroke="#2e7d32" stroke-width="3"/>
+<text x="796" y="57" font-family="sans-serif" font-size="13">2 links</text>
+<circle cx="180" cy="369.82" r="6" fill="#c45100"/>
+<text x="180" y="359.82" text-anchor="middle" font-family="sans-serif" font-size="12">408</text>
+<circle cx="400" cy="411.07" r="6" fill="#c45100"/>
+<text x="400" y="401.07" text-anchor="middle" font-family="sans-serif" font-size="12">240</text>
+<circle cx="620" cy="432.68" r="6" fill="#c45100"/>
+<text x="620" y="422.68" text-anchor="middle" font-family="sans-serif" font-size="12">152</text>
+<circle cx="840" cy="442.50" r="6" fill="#c45100"/>
+<text x="840" y="432.50" text-anchor="middle" font-family="sans-serif" font-size="12">112</text>
+<polyline points="180,369.82 400,411.07 620,432.68 840,442.50" fill="none" stroke="#c45100" stroke-width="3"/>
+<line x1="855" y1="52" x2="880" y2="52" stroke="#c45100" stroke-width="3"/>
+<text x="886" y="57" font-family="sans-serif" font-size="13">4 links</text>
+</svg>

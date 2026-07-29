@@ -1,0 +1,36 @@
+{
+  "build_validation_checks": [
+    {
+      "check": "The bounded SpinalHDL/Verilator suite passes transport, credit, reorder, CDC/reset, CRC, ordinal, consumer, and measurement properties.",
+      "evidence": [
+        "correctness.json",
+        "counters.json",
+        "raw_events.csv",
+        "waveform.vcd"
+      ],
+      "id": "G05-B01",
+      "status": "supported_rtl_sim_claim"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "The recorded packet-level RTL sweep compares 1/2/4 links, 32/64/128/256-bit widths, fixed latency, and FIFO/credit depth for one frozen 32-packet workload.",
+      "evidence": [
+        "link_sweep.csv",
+        "link_sweep.svg",
+        "stdout.log"
+      ],
+      "id": "G05-C01",
+      "status": "supported_rtl_sim_claim"
+    }
+  ],
+  "prohibited_claims": [
+    "physical FPGA-to-FPGA latency, signal integrity, or board bandwidth",
+    "hardware CRC throughput or error-detection coverage",
+    "FPGA synthesis, timing closure, resource, power, or thermal results",
+    "DRAM timing, row-buffer, refresh, or DDR bandwidth correctness",
+    "end-to-end LLM or product performance",
+    "general superiority outside the recorded packet-level model"
+  ],
+  "schema_version": 1
+}

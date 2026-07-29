@@ -1,0 +1,6 @@
+stage,returncode,duration_ms,command
+g05_rtl,0,51333.866,"[""$PATH/sbt"", ""testOnly varp.ChipLinkSpec""]"
+g04_rtl_regression,0,15166.444,"[""$PATH/sbt"", ""testOnly varp.MemoryFpgaSpec""]"
+schema_check,0,2873.194,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""varp.schema_check""]"
+plugin_check,0,15146.755,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""varp.plugin_check""]"
+full_python_regression,0,460.861,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""unittest"", ""discover"", ""-s"", ""tests"", ""-v""]"

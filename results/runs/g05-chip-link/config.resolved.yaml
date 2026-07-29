@@ -1,0 +1,57 @@
+goal: G05
+run_id: g05-chip-link
+contract_version: 1.2.0
+contract_sha256: 4725dcc302c7531d3e82f63be210195b9288eb223938740203dedc0525d6e11a
+source: git_archive
+structures: [C, D]
+prefetch: none
+link_counts_tested: [1, 2, 4]
+link_width_bits_tested: [32, 64, 128, 256]
+fixed_latency_cycles_tested: [1, 2, 4, 8]
+fifo_depths_tested: [2, 4, 8]
+numerical_sweep_fixed_latency_cycles: 1
+numerical_sweep_fifo_depth: 2
+numerical_sweep_credit_depth: 1
+numerical_sweep_credit_return_cycles: 4
+numerical_sweep_packets: 32
+numerical_sweep_payload_bytes_per_packet: 128
+latency_sensitivity_cycles: [1, 2, 4, 8]
+latency_sensitivity_links: 2
+latency_sensitivity_width_bits: 64
+latency_sensitivity_fifo_credit_depth: 4
+fifo_sensitivity_depths: [2, 4, 8]
+fifo_sensitivity_links: 2
+fifo_sensitivity_width_bits: 64
+fifo_sensitivity_fixed_latency_cycles: 2
+integration_links: 2
+integration_width_bits: 64
+integration_fixed_latency_cycles: 1
+integration_fifo_depth: 4
+integration_credit_depth: 2
+integration_credit_return_cycles: 1
+integration_cdc_depth: 4
+integration_reorder_depth: 8
+integration_memory_queue_depth: 4
+integration_memory_geometry: {channels: 2, ranks: 1, banks: 2, rows: 64, columns: 4, burst_bytes: 128}
+integration_completion_stub_latency_memory_cycles: 3
+integration_command_ready: true
+integration_weight_fifo_depth: 8
+integration_header_bytes: 8
+integration_crc_bytes: 4
+integration_error_rate_ppm: 0
+integration_error_seed: 17
+integration_queue_provider: fifo@1.0.0
+integration_mapping_provider: burst_interleaved@1.0.0
+integration_prefetch_provider: none@1.0.0
+integration_requests: [{request_id: 1, sequence_id: 101, address_bytes: 4096, length_bytes: 64}, {request_id: 2, sequence_id: 102, address_bytes: 8192, length_bytes: 128}, {request_id: 3, sequence_id: 103, address_bytes: 12288, length_bytes: 32}]
+integration_main_clock_period_fs: 10000
+integration_link_clock_period_fs: 14000
+integration_memory_clock_period_fs: 22000
+integration_raw_event_monitor_phase_fs: {main: 1000, link: 225000, memory_fpga: 1000}
+integration_consumer_rate: [16, 1]
+integration_epoch: 3
+integration_measurement_enable: true
+integration_consumer_enable_after_all_terminals: true
+integration_terminal_ready: true
+integration_seed: 1286
+waveform_seed: 1286

@@ -1,0 +1,77 @@
+===== g05_rtl =====
+===== g04_rtl_regression =====
+===== schema_check =====
+===== plugin_check =====
+===== full_python_regression =====
+test_architecture_diagram_is_accessible_svg_source (test_architecture.ArchitectureAssetTest.test_architecture_diagram_is_accessible_svg_source) ... ok
+test_architecture_document_locks_claim_and_structure_boundaries (test_architecture.ArchitectureAssetTest.test_architecture_document_locks_claim_and_structure_boundaries) ... ok
+test_reference_dram_provenance_matches_toolchain_lock (test_architecture.ArchitectureAssetTest.test_reference_dram_provenance_matches_toolchain_lock) ... ok
+test_schema_index_is_complete_and_ids_are_unique (test_architecture.ArchitectureAssetTest.test_schema_index_is_complete_and_ids_are_unique) ... ok
+test_256_bit_little_endian_golden_roundtrip (test_contract.ContractTest.test_256_bit_little_endian_golden_roundtrip) ... ok
+test_boolean_is_not_an_integer (test_contract.ContractTest.test_boolean_is_not_an_integer) ... ok
+test_dram_profile_binds_rate_tck_path_hash_commit_and_geometry (test_contract.ContractTest.test_dram_profile_binds_rate_tck_path_hash_commit_and_geometry) ... ok
+test_generated_identity_and_field_counts (test_contract.ContractTest.test_generated_identity_and_field_counts) ... ok
+test_link_credit_and_crc_constraints (test_contract.ContractTest.test_link_credit_and_crc_constraints) ... ok
+test_plan_raw_schema_loading_and_plugin_capabilities (test_contract.ContractTest.test_plan_raw_schema_loading_and_plugin_capabilities) ... ok
+test_raw_event_schema_and_ledger_order (test_contract.ContractTest.test_raw_event_schema_and_ledger_order) ... ok
+test_reference_experiment_and_structure_constraints (test_contract.ContractTest.test_reference_experiment_and_structure_constraints) ... ok
+test_request_response_and_cross_message_invariants (test_contract.ContractTest.test_request_response_and_cross_message_invariants) ... ok
+test_tidy_metric_registry_and_null_rule (test_contract.ContractTest.test_tidy_metric_registry_and_null_rule) ... ok
+test_unknown_key_and_fingerprint_rejection (test_contract.ContractTest.test_unknown_key_and_fingerprint_rejection) ... ok
+test_extracts_tool_versions (test_doctor.DoctorUnitTest.test_extracts_tool_versions) ... ok
+test_missing_version_is_none (test_doctor.DoctorUnitTest.test_missing_version_is_none) ... ok
+test_sbt_wrapper_version_is_strictly_locked (test_doctor.DoctorUnitTest.test_sbt_wrapper_version_is_strictly_locked) ... ok
+test_board_validation_rejects_non_65_cycle_row (test_g00.G00UnitTest.test_board_validation_rejects_non_65_cycle_row) ... ok
+test_cpu_reference (test_g00.G00UnitTest.test_cpu_reference) ... ok
+test_manifest_detects_change (test_g00.G00UnitTest.test_manifest_detects_change) ... ok
+test_roots_reject_project_nested_in_legacy (test_g00.G00UnitTest.test_roots_reject_project_nested_in_legacy) ... ok
+test_default_run_id_is_stable (test_g01.G01UnitTest.test_default_run_id_is_stable) ... ok
+test_stage_contract_is_ordered (test_g01.G01UnitTest.test_stage_contract_is_ordered) ... ok
+test_canonical_inputs_cover_all_schemas_and_visual (test_g02.G02UnitTest.test_canonical_inputs_cover_all_schemas_and_visual) ... ok
+test_default_run_and_stage_contract (test_g02.G02UnitTest.test_default_run_and_stage_contract) ... ok
+test_provenance_and_claim_boundary_mutations_are_rejected (test_g02.G02UnitTest.test_provenance_and_claim_boundary_mutations_are_rejected) ... ok
+test_capability_svg_is_accessible_source (test_g03.G03UnitTest.test_capability_svg_is_accessible_source) ... ok
+test_claim_audit_mutations_are_rejected (test_g03.G03UnitTest.test_claim_audit_mutations_are_rejected) ... ok
+test_claim_boundary_is_explicit (test_g03.G03UnitTest.test_claim_boundary_is_explicit) ... ok
+test_default_run_and_stage_contract (test_g03.G03UnitTest.test_default_run_and_stage_contract) ... ok
+test_environment_mutations_are_rejected (test_g03.G03UnitTest.test_environment_mutations_are_rejected) ... ok
+test_metadata_mutations_are_rejected (test_g03.G03UnitTest.test_metadata_mutations_are_rejected) ... ok
+test_summary_mutations_are_rejected (test_g03.G03UnitTest.test_summary_mutations_are_rejected) ... ok
+test_architecture_svg_is_accessible_source (test_g04.G04UnitTest.test_architecture_svg_is_accessible_source) ... ok
+test_claim_audit_mutations_are_rejected (test_g04.G04UnitTest.test_claim_audit_mutations_are_rejected) ... ok
+test_command_contract_mutations_are_rejected (test_g04.G04UnitTest.test_command_contract_mutations_are_rejected) ... ok
+test_correctness_mutations_are_rejected (test_g04.G04UnitTest.test_correctness_mutations_are_rejected) ... ok
+test_default_run_and_stage_contract (test_g04.G04UnitTest.test_default_run_and_stage_contract) ... ok
+test_input_closure_includes_g04_sources (test_g04.G04UnitTest.test_input_closure_includes_g04_sources) ... ok
+test_plugin_check_requires_exact_source_bound_checks (test_g04.G04UnitTest.test_plugin_check_requires_exact_source_bound_checks) ... ok
+test_rtl_log_rejects_failed_summary_with_marker (test_g04.G04UnitTest.test_rtl_log_rejects_failed_summary_with_marker) ... ok
+test_source_and_document_contracts_are_explicit (test_g04.G04UnitTest.test_source_and_document_contracts_are_explicit) ... ok
+test_waveform_hash_is_anchored_outside_mutable_bundle (test_g04.G04UnitTest.test_waveform_hash_is_anchored_outside_mutable_bundle) ... ok
+test_architecture_svg_and_documents_are_explicit (test_g05.G05UnitTest.test_architecture_svg_and_documents_are_explicit) ... ok
+test_claim_boundary_and_correctness_are_closed (test_g05.G05UnitTest.test_claim_boundary_and_correctness_are_closed) ... ok
+test_crc32c_known_vector_and_packet_shape (test_g05.G05UnitTest.test_crc32c_known_vector_and_packet_shape) ... ok
+test_input_closure_includes_g05_sources (test_g05.G05UnitTest.test_input_closure_includes_g05_sources) ... ok
+test_metrics_follow_registry_and_null_rules (test_g05.G05UnitTest.test_metrics_follow_registry_and_null_rules) ... ok
+test_raw_event_payload_conservation_is_enforced (test_g05.G05UnitTest.test_raw_event_payload_conservation_is_enforced) ... ok
+test_raw_events_are_full_g05_rows (test_g05.G05UnitTest.test_raw_events_are_full_g05_rows) ... ok
+test_rtl_log_parses_complete_conserved_sweep (test_g05.G05UnitTest.test_rtl_log_parses_complete_conserved_sweep) ... ok
+test_rtl_log_rejects_marker_only_and_counter_forgery (test_g05.G05UnitTest.test_rtl_log_rejects_marker_only_and_counter_forgery) ... ok
+test_source_exposes_required_counters_and_boundaries (test_g05.G05UnitTest.test_source_exposes_required_counters_and_boundaries) ... ok
+test_sweep_figure_is_accessible_and_table_driven (test_g05.G05UnitTest.test_sweep_figure_is_accessible_and_table_driven) ... ok
+test_canonical_fixture_covers_and_matches_every_plugin (test_plugins.PluginSdkTest.test_canonical_fixture_covers_and_matches_every_plugin) ... ok
+test_duplicate_manifest_is_rejected_without_registry_edit (test_plugins.PluginSdkTest.test_duplicate_manifest_is_rejected_without_registry_edit) ... ok
+test_golden_trace_is_stable (test_plugins.PluginSdkTest.test_golden_trace_is_stable) ... ok
+test_mapping_range_and_prefetch_demand_immutability (test_plugins.PluginSdkTest.test_mapping_range_and_prefetch_demand_immutability) ... ok
+test_prefetch_python_matches_bounded_last_accepted_history (test_plugins.PluginSdkTest.test_prefetch_python_matches_bounded_last_accepted_history) ... ok
+test_queue_policy_determinism_and_empty_rejection (test_plugins.PluginSdkTest.test_queue_policy_determinism_and_empty_rejection) ... ok
+test_queue_state_supports_full_same_edge_pop_push_and_reset (test_plugins.PluginSdkTest.test_queue_state_supports_full_same_edge_pop_push_and_reset) ... ok
+test_registry_discovers_initial_and_documented_example_plugins (test_plugins.PluginSdkTest.test_registry_discovers_initial_and_documented_example_plugins) ... ok
+test_resolved_config_binds_workload_geometry_and_seed (test_plugins.PluginSdkTest.test_resolved_config_binds_workload_geometry_and_seed) ... ok
+test_workload_batch_and_small_shapes_are_valid (test_plugins.PluginSdkTest.test_workload_batch_and_small_shapes_are_valid) ... ok
+test_workload_shapes_and_repeatability (test_plugins.PluginSdkTest.test_workload_shapes_and_repeatability) ... ok
+test_workload_tile_boundaries_and_exhaustion (test_plugins.PluginSdkTest.test_workload_tile_boundaries_and_exhaustion) ... ok
+
+----------------------------------------------------------------------
+Ran 67 tests in 0.379s
+
+OK

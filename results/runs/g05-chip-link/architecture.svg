@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="500" viewBox="0 0 1120 500" role="img">
+  <title>G05 main to memory FPGA chip-link transport</title>
+  <desc>Architecture showing the main requester, outstanding reorder table, full-duplex credited packet links, memory ingress resequencer, G04 memory FPGA, and weight-token consumer.</desc>
+  <style>
+    .box { fill:#f7f9fc; stroke:#24415f; stroke-width:2; rx:10; }
+    .link { fill:#e8f4ff; stroke:#1877b5; stroke-width:2; rx:10; }
+    .consumer { fill:#eef8ec; stroke:#2e7d32; stroke-width:2; rx:10; }
+    .text { font:600 16px sans-serif; fill:#17324d; text-anchor:middle; }
+    .sub { font:13px sans-serif; fill:#35536f; text-anchor:middle; }
+    .arrow { stroke:#24415f; stroke-width:3; fill:none; marker-end:url(#head); }
+  </style>
+  <defs>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#24415f"/>
+    </marker>
+  </defs>
+  <rect class="box" x="30" y="80" width="180" height="105"/>
+  <text class="text" x="120" y="115">Main requester</text>
+  <text class="sub" x="120" y="142">ordinal + reservation</text>
+  <text class="sub" x="120" y="162">RequestV1</text>
+  <rect class="box" x="30" y="300" width="180" height="105"/>
+  <text class="text" x="120" y="335">Outstanding reorder</text>
+  <text class="sub" x="120" y="362">trusted request copy</text>
+  <text class="sub" x="120" y="382">ordered terminal</text>
+  <rect class="link" x="290" y="55" width="230" height="155"/>
+  <text class="text" x="405" y="90">Request links × 1/2/4</text>
+  <text class="sub" x="405" y="118">32/64/128/256-bit beats</text>
+  <text class="sub" x="405" y="142">credit + latency + RX FIFO</text>
+  <text class="sub" x="405" y="166">endpoint CDC FIFO</text>
+  <rect class="link" x="290" y="275" width="230" height="155"/>
+  <text class="text" x="405" y="310">Response links × 1/2/4</text>
+  <text class="sub" x="405" y="338">independent full duplex</text>
+  <text class="sub" x="405" y="362">CRC terminal path</text>
+  <text class="sub" x="405" y="386">endpoint CDC FIFO</text>
+  <rect class="box" x="600" y="80" width="205" height="105"/>
+  <text class="text" x="702" y="115">Ingress resequencer</text>
+  <text class="sub" x="702" y="142">strict ordinal release</text>
+  <text class="sub" x="702" y="162">malformed counters</text>
+  <rect class="box" x="875" y="80" width="205" height="105"/>
+  <text class="text" x="977" y="115">G04 memory FPGA</text>
+  <text class="sub" x="977" y="142">DramCommand local</text>
+  <text class="sub" x="977" y="162">G06 stub boundary</text>
+  <rect class="consumer" x="840" y="300" width="240" height="105"/>
+  <text class="text" x="960" y="335">Weight-token consumer</text>
+  <text class="sub" x="960" y="362">exact rational byte rate</text>
+  <text class="sub" x="960" y="382">starvation + interval</text>
+  <path class="arrow" d="M210 130 H290"/>
+  <path class="arrow" d="M520 130 H600"/>
+  <path class="arrow" d="M805 130 H875"/>
+  <path class="arrow" d="M977 185 V245 H520"/>
+  <path class="arrow" d="M290 350 H210"/>
+  <path class="arrow" d="M210 350 H245 V235 H120 V185"/>
+  <path class="arrow" d="M520 350 H840"/>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "format": "VCD",
+  "producer_commit": "5add124e46ee1f4d47e04739b2d7567c2d2d7855",
+  "schema_version": 1,
+  "seed": 1286,
+  "sha256": "4817275c57ea0bd8b96e33c9cadbc3bba1632e62ad4f7b01ced1a34db43f637e",
+  "simulator": "Verilator",
+  "test": "asynchronous main-link-memory loop is lossless across 10/14/22-period clocks with a fixed-latency stub",
+  "timescale": "1ps",
+  "waveform": "waveform.vcd"
+}
