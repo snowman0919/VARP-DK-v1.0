@@ -43,6 +43,7 @@ REQUIRED_RUN_FILES = {
     "checksums.sha256",
     "legacy_hdl_manifest.json",
     "legacy_data_manifest.json",
+    "legacy_integrity.json",
     "waveform_provenance.json",
     "known_differences.md",
     "claim_audit.json",
@@ -193,13 +194,28 @@ def copy_legacy_project(hdl_root: Path, destination: Path) -> None:
 def run_rtl_baseline(
     project_root: Path,
     hdl_root: Path,
-) -> tuple[str, str, Path, tuple[int, ...], int, int]:
+    *,
+    seed: int,
+) -> tuple[str, str, Path, tuple[int, ...], int, int, str]:
     build_root = project_root / "build"
     build_root.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="g00-", dir=build_root) as temporary:
         work = Path(temporary) / "hw/spinal"
         work.mkdir(parents=True)
         copy_legacy_project(hdl_root, work)
+        execution_test = work / TEST_FILE
+        original_test = execution_test.read_text(encoding="utf-8")
+        seed_marker = ".doSim { dut =>"
+        if original_test.count(seed_marker) != 1:
+            raise RuntimeError(
+                "legacy harness no longer has one adaptable doSim call"
+            )
+        adapted_test = original_test.replace(
+            seed_marker,
+            f".doSim(seed = {seed}) {{ dut =>",
+        )
+        execution_test.write_text(adapted_test, encoding="utf-8")
+        execution_test_sha256 = sha256(execution_test)
         completed = subprocess.run(
             [
                 "sbt",
@@ -227,6 +243,10 @@ def run_rtl_baseline(
         cycles = int(match.group(3))
         seed_match = re.search(r"Start DecodeMatVecInt8 test simulation with seed (\d+)", combined)
         simulator_seed = int(seed_match.group(1)) if seed_match else -1
+        if simulator_seed != seed:
+            raise RuntimeError(
+                f"simulator seed mismatch: requested={seed}, observed={simulator_seed}"
+            )
         wave = work / "generated/simWorkspace/DecodeMatVecInt8/test/wave.vcd"
         if not wave.is_file():
             raise RuntimeError(f"RTL baseline did not produce waveform: {wave}")
@@ -239,6 +259,7 @@ def run_rtl_baseline(
             observed,
             cycles,
             simulator_seed,
+            execution_test_sha256,
         )
 
 
@@ -271,20 +292,27 @@ def git_payload(project_root: Path, legacy_root: Path) -> dict[str, Any]:
     }
 
 
-def environment_payload() -> dict[str, Any]:
+def environment_payload(build_sbt_version: str | None = None) -> dict[str, Any]:
+    tools = {
+        "git": tool_version("git", "--version"),
+        "java": tool_version("java", "-version"),
+        "sbt_wrapper": tool_version("sbt", "--script-version"),
+        "verilator": tool_version("verilator", "--version"),
+        "python3": tool_version("python3", "--version"),
+    }
+    if build_sbt_version is not None:
+        tools["sbt_build"] = {
+            "available": True,
+            "path": "project/build.properties",
+            "version": build_sbt_version,
+        }
     return {
         "host": {
             "platform": platform.platform(),
             "machine": platform.machine(),
             "python": platform.python_version(),
         },
-        "tools": {
-            "git": tool_version("git", "--version"),
-            "java": tool_version("java", "-version"),
-            "sbt": tool_version("sbt", "--script-version"),
-            "verilator": tool_version("verilator", "--version"),
-            "python3": tool_version("python3", "--version"),
-        },
+        "tools": tools,
     }
 
 
@@ -295,9 +323,11 @@ def write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, Any]]) -> 
         writer.writerows(rows)
 
 
-def generate_evidence(run_id: str) -> Path:
+def generate_evidence(run_id: str, *, seed: int = 1) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9_-]+", run_id):
         raise ValueError("run-id may contain only letters, digits, '-' and '_'")
+    if seed < 0 or seed > 2**31 - 1:
+        raise ValueError("seed must be in the range 0..2147483647")
     project_root, hdl_root, data_root = resolve_roots()
     for required in (SOURCE_FILE, TEST_FILE):
         if not (hdl_root / required).is_file():
@@ -317,8 +347,16 @@ def generate_evidence(run_id: str) -> Path:
     if reference != EXPECTED_OUTPUTS:
         raise AssertionError(f"CPU reference changed: {reference}")
 
-    stdout, stderr, retained_wave, rtl_outputs, rtl_cycles, simulator_seed = (
-        run_rtl_baseline(project_root, hdl_root)
+    (
+        stdout,
+        stderr,
+        retained_wave,
+        rtl_outputs,
+        rtl_cycles,
+        simulator_seed,
+        execution_test_sha256,
+    ) = (
+        run_rtl_baseline(project_root, hdl_root, seed=seed)
     )
     after_hdl = file_manifest(hdl_root)
     after_data = file_manifest(data_root)
@@ -341,7 +379,13 @@ def generate_evidence(run_id: str) -> Path:
     (run_dir / "stderr.log").write_text(stderr, encoding="utf-8")
     write_json(run_dir / "legacy_hdl_manifest.json", before_hdl)
     write_json(run_dir / "legacy_data_manifest.json", before_data)
-    write_json(run_dir / "environment.json", environment_payload())
+    sbt_match = re.search(r"welcome to sbt ([0-9][^\s]*)", stdout)
+    if sbt_match is None:
+        raise RuntimeError("could not identify the sbt build version")
+    write_json(
+        run_dir / "environment.json",
+        environment_payload(build_sbt_version=sbt_match.group(1)),
+    )
 
     write_json(run_dir / "git_state.json", initial_git_payload)
     config_text = (
@@ -353,18 +397,20 @@ def generate_evidence(run_id: str) -> Path:
         f"  output_dim: {OUTPUT_DIM}\n"
         "baseline:\n"
         f"  expected_cycles: {EXPECTED_CYCLES}\n"
-        f"  simulator_seed: {simulator_seed}\n"
+        f"  simulator_seed: {seed}\n"
+        "  seed_control: pre_execution_harness_input\n"
         "claim_labels:\n"
-        "  board_csv: physical measured\n"
-        "  local_rerun: RTL simulated\n"
+        "  board_csv: physical_measured\n"
+        "  local_rerun: rtl_simulated\n"
     )
     (run_dir / "config.resolved.yaml").write_text(config_text, encoding="utf-8")
+    config_sha256 = sha256(run_dir / "config.resolved.yaml")
 
     raw_rows: list[dict[str, Any]] = []
     for row in board_rows:
         raw_rows.append(
             {
-                "evidence_type": "physical measured",
+                "evidence_type": "physical_measured",
                 "sequence": row["seq"],
                 "input_dim": row["input_dim"],
                 "output_dim": row["output_dim"],
@@ -377,7 +423,7 @@ def generate_evidence(run_id: str) -> Path:
         )
     raw_rows.append(
         {
-            "evidence_type": "RTL simulated",
+            "evidence_type": "rtl_simulated",
             "sequence": 0,
             "input_dim": INPUT_DIM,
             "output_dim": OUTPUT_DIM,
@@ -404,7 +450,7 @@ def generate_evidence(run_id: str) -> Path:
     board_cycles = [int(row["compute_cycles"]) for row in board_rows]
     baseline_rows = [
         {
-            "evidence_type": "physical measured",
+            "evidence_type": "physical_measured",
             "runs": len(board_rows),
             "pass_count": len(board_rows),
             "cycles_mean": statistics.mean(board_cycles),
@@ -414,7 +460,7 @@ def generate_evidence(run_id: str) -> Path:
             "claim_scope": "DE10-Lite 16x4 primitive internal counter",
         },
         {
-            "evidence_type": "RTL simulated",
+            "evidence_type": "rtl_simulated",
             "runs": 1,
             "pass_count": 1,
             "cycles_mean": rtl_cycles,
@@ -424,7 +470,7 @@ def generate_evidence(run_id: str) -> Path:
             "claim_scope": "local SpinalHDL/Verilator 16x4 regression",
         },
         {
-            "evidence_type": "software reference",
+            "evidence_type": "modeled",
             "runs": 1,
             "pass_count": 1,
             "cycles_mean": "",
@@ -503,6 +549,8 @@ def generate_evidence(run_id: str) -> Path:
                     "role": "rtl_test",
                     "path": TEST_FILE.as_posix(),
                     "sha256": sha256(hdl_root / TEST_FILE),
+                    "execution_copy_sha256": execution_test_sha256,
+                    "execution_adaptation": f"doSim(seed = {seed})",
                 },
                 {
                     "role": "historical_board_csv",
@@ -530,13 +578,40 @@ def generate_evidence(run_id: str) -> Path:
             "test_path": TEST_FILE.as_posix(),
             "test_sha256": sha256(hdl_root / TEST_FILE),
             "simulator_seed": simulator_seed,
+            "timescale_ps": 1,
+            "clock_period_ps": 10,
+            "verilator_version": environment_payload()["tools"]["verilator"][
+                "version"
+            ],
+            "resolved_config": "config.resolved.yaml",
+            "resolved_config_sha256": config_sha256,
             "capture_command": (
-                "sbt testOnly qk.DecodeMatVecInt8Sim -- "
-                '-t "DecodeMatVecInt8 matches deterministic software reference"'
+                f"make g00 G00_RUN_ID={run_id} G00_SEED={seed}"
             ),
+            "capture_cwd": str(project_root),
+            "internal_command": [
+                "sbt",
+                (
+                    "testOnly qk.DecodeMatVecInt8Sim -- "
+                    '-t "DecodeMatVecInt8 matches deterministic software reference"'
+                ),
+            ],
+            "start_event": "io_start deasserted after one sampled assertion",
+            "stop_event": "io_done observed high at a sampled clock edge",
             "latency_definition": (
                 "waitSampling polls after start deassertion until done is high"
             ),
+            "required_signals": [
+                "clk",
+                "reset",
+                "io_start",
+                "io_busy",
+                "io_done",
+                "io_outputs_0",
+                "io_outputs_1",
+                "io_outputs_2",
+                "io_outputs_3",
+            ],
             "waveform": "waveform.vcd",
             "waveform_sha256": sha256(run_dir / "waveform.vcd"),
         },
@@ -561,6 +636,28 @@ def generate_evidence(run_id: str) -> Path:
 """
     (run_dir / "known_differences.md").write_text(
         known_differences, encoding="utf-8"
+    )
+    write_json(
+        run_dir / "legacy_integrity.json",
+        {
+            "schema_version": 1,
+            "hdl": {
+                "before_manifest_sha256": before_hdl["manifest_sha256"],
+                "after_manifest_sha256": after_hdl["manifest_sha256"],
+                "equal": before_hdl["manifest_sha256"]
+                == after_hdl["manifest_sha256"],
+                "file_count_before": before_hdl["file_count"],
+                "file_count_after": after_hdl["file_count"],
+            },
+            "data": {
+                "before_manifest_sha256": before_data["manifest_sha256"],
+                "after_manifest_sha256": after_data["manifest_sha256"],
+                "equal": before_data["manifest_sha256"]
+                == after_data["manifest_sha256"],
+                "file_count_before": before_data["file_count"],
+                "file_count_after": after_data["file_count"],
+            },
+        },
     )
     write_json(
         run_dir / "claim_audit.json",
@@ -607,17 +704,18 @@ def generate_evidence(run_id: str) -> Path:
                     "claim": "65 cycles / assumed 50 MHz equals 1.3 microseconds.",
                     "evidence": ["raw_events.csv", "known_differences.md"],
                 },
+            ],
+            "provenance_checks": [
                 {
-                    "id": "G00-C05",
-                    "label": "provenance",
+                    "id": "G00-P01",
                     "status": "supported",
-                    "claim": "Legacy pre/post file manifests are identical.",
+                    "check": "Legacy pre/post file manifests are identical.",
                     "evidence": [
-                        "correctness.json",
+                        "legacy_integrity.json",
                         "legacy_hdl_manifest.json",
                         "legacy_data_manifest.json",
                     ],
-                },
+                }
             ],
             "prohibited_claims": [
                 "actual DDR3 effective bandwidth",
@@ -680,7 +778,7 @@ make reproduce
 
 
 def validate_evidence(run_id: str) -> dict[str, Any]:
-    project_root, _, _ = resolve_roots()
+    project_root, hdl_root, data_root = resolve_roots()
     run_dir = project_root / "results/runs" / run_id
     if not run_dir.is_dir():
         raise ValueError(f"run does not exist: {run_dir}")
@@ -708,6 +806,138 @@ def validate_evidence(run_id: str) -> dict[str, Any]:
         )
     ):
         raise ValueError("one or more G00 correctness gates failed")
+
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    input_paths = {
+        "rtl_source": hdl_root / SOURCE_FILE,
+        "rtl_test": hdl_root / TEST_FILE,
+        "historical_board_csv": data_root / BOARD_CSV,
+    }
+    for source in manifest.get("inputs", []):
+        role = source.get("role")
+        if role not in input_paths:
+            raise ValueError(f"unknown manifest input role: {role}")
+        if sha256(input_paths[role]) != source.get("sha256"):
+            raise ValueError(f"manifest input hash mismatch: {role}")
+    if set(input_paths) != {
+        item.get("role") for item in manifest.get("inputs", [])
+    }:
+        raise ValueError("manifest input roles are incomplete")
+
+    with (run_dir / "baseline.csv").open(newline="", encoding="utf-8") as stream:
+        baseline = {row["evidence_type"]: row for row in csv.DictReader(stream)}
+    if set(baseline) != {"physical_measured", "rtl_simulated", "modeled"}:
+        raise ValueError("baseline evidence taxonomy mismatch")
+    for label in ("physical_measured", "rtl_simulated"):
+        if int(float(baseline[label]["cycles_mean"])) != EXPECTED_CYCLES:
+            raise ValueError(f"baseline cycle mismatch: {label}")
+        if parse_outputs(baseline[label]["outputs"]) != EXPECTED_OUTPUTS:
+            raise ValueError(f"baseline output mismatch: {label}")
+    if int(baseline["physical_measured"]["runs"]) != 20:
+        raise ValueError("historical physical baseline must have 20 rows")
+
+    with (run_dir / "raw_events.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
+        raw_rows = list(csv.DictReader(stream))
+    physical_rows = [
+        row for row in raw_rows if row["evidence_type"] == "physical_measured"
+    ]
+    rtl_rows = [
+        row for row in raw_rows if row["evidence_type"] == "rtl_simulated"
+    ]
+    if len(physical_rows) != 20 or len(rtl_rows) != 1:
+        raise ValueError("raw event evidence must contain 20 physical + 1 RTL rows")
+    for row in [*physical_rows, *rtl_rows]:
+        if int(row["compute_cycles"]) != EXPECTED_CYCLES:
+            raise ValueError("raw event cycle mismatch")
+        if parse_outputs(row["outputs"]) != EXPECTED_OUTPUTS:
+            raise ValueError("raw event output mismatch")
+        if row["correctness_pass"] != "true":
+            raise ValueError("raw event correctness mismatch")
+
+    counters = json.loads((run_dir / "counters.json").read_text(encoding="utf-8"))
+    if counters["physical_board"]["runs"] != 20:
+        raise ValueError("counter physical run count mismatch")
+    if counters["rtl_simulation"]["compute_cycles"] != EXPECTED_CYCLES:
+        raise ValueError("counter RTL cycle mismatch")
+
+    config_text = (run_dir / "config.resolved.yaml").read_text(encoding="utf-8")
+    seed_match = re.search(r"^\s*simulator_seed:\s*(\d+)\s*$", config_text, re.MULTILINE)
+    if seed_match is None:
+        raise ValueError("resolved config lacks simulator_seed")
+    seed = int(seed_match.group(1))
+    if counters["rtl_simulation"]["simulator_seed"] != seed:
+        raise ValueError("resolved config/counter seed mismatch")
+    if manifest.get("simulator_seed") != seed:
+        raise ValueError("resolved config/manifest seed mismatch")
+
+    environment = json.loads(
+        (run_dir / "environment.json").read_text(encoding="utf-8")
+    )
+    sbt_build = environment.get("tools", {}).get("sbt_build", {})
+    stdout = (run_dir / "stdout.log").read_text(encoding="utf-8")
+    sbt_match = re.search(r"welcome to sbt ([0-9][^\s]*)", stdout)
+    if sbt_match is None or sbt_build.get("version") != sbt_match.group(1):
+        raise ValueError("actual sbt build version is not recorded correctly")
+
+    provenance = json.loads(
+        (run_dir / "waveform_provenance.json").read_text(encoding="utf-8")
+    )
+    waveform = run_dir / provenance.get("waveform", "")
+    if provenance.get("waveform_sha256") != sha256(waveform):
+        raise ValueError("waveform provenance hash mismatch")
+    if provenance.get("simulator_seed") != seed:
+        raise ValueError("waveform provenance seed mismatch")
+    if provenance.get("resolved_config_sha256") != sha256(
+        run_dir / "config.resolved.yaml"
+    ):
+        raise ValueError("waveform resolved-config hash mismatch")
+    if provenance.get("timescale_ps") != 1 or provenance.get("clock_period_ps") != 10:
+        raise ValueError("waveform timebase metadata mismatch")
+    waveform_text = waveform.read_text(encoding="utf-8", errors="replace")
+    if "$timescale 1ps $end" not in waveform_text:
+        raise ValueError("waveform timescale is not 1ps")
+    for signal in provenance.get("required_signals", []):
+        if signal not in waveform_text:
+            raise ValueError(f"waveform lacks required signal: {signal}")
+
+    claim_audit = json.loads(
+        (run_dir / "claim_audit.json").read_text(encoding="utf-8")
+    )
+    allowed_labels = {
+        "physical_measured",
+        "rtl_simulated",
+        "dram_simulated",
+        "modeled",
+        "proposed",
+    }
+    labels = {claim.get("label") for claim in claim_audit.get("claims", [])}
+    if not labels or not labels <= allowed_labels:
+        raise ValueError(f"claim label taxonomy mismatch: {sorted(labels)}")
+    if any(claim.get("id") == "G00-C05" for claim in claim_audit["claims"]):
+        raise ValueError("provenance check must not be represented as G00-C05")
+
+    integrity = json.loads(
+        (run_dir / "legacy_integrity.json").read_text(encoding="utf-8")
+    )
+    for label in ("hdl", "data"):
+        entry = integrity[label]
+        if not entry.get("equal"):
+            raise ValueError(f"legacy {label} integrity is false")
+        if entry["before_manifest_sha256"] != entry["after_manifest_sha256"]:
+            raise ValueError(f"legacy {label} before/after digest mismatch")
+    if (
+        integrity["hdl"]["before_manifest_sha256"]
+        != json.loads(
+            (run_dir / "legacy_hdl_manifest.json").read_text(encoding="utf-8")
+        )["manifest_sha256"]
+        or integrity["data"]["before_manifest_sha256"]
+        != json.loads(
+            (run_dir / "legacy_data_manifest.json").read_text(encoding="utf-8")
+        )["manifest_sha256"]
+    ):
+        raise ValueError("legacy integrity/manifests are inconsistent")
     return {
         "goal": "G00",
         "run_id": run_id,
@@ -743,6 +973,7 @@ def build_parser() -> argparse.ArgumentParser:
     subcommands.add_parser("doctor")
     run = subcommands.add_parser("run")
     run.add_argument("--run-id", default="g00-baseline")
+    run.add_argument("--seed", type=int, default=1)
     validate = subcommands.add_parser("validate")
     validate.add_argument("--run-id", default="g00-baseline")
     return parser
@@ -754,7 +985,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "doctor":
             print(json.dumps(doctor(), indent=2, sort_keys=True))
         elif args.command == "run":
-            print(generate_evidence(args.run_id))
+            print(generate_evidence(args.run_id, seed=args.seed))
         else:
             print(json.dumps(validate_evidence(args.run_id), indent=2, sort_keys=True))
         return 0
