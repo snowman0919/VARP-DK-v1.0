@@ -1,0 +1,14 @@
+{"command":"run","index":0,"message":"start source","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"source","status":"start"}
+{"command":"run","index":1,"message":"pass source","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"source","status":"pass"}
+{"command":"run","index":2,"message":"start config","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"config","status":"start"}
+{"command":"run","index":3,"message":"pass config","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"config","status":"pass"}
+{"command":"run","index":4,"message":"start plugins","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"plugins","status":"start"}
+{"command":"run","index":5,"message":"pass plugins","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"plugins","status":"pass"}
+{"command":"run","index":6,"message":"start trace","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"trace","status":"start"}
+{"command":"run","index":7,"message":"pass trace","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"trace","status":"pass"}
+{"command":"run","index":8,"message":"start direct","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"direct","status":"start"}
+{"command":"run","index":9,"message":"pass direct","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"direct","status":"pass"}
+{"command":"run","index":10,"message":"start replay","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"replay","status":"start"}
+{"command":"run","index":11,"message":"pass replay","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"replay","status":"pass"}
+{"command":"run","index":12,"message":"start artifacts","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"artifacts","status":"start"}
+{"command":"run","index":13,"message":"pass artifacts","operation_id":"run:s-35e2c54f02db476b4a85199355577db8","schema_version":"varp.workbench.event.v1","stage":"artifacts","status":"pass"}

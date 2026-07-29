@@ -1,0 +1,5 @@
+metric_name,value,unit,evidence_type
+request_count,9216,count,measured
+trace_bytes,368640,bytes,measured
+result_count,1152,count,reference
+result_bytes,4608,bytes,reference
