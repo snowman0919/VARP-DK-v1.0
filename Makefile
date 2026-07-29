@@ -3,6 +3,7 @@ PYTHON ?= $(CURDIR)/.venv/bin/python
 PYTHONPATH := $(CURDIR)/src
 G00_RUN_ID ?= g00-baseline
 G00_SEED ?= 1
+G02_RUN_ID ?= g02-architecture-lock
 CMAKE ?= $(CURDIR)/.venv/bin/cmake
 CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
@@ -50,6 +51,12 @@ g01:
 validate-g01:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g01 validate
 
+g02:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g02 run --run-id $(G02_RUN_ID)
+
+validate-g02:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g02 validate --run-id $(G02_RUN_ID)
+
 contract-python:
 	$(PYTHON) scripts/generate_contract.py --check
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest tests.test_contract -v
@@ -70,4 +77,4 @@ schema-generate:
 schema-check:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.schema_check
 
-reproduce: bootstrap test g00 validate g01 validate-g01
+reproduce: bootstrap test g00 validate g01 validate-g01 g02 validate-g02
