@@ -4,6 +4,7 @@ import copy
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 from varp import g03
@@ -188,6 +189,14 @@ class G03UnitTest(unittest.TestCase):
             )
 
     def test_environment_mutations_are_rejected(self) -> None:
+        def validate(value: dict[str, object], lock: dict[str, object]) -> None:
+            with patch.object(
+                g03,
+                "resolve_tool_locator",
+                return_value=Path("/bin/true"),
+            ):
+                g03.validate_environment(value, lock)
+
         lock = json.loads(
             (ROOT / "configs/toolchains/versions.json").read_text(
                 encoding="utf-8"
@@ -269,31 +278,31 @@ class G03UnitTest(unittest.TestCase):
             },
             "strict_failures": [],
         }
-        g03.validate_environment(environment, lock)
+        validate(environment, lock)
         bad_failure = copy.deepcopy(environment)
         bad_failure["strict_failures"] = ["tool mismatch"]
         with self.assertRaises(ValueError):
-            g03.validate_environment(bad_failure, lock)
+            validate(bad_failure, lock)
         bad_host = copy.deepcopy(environment)
         bad_host["host"]["machine"] = "aarch64"
         with self.assertRaises(ValueError):
-            g03.validate_environment(bad_host, lock)
+            validate(bad_host, lock)
         bad_tool = copy.deepcopy(environment)
         bad_tool["tools"]["verilator"]["version"] = "Verilator 0.0"
         with self.assertRaises(ValueError):
-            g03.validate_environment(bad_tool, lock)
+            validate(bad_tool, lock)
         bad_path = copy.deepcopy(environment)
         bad_path["tools"]["verilator"]["path"] = (
             "/nonexistent/forged-verilator"
         )
         with self.assertRaises(ValueError):
-            g03.validate_environment(bad_path, lock)
+            validate(bad_path, lock)
         bad_sbt = copy.deepcopy(environment)
         bad_sbt["tools"]["sbt_wrapper"]["version"] = (
             "forged-wrapper-version"
         )
         with self.assertRaises(ValueError):
-            g03.validate_environment(bad_sbt, lock)
+            validate(bad_sbt, lock)
 
 
 if __name__ == "__main__":
