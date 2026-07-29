@@ -1,4 +1,4 @@
 stage,returncode,duration_ms,command
-schema_check,0,7789.506,"[""/home/monad/develop/workbench/varp-research-workbench/.venv/bin/python"", ""-m"", ""varp.schema_check""]"
-full_python_regression,0,454.067,"[""/home/monad/develop/workbench/varp-research-workbench/.venv/bin/python"", ""-m"", ""unittest"", ""discover"", ""-s"", ""tests"", ""-v""]"
-generated_fresh,0,21.489,"[""/home/monad/develop/workbench/varp-research-workbench/.venv/bin/python"", ""scripts/generate_contract.py"", ""--check""]"
+schema_check,0,6257.394,"[""/home/monad/develop/workbench/varp-research-workbench/.venv/bin/python"", ""-m"", ""varp.schema_check""]"
+full_python_regression,0,65.409,"[""/home/monad/develop/workbench/varp-research-workbench/.venv/bin/python"", ""-m"", ""unittest"", ""discover"", ""-s"", ""tests"", ""-v""]"
+generated_fresh,0,19.671,"[""/home/monad/develop/workbench/varp-research-workbench/.venv/bin/python"", ""scripts/generate_contract.py"", ""--check""]"

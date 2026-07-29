@@ -1,6 +1,6 @@
 {
   "clean_source": true,
-  "contract_sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+  "contract_sha256": "5c7a5a1cd13cc6e5b7242a3417d2050509c300ba1a49c0d041dfac7ab057c944",
   "contract_version": "1.0.0",
   "goal": "G02",
   "inputs": [
@@ -18,7 +18,7 @@
     },
     {
       "path": "schemas/experiment.schema.json",
-      "sha256": "fc5c39677c73ed7c33238e93ddd4872d1bd74c33317e4875ef2be4121d760b81"
+      "sha256": "62aecba8d984032a0e1fa65f326d58d7dbeca48a0091627e8284e4fa3aef54a0"
     },
     {
       "path": "schemas/experiment_plan.schema.json",
@@ -26,11 +26,11 @@
     },
     {
       "path": "schemas/raw_event.schema.json",
-      "sha256": "127d34855485675db66bc4a432ced6a6303c59ee6414a7323884b2791cc98fa5"
+      "sha256": "bb93db4ebb493c95fdf50dfe71cfe86913a8e24307f0b673690aa1ba4994c032"
     },
     {
       "path": "schemas/metrics.schema.json",
-      "sha256": "19513f8cbbf217e804e29b8c8dabb6f02d7618851512cda605d821a3b82ed967"
+      "sha256": "4c7b18663d944b39a27698fab30c4dccc7d6c04d89fe00f8e4ff7841c5fe14f8"
     },
     {
       "path": "schemas/clock.schema.json",
@@ -38,15 +38,15 @@
     },
     {
       "path": "schemas/plugins.schema.json",
-      "sha256": "624945eef7da28f607bd99520211152c568d8af78a52f7125a7d59a03655626b"
+      "sha256": "00c91dfaad08c374dece5c6b488ae12db82901e5bc746796362d2ceee4795c00"
     },
     {
       "path": "scripts/generate_contract.py",
-      "sha256": "7f0e09e7dfb600436a0e4ee6ca771862fa23c2eb2a4578f4ae18adb37df18ad5"
+      "sha256": "5a2236f56f1aeb28b27daa12ef6ecbee368550a42bc64fc47e7198b0504eb5ac"
     },
     {
       "path": "architecture.md",
-      "sha256": "88e0784e6897664c7a151859d747483aaac2a5b1b64dff432a40ddd27e800ce1"
+      "sha256": "14f0dee65a10e875d2b3c9b794dddbbea3143faf6c7cd375135f9a18a05165b6"
     },
     {
       "path": "docs/figures/G02_architecture.svg",
@@ -54,10 +54,10 @@
     },
     {
       "path": "configs/examples/g02_reference.json",
-      "sha256": "90fd94f4f395886cabece7e5bc66fc54cb39b52ff4a657d39cc42549eb94610b"
+      "sha256": "19aecfc25a5be19cbd4e2db7b432c7cbae15fe7dd5f582907483849d5349c664"
     }
   ],
-  "producer_commit": "249ccf9c6439ebf5d1f353fb334bfcb3ff3f0d4f",
+  "producer_commit": "63093869a97237150e544b7affcbdd840e728070",
   "reproduce": "make g02 G02_RUN_ID=g02-architecture-lock",
   "run_id": "g02-architecture-lock",
   "schema_version": 1,

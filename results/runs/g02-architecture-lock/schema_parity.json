@@ -6,7 +6,7 @@
     "python_tests": true,
     "scala_compiled": true
   },
-  "contract_sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+  "contract_sha256": "5c7a5a1cd13cc6e5b7242a3417d2050509c300ba1a49c0d041dfac7ab057c944",
   "contract_version": "1.0.0",
   "diagnostics": {
     "cmake_configured": true
@@ -17,38 +17,42 @@
     "response": 10
   },
   "golden": {
+    "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
     "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
     "response_hex": "0100000002000000001000000000000080000000887766554433221103000000"
   },
   "languages": [
     {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
       "language": "python",
       "metric_fields": 40,
       "request_fields": 12,
       "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
       "response_fields": 10,
       "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
-      "sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+      "sha256": "5c7a5a1cd13cc6e5b7242a3417d2050509c300ba1a49c0d041dfac7ab057c944",
       "version": "1.0.0"
     },
     {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
       "language": "cpp",
       "metric_fields": 40,
       "request_fields": 12,
       "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
       "response_fields": 10,
       "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
-      "sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+      "sha256": "5c7a5a1cd13cc6e5b7242a3417d2050509c300ba1a49c0d041dfac7ab057c944",
       "version": "1.0.0"
     },
     {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
       "language": "scala",
       "metric_fields": 40,
       "request_fields": 12,
       "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
       "response_fields": 10,
       "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
-      "sha256": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+      "sha256": "5c7a5a1cd13cc6e5b7242a3417d2050509c300ba1a49c0d041dfac7ab057c944",
       "version": "1.0.0"
     }
   ],

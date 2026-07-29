@@ -14,10 +14,10 @@
   ],
   "claims": [],
   "prohibited_claims": [
-    "policy or memory RTL functional correctness",
     "DRAM timing or bandwidth correctness",
+    "end-to-end ONNX or mobile LLM acceleration",
     "physical FPGA, link, DDR3, power, or thermal performance",
-    "end-to-end ONNX or mobile LLM acceleration"
+    "policy or memory RTL functional correctness"
   ],
   "schema_version": 1
 }
