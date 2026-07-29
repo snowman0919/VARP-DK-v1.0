@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -13,7 +14,7 @@ import sys
 import tempfile
 from typing import Any
 
-from varp.doctor import doctor_payload, strict_failures
+from varp.doctor import doctor_payload, observed_version, strict_failures
 from varp.g01 import (
     extract_clean_source,
     git,
@@ -58,6 +59,34 @@ PROHIBITED_CLAIMS = {
     "FPGA timing closure, power, thermal, or physical performance",
     "end-to-end ONNX or mobile LLM acceleration",
 }
+BUILD_VALIDATION_CHECKS = [
+    {
+        "id": "G03-B01",
+        "status": "supported_build_claim",
+        "check": (
+            "Filesystem manifests resolve identical Python and Scala model "
+            "traces, and the documented local plugin is compiled without a "
+            "registry name switch."
+        ),
+        "evidence": [
+            "plugin_inventory.json",
+            "rtl_parity.json",
+        ],
+    },
+    {
+        "id": "G03-B02",
+        "status": "supported_rtl_sim_claim",
+        "check": (
+            "The recorded mapping vectors and bounded queue/prefetch "
+            "properties pass SpinalHDL Verilator tests."
+        ),
+        "evidence": [
+            "policy_cases.jsonl",
+            "policy_cases.sha256",
+            "rtl_parity.json",
+        ],
+    },
+]
 
 
 def _environment(clean_source: Path) -> dict[str, str]:
@@ -129,6 +158,198 @@ def _checksums(run_dir: Path) -> None:
         if path.is_file() and path.name != "checksums.sha256"
     )
     (run_dir / "checksums.sha256").write_text(content, encoding="utf-8")
+
+
+def expected_claim_audit() -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "claims": [],
+        "build_validation_checks": BUILD_VALIDATION_CHECKS,
+        "prohibited_claims": sorted(PROHIBITED_CLAIMS),
+    }
+
+
+def expected_correctness(parity: dict[str, Any]) -> dict[str, bool]:
+    checks = parity["checks"]
+    return {
+        "all": True,
+        "clean_git_archive": True,
+        "schema_check": True,
+        "inventory_fresh": checks["inventory_fresh"],
+        "python_scala_trace_equal": checks["trace_equal"],
+        "verilator_passed": checks["verilator_passed"],
+        "documented_example_discovered": checks[
+            "documented_example_discovered"
+        ],
+        "plugin_local_scala": checks[
+            "documented_example_scala_is_plugin_local"
+        ],
+        "full_python_regression": True,
+    }
+
+
+def expected_counters(
+    inventory: dict[str, Any],
+    parity: dict[str, Any],
+    python_tests: int,
+) -> dict[str, int]:
+    fixture_counts = parity["fixture_counts"]
+    return {
+        "plugins": len(inventory["plugins"]),
+        "golden_cases": parity["golden_cases"],
+        "mapping_fixture_cases": fixture_counts["mapping"],
+        "queue_fixture_cases": fixture_counts["queue"],
+        "prefetch_fixture_cases": fixture_counts["prefetch"],
+        "workload_fixture_cases": fixture_counts["workload"],
+        "python_tests": python_tests,
+        "verilator_suites": 3,
+    }
+
+
+def validate_claim_audit(audit: dict[str, Any]) -> None:
+    if audit != expected_claim_audit():
+        raise ValueError("G03 claim boundary is invalid")
+
+
+def validate_correctness_record(
+    correctness: dict[str, Any], parity: dict[str, Any]
+) -> None:
+    if correctness != expected_correctness(parity):
+        raise ValueError("G03 correctness record is invalid")
+
+
+def validate_counters_record(
+    counters: dict[str, Any],
+    inventory: dict[str, Any],
+    parity: dict[str, Any],
+    python_tests: int,
+) -> None:
+    if counters != expected_counters(inventory, parity, python_tests):
+        raise ValueError("G03 counters do not match recorded evidence")
+
+
+def validate_environment(
+    environment: dict[str, Any], producer_lock: dict[str, Any]
+) -> None:
+    if set(environment) != {
+        "schema_version",
+        "host",
+        "lock",
+        "tools",
+        "dramsim3",
+        "strict_failures",
+    }:
+        raise ValueError("G03 environment schema is invalid")
+    if (
+        environment["schema_version"] != 1
+        or environment["strict_failures"] != []
+        or environment["lock"] != producer_lock
+    ):
+        raise ValueError("G03 environment lock is invalid")
+    host = environment["host"]
+    if (
+        not isinstance(host, dict)
+        or set(host) != {"system", "machine", "platform", "lock_key"}
+        or host["system"] != "Linux"
+        or host["lock_key"] != producer_lock["platform"]
+        or f"{host['machine']}-{host['system'].lower()}"
+        != host["lock_key"]
+        or not isinstance(host["platform"], str)
+        or not host["platform"]
+    ):
+        raise ValueError("G03 recorded host is incompatible with the lock")
+    tools = environment["tools"]
+    tool_names = {
+        "python",
+        "java",
+        "sbt_wrapper",
+        "verilator",
+        "cmake",
+        "ninja",
+        "configured",
+    }
+    if not isinstance(tools, dict) or set(tools) != tool_names:
+        raise ValueError("G03 environment tool schema is invalid")
+    expected_configured = {
+        name: producer_lock[name]
+        for name in (
+            "sbt_build",
+            "scala",
+            "spinalhdl",
+            "scalatest",
+            "pip",
+            "setuptools",
+            "wheel",
+        )
+    }
+    if tools["configured"] != expected_configured:
+        raise ValueError("G03 configured tool versions differ from the lock")
+    for name in tool_names - {"configured"}:
+        record = tools[name]
+        if (
+            not isinstance(record, dict)
+            or set(record) != {"available", "path", "version"}
+            or record["available"] is not True
+            or not isinstance(record["path"], str)
+            or not record["path"]
+            or not isinstance(record["version"], str)
+            or not record["version"]
+        ):
+            raise ValueError(f"G03 {name} tool record is invalid")
+    observed = {
+        "python": tools["python"]["version"],
+        "java": observed_version(
+            tools["java"]["version"], r'version "([^"]+)'
+        ),
+        "verilator": observed_version(
+            tools["verilator"]["version"], r"Verilator ([0-9.]+)"
+        ),
+        "cmake": observed_version(
+            tools["cmake"]["version"], r"cmake version ([0-9.]+)"
+        ),
+        "ninja": observed_version(
+            tools["ninja"]["version"], r"^([0-9]+\.[0-9]+\.[0-9]+)"
+        ),
+    }
+    if any(observed[name] != producer_lock[name] for name in observed):
+        raise ValueError("G03 observed tool versions differ from the lock")
+    dramsim = environment["dramsim3"]
+    if (
+        not isinstance(dramsim, dict)
+        or set(dramsim)
+        != {
+            "path",
+            "available",
+            "commit",
+            "remote",
+            "tracked_status",
+            "license_present",
+            "license_sha256",
+            "api_sha256",
+            "reference_config",
+            "reference_config_sha256",
+        }
+        or dramsim["available"] is not True
+        or dramsim["license_present"] is not True
+        or dramsim["tracked_status"] != ""
+        or not isinstance(dramsim["path"], str)
+        or not dramsim["path"].endswith("/build/deps/DRAMsim3")
+        or not isinstance(dramsim["reference_config"], str)
+        or not dramsim["reference_config"].endswith(
+            "/" + producer_lock["dramsim3"]["reference_config"]
+        )
+        or any(
+            dramsim[field] != producer_lock["dramsim3"][field]
+            for field in (
+                "commit",
+                "remote",
+                "license_sha256",
+                "api_sha256",
+                "reference_config_sha256",
+            )
+        )
+    ):
+        raise ValueError("G03 DRAMsim3 environment record is invalid")
 
 
 def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
@@ -313,61 +534,15 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     )
     write_json(
         run_dir / "correctness.json",
-        {
-            "all": True,
-            "clean_git_archive": True,
-            "schema_check": True,
-            "inventory_fresh": plugin_result["checks"]["inventory_fresh"],
-            "python_scala_trace_equal": plugin_result["checks"][
-                "trace_equal"
-            ],
-            "verilator_passed": plugin_result["checks"][
-                "verilator_passed"
-            ],
-            "documented_example_discovered": plugin_result["checks"][
-                "documented_example_discovered"
-            ],
-            "plugin_local_scala": plugin_result["checks"][
-                "documented_example_scala_is_plugin_local"
-            ],
-            "full_python_regression": True,
-        },
+        expected_correctness(
+            {
+                "checks": plugin_result["checks"],
+            }
+        ),
     )
     write_json(
         run_dir / "claim_audit.json",
-        {
-            "schema_version": 1,
-            "claims": [],
-            "build_validation_checks": [
-                {
-                    "id": "G03-B01",
-                    "status": "supported_build_claim",
-                    "check": (
-                        "Filesystem manifests resolve identical Python and "
-                        "Scala model traces, and the documented local plugin "
-                        "is compiled without a registry name switch."
-                    ),
-                    "evidence": [
-                        "plugin_inventory.json",
-                        "rtl_parity.json",
-                    ],
-                },
-                {
-                    "id": "G03-B02",
-                    "status": "supported_rtl_sim_claim",
-                    "check": (
-                        "The recorded mapping vectors and bounded queue/"
-                        "prefetch properties pass SpinalHDL Verilator tests."
-                    ),
-                    "evidence": [
-                        "policy_cases.jsonl",
-                        "policy_cases.sha256",
-                        "rtl_parity.json",
-                    ],
-                },
-            ],
-            "prohibited_claims": sorted(PROHIBITED_CLAIMS),
-        },
+        expected_claim_audit(),
     )
     (run_dir / "stdout.log").write_text(
         "".join(
@@ -533,18 +708,36 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     with (run_dir / "raw_events.csv").open(
         newline="", encoding="utf-8"
     ) as stream:
-        events = list(csv.DictReader(stream))
+        event_reader = csv.DictReader(stream)
+        events = list(event_reader)
+    if event_reader.fieldnames != [
+        "stage",
+        "returncode",
+        "duration_ms",
+        "command",
+    ]:
+        raise ValueError("G03 raw event schema mismatch")
     if tuple(event["stage"] for event in events) != STAGES:
         raise ValueError("G03 clean-room stage sequence mismatch")
     if any(int(event["returncode"]) for event in events):
         raise ValueError("G03 raw event contains a failure")
-    correctness = json.loads(
-        (run_dir / "correctness.json").read_text(encoding="utf-8")
-    )
-    if not correctness.get("all") or not all(
-        value for name, value in correctness.items() if name != "all"
-    ):
-        raise ValueError("G03 correctness gate failed")
+    durations: list[float] = []
+    commands: list[list[str]] = []
+    for event in events:
+        try:
+            duration = float(event["duration_ms"])
+            command = json.loads(event["command"])
+        except (TypeError, ValueError, json.JSONDecodeError) as error:
+            raise ValueError("G03 raw event payload is invalid") from error
+        if (
+            not math.isfinite(duration)
+            or duration < 0
+            or not isinstance(command, list)
+            or not all(isinstance(item, str) for item in command)
+        ):
+            raise ValueError("G03 raw event payload is invalid")
+        durations.append(duration)
+        commands.append(command)
     manifest = json.loads(
         (run_dir / "manifest.json").read_text(encoding="utf-8")
     )
@@ -570,6 +763,11 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
             {"path": path, "sha256": sha256(clean_source / path)}
             for path in _inputs(clean_source)
         ]
+        producer_lock = json.loads(
+            (clean_source / "configs/toolchains/versions.json").read_text(
+                encoding="utf-8"
+            )
+        )
         generated_text = (
             clean_source / "src/varp/generated_contract.py"
         ).read_text(encoding="utf-8")
@@ -670,22 +868,116 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
         fixture_counts=fixture_counts,
         expected_trace_sha256=expected_trace_sha256,
     )
+    environment = json.loads(
+        (run_dir / "environment.json").read_text(encoding="utf-8")
+    )
+    validate_environment(environment, producer_lock)
+    python_path = environment["tools"]["python"]["path"]
+    expected_commands = [
+        [python_path, "-m", "varp.schema_check"],
+        [python_path, "-m", "varp.plugin_check"],
+        [
+            python_path,
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-v",
+        ],
+    ]
+    if commands != expected_commands:
+        raise ValueError("G03 clean-room command provenance is invalid")
+    with (run_dir / "metrics.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
+        metric_reader = csv.DictReader(stream)
+        metrics = list(metric_reader)
+    if (
+        metric_reader.fieldnames
+        != ["stage", "duration_ms", "status", "classification"]
+        or len(metrics) != len(events)
+        or any(
+            metric
+            != {
+                "stage": event["stage"],
+                "duration_ms": event["duration_ms"],
+                "status": "pass",
+                "classification": "build_or_rtl_sim_validation",
+            }
+            for event, metric in zip(events, metrics, strict=True)
+        )
+    ):
+        raise ValueError("G03 metrics do not match clean-room events")
+    stdout = (run_dir / "stdout.log").read_text(encoding="utf-8")
+    stderr = (run_dir / "stderr.log").read_text(encoding="utf-8")
+    for log in (stdout, stderr):
+        positions = [
+            log.find(f"===== {stage} =====\n") for stage in STAGES
+        ]
+        if (
+            any(position < 0 for position in positions)
+            or positions != sorted(positions)
+            or any(
+                log.count(f"===== {stage} =====\n") != 1
+                for stage in STAGES
+            )
+        ):
+            raise ValueError("G03 stage log framing is invalid")
+    test_match = re.search(r"Ran (\d+) tests?", stdout + stderr)
+    if (
+        test_match is None
+        or "\nOK\n" not in stderr
+        or '"status": "pass"' not in stdout
+    ):
+        raise ValueError("G03 clean-room logs lack pass evidence")
+    python_tests = int(test_match.group(1))
+    correctness = json.loads(
+        (run_dir / "correctness.json").read_text(encoding="utf-8")
+    )
+    validate_correctness_record(correctness, parity)
+    counters = json.loads(
+        (run_dir / "counters.json").read_text(encoding="utf-8")
+    )
+    validate_counters_record(
+        counters, inventory, parity, python_tests
+    )
+    expected_config = (
+        "goal: G03\n"
+        f"run_id: {run_id}\n"
+        f"contract_version: {version_match.group(1)}\n"
+        f"contract_sha256: {sha_match.group(1)}\n"
+        "plugin_api_version: 1.0.0\n"
+        "source: git_archive\n"
+    )
+    if (
+        run_dir / "config.resolved.yaml"
+    ).read_text(encoding="utf-8") != expected_config:
+        raise ValueError("G03 resolved config is invalid")
+    fixture_total = sum(fixture_counts.values())
+    expected_report = f"""# G03 policy plugin SDK
+
+Producer commit `{producer}` was exported with `git archive`. The clean source
+passed contract validation, {python_tests} Python regression tests, normalized
+Python/Scala parity for {len(expected_plugins)} plugins, and canonical
+fixture checks for mapping, queue, prefetch, and workload policies.
+
+- Contract: `{version_match.group(1)}` / `{sha_match.group(1)}`
+- Model golden cases: {parity["golden_cases"]}
+- Canonical fixture cases: {fixture_total}
+- Model trace SHA-256: `{expected_trace_sha256}`
+- RTL fixture SHA-256: `{fixture_expected}`
+
+This is a plugin build/reference and bounded RTL-simulation result. It does not
+claim G04 memory-pipeline behavior, DRAM performance, FPGA timing closure, or
+physical hardware performance.
+"""
+    if (run_dir / "report.md").read_text(encoding="utf-8") != expected_report:
+        raise ValueError("G03 report is inconsistent with evidence")
     audit = json.loads(
         (run_dir / "claim_audit.json").read_text(encoding="utf-8")
     )
-    build_checks = audit.get("build_validation_checks", [])
-    if (
-        audit.get("claims") != []
-        or set(audit.get("prohibited_claims", [])) != PROHIBITED_CLAIMS
-        or [check.get("id") for check in build_checks]
-        != ["G03-B01", "G03-B02"]
-        or any(
-            check.get("status")
-            not in {"supported_build_claim", "supported_rtl_sim_claim"}
-            for check in build_checks
-        )
-    ):
-        raise ValueError("G03 claim boundary is invalid")
+    validate_claim_audit(audit)
     return {
         "goal": "G03",
         "run_id": run_id,

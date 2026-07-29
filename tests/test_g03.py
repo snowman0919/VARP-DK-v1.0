@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
@@ -129,6 +130,158 @@ class G03UnitTest(unittest.TestCase):
             "FPGA timing closure, power, thermal, or physical performance",
             g03.PROHIBITED_CLAIMS,
         )
+
+    def test_claim_audit_mutations_are_rejected(self) -> None:
+        audit = g03.expected_claim_audit()
+        g03.validate_claim_audit(audit)
+        mutations = []
+        physical_claim = copy.deepcopy(audit)
+        physical_claim["build_validation_checks"][0]["check"] = (
+            "Physical FPGA performance and timing closure are proven."
+        )
+        mutations.append(physical_claim)
+        missing_evidence = copy.deepcopy(audit)
+        missing_evidence["build_validation_checks"][1]["evidence"] = []
+        mutations.append(missing_evidence)
+        extra_key = copy.deepcopy(audit)
+        extra_key["unreviewed"] = True
+        mutations.append(extra_key)
+        wrong_status = copy.deepcopy(audit)
+        wrong_status["build_validation_checks"][0]["status"] = (
+            "supported_rtl_sim_claim"
+        )
+        mutations.append(wrong_status)
+        for mutation in mutations:
+            with self.assertRaises(ValueError):
+                g03.validate_claim_audit(mutation)
+
+    def test_summary_mutations_are_rejected(self) -> None:
+        parity = {
+            "golden_cases": 2,
+            "fixture_counts": {
+                "mapping": 1,
+                "queue": 2,
+                "prefetch": 3,
+                "workload": 4,
+            },
+            "checks": {
+                "inventory_fresh": True,
+                "trace_equal": True,
+                "verilator_passed": True,
+                "documented_example_discovered": True,
+                "documented_example_scala_is_plugin_local": True,
+            },
+        }
+        inventory = {"plugins": [{"name": "one"}]}
+        correctness = g03.expected_correctness(parity)
+        counters = g03.expected_counters(inventory, parity, 41)
+        g03.validate_correctness_record(correctness, parity)
+        g03.validate_counters_record(counters, inventory, parity, 41)
+        with self.assertRaises(ValueError):
+            g03.validate_correctness_record({"all": True}, parity)
+        with self.assertRaises(ValueError):
+            g03.validate_counters_record({}, inventory, parity, 41)
+        forged = dict(counters, python_tests=42)
+        with self.assertRaises(ValueError):
+            g03.validate_counters_record(
+                forged, inventory, parity, 41
+            )
+
+    def test_environment_mutations_are_rejected(self) -> None:
+        lock = json.loads(
+            (ROOT / "configs/toolchains/versions.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        configured_names = (
+            "sbt_build",
+            "scala",
+            "spinalhdl",
+            "scalatest",
+            "pip",
+            "setuptools",
+            "wheel",
+        )
+        environment = {
+            "schema_version": 1,
+            "host": {
+                "system": "Linux",
+                "machine": "x86_64",
+                "platform": "test",
+                "lock_key": "x86_64-linux",
+            },
+            "lock": lock,
+            "tools": {
+                "python": {
+                    "available": True,
+                    "path": "/repo/.venv/bin/python",
+                    "version": lock["python"],
+                },
+                "java": {
+                    "available": True,
+                    "path": "/usr/bin/java",
+                    "version": (
+                        f'openjdk version "{lock["java"]}" test'
+                    ),
+                },
+                "sbt_wrapper": {
+                    "available": True,
+                    "path": "/usr/bin/sbt",
+                    "version": "test",
+                },
+                "verilator": {
+                    "available": True,
+                    "path": "/usr/bin/verilator",
+                    "version": f'Verilator {lock["verilator"]} test',
+                },
+                "cmake": {
+                    "available": True,
+                    "path": "/repo/.venv/bin/cmake",
+                    "version": f'cmake version {lock["cmake"]}',
+                },
+                "ninja": {
+                    "available": True,
+                    "path": "/repo/.venv/bin/ninja",
+                    "version": lock["ninja"],
+                },
+                "configured": {
+                    name: lock[name] for name in configured_names
+                },
+            },
+            "dramsim3": {
+                "path": "/repo/build/deps/DRAMsim3",
+                "available": True,
+                "commit": lock["dramsim3"]["commit"],
+                "remote": lock["dramsim3"]["remote"],
+                "tracked_status": "",
+                "license_present": True,
+                "license_sha256": lock["dramsim3"][
+                    "license_sha256"
+                ],
+                "api_sha256": lock["dramsim3"]["api_sha256"],
+                "reference_config": (
+                    "/repo/build/deps/DRAMsim3/"
+                    + lock["dramsim3"]["reference_config"]
+                ),
+                "reference_config_sha256": lock["dramsim3"][
+                    "reference_config_sha256"
+                ],
+            },
+            "strict_failures": [],
+        }
+        g03.validate_environment(environment, lock)
+        bad_failure = copy.deepcopy(environment)
+        bad_failure["strict_failures"] = ["tool mismatch"]
+        with self.assertRaises(ValueError):
+            g03.validate_environment(bad_failure, lock)
+        bad_host = copy.deepcopy(environment)
+        bad_host["host"]["machine"] = "aarch64"
+        with self.assertRaises(ValueError):
+            g03.validate_environment(bad_host, lock)
+        bad_tool = copy.deepcopy(environment)
+        bad_tool["tools"]["verilator"]["version"] = "Verilator 0.0"
+        with self.assertRaises(ValueError):
+            g03.validate_environment(bad_tool, lock)
 
 
 if __name__ == "__main__":
