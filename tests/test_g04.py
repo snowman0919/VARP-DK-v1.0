@@ -169,6 +169,26 @@ class G04UnitTest(unittest.TestCase):
                         waveform, forged, producer
                     )
 
+    def test_rtl_log_rejects_failed_summary_with_marker(self) -> None:
+        valid = "\n".join(
+            (
+                g04.RTL_MARKER,
+                "[info] Total number of tests run: 6",
+                g04.RTL_SUCCESS_SUMMARY,
+                g04.RTL_ALL_PASSED,
+            )
+        )
+        self.assertEqual(g04.validate_rtl_log(valid), 6)
+        failed = valid.replace(
+            g04.RTL_SUCCESS_SUMMARY,
+            (
+                "[info] Tests: succeeded 0, failed 6, canceled 0, "
+                "ignored 0, pending 0"
+            ),
+        ).replace(g04.RTL_ALL_PASSED, "[info] *** 6 TESTS FAILED ***")
+        with self.assertRaises(ValueError):
+            g04.validate_rtl_log(failed)
+
     def test_source_and_document_contracts_are_explicit(self) -> None:
         rtl = (
             ROOT / "hw/src/main/scala/varp/memory/MemoryFpga.scala"

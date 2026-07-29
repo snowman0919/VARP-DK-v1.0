@@ -210,6 +210,7 @@ class ResponseReorder(
   val dataTagValid = Vec(Reg(Bool()) init (False), depth)
   val dataTagBurstIndices =
     Vec(Reg(UInt(16 bits)) init (65535), depth)
+  val tagMismatchSeen = Vec(Reg(Bool()) init (False), depth)
   val firstChannels = Vec(Reg(UInt(8 bits)) init (0), depth)
   val statuses = Vec(Reg(UInt(4 bits)) init (0), depth)
   val statusBurstIndices =
@@ -243,6 +244,7 @@ class ResponseReorder(
     dataTags(tail) := B(0, 64 bits)
     dataTagValid(tail) := False
     dataTagBurstIndices(tail) := U(65535, 16 bits)
+    tagMismatchSeen(tail) := False
     firstChannels(tail) := U(0, 8 bits)
     statuses(tail) := U(0, 4 bits)
     statusBurstIndices(tail) := U(65535, 16 bits)
@@ -278,41 +280,13 @@ class ResponseReorder(
   val tagMatches =
     !dataTagValid(hitIndex) ||
       dataTags(hitIndex) === io.completion.payload.requestDataTag
-  val mismatchBurstIndex = Mux(
-    io.completion.payload.internalBurstIndex <
-      dataTagBurstIndices(hitIndex),
-    io.completion.payload.internalBurstIndex,
-    dataTagBurstIndices(hitIndex)
-  )
-  val mismatchDominatesCompletion =
-    !tagMatches && io.completion.payload.status <= 2
-  val candidateStatus = Mux(
-    mismatchDominatesCompletion,
-    U(2, 4 bits),
-    io.completion.payload.status
-  )
-  val candidateStatusBurstIndex = Mux(
-    mismatchDominatesCompletion,
-    mismatchBurstIndex,
-    io.completion.payload.internalBurstIndex
-  )
-  val candidateErrorCode = Mux(
-    mismatchDominatesCompletion,
-    U(1, 8 bits),
-    io.completion.payload.errorCode
-  )
-  val candidateStatusIsHigher =
-    candidateStatus > statuses(hitIndex)
-  val candidateStatusTieIsEarlier =
-    candidateStatus === statuses(hitIndex) &&
-      candidateStatus =/= 0 &&
-      (
-        candidateStatusBurstIndex < statusBurstIndices(hitIndex) ||
-          (
-            mismatchDominatesCompletion &&
-              candidateStatusBurstIndex === statusBurstIndices(hitIndex)
-          )
-      )
+  val statusIsHigher =
+    io.completion.payload.status > statuses(hitIndex)
+  val statusTieIsEarlier =
+    io.completion.payload.status === statuses(hitIndex) &&
+      io.completion.payload.status =/= 0 &&
+      io.completion.payload.internalBurstIndex <
+        statusBurstIndices(hitIndex)
 
   when(io.completion.fire) {
     when(!hit || !burstInRange) {
@@ -334,16 +308,18 @@ class ResponseReorder(
       }
       when(!tagMatches) {
         tagMismatchCount := tagMismatchCount + 1
+        tagMismatchSeen(hitIndex) := True
       }
       when(io.completion.payload.internalBurstIndex === 0) {
         firstChannels(hitIndex) := io.completion.payload.channel
       }
       flags(hitIndex) :=
         flags(hitIndex) | io.completion.payload.flags
-      when(candidateStatusIsHigher || candidateStatusTieIsEarlier) {
-        statuses(hitIndex) := candidateStatus
-        statusBurstIndices(hitIndex) := candidateStatusBurstIndex
-        errorCodes(hitIndex) := candidateErrorCode
+      when(statusIsHigher || statusTieIsEarlier) {
+        statuses(hitIndex) := io.completion.payload.status
+        statusBurstIndices(hitIndex) :=
+          io.completion.payload.internalBurstIndex
+        errorCodes(hitIndex) := io.completion.payload.errorCode
       }
       when(received(hitIndex) + 1 === expected(hitIndex)) {
         complete(hitIndex) := True
@@ -360,9 +336,21 @@ class ResponseReorder(
     requests(head)(159 downto 128)
   io.response.payload(223 downto 160) := dataTags(head)
   io.response.payload(231 downto 224) := firstChannels(head).asBits
-  io.response.payload(235 downto 232) := statuses(head).asBits
+  val mismatchOverridesStatus =
+    tagMismatchSeen(head) && statuses(head) <= 2
+  io.response.payload(235 downto 232) :=
+    Mux(
+      tagMismatchSeen(head) && statuses(head) < 2,
+      U(2, 4 bits),
+      statuses(head)
+    ).asBits
   io.response.payload(239 downto 236) := flags(head)
-  io.response.payload(247 downto 240) := errorCodes(head).asBits
+  io.response.payload(247 downto 240) :=
+    Mux(
+      mismatchOverridesStatus,
+      U(1, 8 bits),
+      errorCodes(head)
+    ).asBits
   io.response.payload(255 downto 248) := B(0, 8 bits)
 
   when(io.response.fire) {

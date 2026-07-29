@@ -403,6 +403,7 @@ class MemoryFpgaSpec extends AnyFunSuite {
         allocate(9, 19)
         allocate(10, 20)
         allocate(11, 21)
+        allocate(12, 22)
 
         def push(
             requestId: Int,
@@ -518,6 +519,33 @@ class MemoryFpgaSpec extends AnyFunSuite {
           flags = 4,
           tag = canonicalTag
         )
+        push(
+          12,
+          2,
+          3,
+          status = 0,
+          error = 0,
+          flags = 4,
+          tag = higherIndexTag
+        )
+        push(
+          12,
+          1,
+          2,
+          status = 0,
+          error = 0,
+          flags = 2,
+          tag = canonicalTag
+        )
+        push(
+          12,
+          0,
+          1,
+          status = 2,
+          error = 7,
+          flags = 1,
+          tag = canonicalTag
+        )
 
         def aggregate(response: BigInt): (BigInt, Int, Int, Int, Int) =
           (
@@ -545,7 +573,13 @@ class MemoryFpgaSpec extends AnyFunSuite {
         assert(dut.io.response.valid.toBoolean)
         val mismatchOnly = aggregate(dut.io.response.payload.toBigInt)
         assert(mismatchOnly == (canonicalTag, 1, 2, 7, 1))
-        assert(dut.io.tagMismatches.toBigInt == 3)
+        dut.clockDomain.waitSampling()
+        sleep(1)
+        assert(dut.io.response.valid.toBoolean)
+        val mismatchOnlyReverse =
+          aggregate(dut.io.response.payload.toBigInt)
+        assert(mismatchOnlyReverse == mismatchOnly)
+        assert(dut.io.tagMismatches.toBigInt == 4)
         assert(dut.io.invalidResponses.toBigInt == 1)
       }
   }

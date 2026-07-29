@@ -72,6 +72,8 @@ One parent ResponseV1 is emitted after all unique internal bursts complete.
   mismatch counter;
 - a tag mismatch is merged as a synthetic `error` candidate, so an existing
   or incoming `crc_error` remains higher priority;
+- if a tag mismatch and an ordinary `error` have equal priority, the mismatch
+  error code `1` wins independent of completion order;
 - the retained tag is from the lowest received internal burst index;
 - flags are bitwise OR;
 - status priority is `crc_error > error > canceled_reset > ok`;

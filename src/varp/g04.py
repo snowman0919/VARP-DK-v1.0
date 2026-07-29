@@ -66,6 +66,10 @@ RTL_MARKER = (
     "aggregation=1 out_of_range=1 channels=1,2,4 prefetch_reinject=1 "
     "prefetch_stall=1 id_exhaustion=1"
 )
+RTL_SUCCESS_SUMMARY = (
+    "[info] Tests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0"
+)
+RTL_ALL_PASSED = "[info] All tests passed."
 REQUIRED_PLUGIN_CHECKS = {
     "canonical_fixture_python_passed",
     "documented_example_discovered",
@@ -78,7 +82,7 @@ REQUIRED_PLUGIN_CHECKS = {
     "verilator_passed",
 }
 EXPECTED_WAVEFORM_SHA256 = (
-    "b38d2192d1ebd7a21ae9182473f425f0242cd8e9d75dde05d24a24a642380e61"
+    "f3089f1cd2c9f6acfff29eac4b53b293d26a73b9d50144af409913ca60710a7d"
 )
 REQUIRED_WAVEFORM_SIGNALS = (
     "$timescale 1ps $end",
@@ -316,6 +320,21 @@ def validate_waveform_evidence(
             raise ValueError(f"G04 waveform lacks required signal: {signal}")
 
 
+def validate_rtl_log(log: str) -> int:
+    match = re.search(r"Total number of tests run: (\d+)", log)
+    if (
+        log.count(RTL_MARKER) != 1
+        or match is None
+        or int(match.group(1)) != 6
+        or log.count(RTL_SUCCESS_SUMMARY) != 1
+        or log.count(RTL_ALL_PASSED) != 1
+        or re.search(r"(?m)(?:\*{3}.*FAILED|\[error\])", log)
+        is not None
+    ):
+        raise ValueError("G04 RTL log does not prove a successful suite")
+    return 6
+
+
 def _inputs(clean_source: Path) -> list[str]:
     fixed = [
         "docs/claim_audits/G04.md",
@@ -428,21 +447,19 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
         raise RuntimeError(
             "clean-room G04 stages failed: " + ", ".join(failures)
         )
-    if RTL_MARKER not in stages[0]["stdout"]:
-        raise RuntimeError("G04 RTL pass marker is absent")
-    scala_match = re.search(
-        r"Total number of tests run: (\d+)", stages[0]["stdout"]
-    )
+    try:
+        scala_tests = validate_rtl_log(
+            stages[0]["stdout"] + stages[0]["stderr"]
+        )
+    except ValueError as error:
+        raise RuntimeError(str(error)) from error
     python_match = re.search(
         r"Ran (\d+) tests?",
         stages[3]["stdout"] + stages[3]["stderr"],
     )
-    if scala_match is None or python_match is None:
+    if python_match is None:
         raise RuntimeError("G04 test counts could not be parsed")
-    scala_tests = int(scala_match.group(1))
     python_tests = int(python_match.group(1))
-    if scala_tests != 6:
-        raise RuntimeError("G04 RTL suite count is not six")
     schema_result = json.loads(stages[1]["stdout"])
     plugin_result = json.loads(stages[2]["stdout"])
     if (
@@ -752,6 +769,24 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
             is None
         ):
             raise ValueError("G04 plugin trace could not be recomputed")
+        rtl_replay = run_stage(
+            "replay_g04_rtl",
+            ["sbt", "testOnly varp.MemoryFpgaSpec"],
+            clean_source,
+            environment=_environment(clean_source),
+        )
+        if rtl_replay["returncode"] != 0:
+            raise ValueError("G04 producer RTL replay failed")
+        validate_rtl_log(rtl_replay["stdout"] + rtl_replay["stderr"])
+        replay_waveform = (
+            clean_source
+            / "build/g04-simWorkspace/MemoryFpgaPipeline/test/wave.vcd"
+        )
+        if (
+            not replay_waveform.is_file()
+            or sha256(replay_waveform) != EXPECTED_WAVEFORM_SHA256
+        ):
+            raise ValueError("G04 producer RTL replay waveform differs")
 
     expected_manifest = {
         "schema_version": 1,
@@ -845,18 +880,15 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     stdout_sections = {stage: _section(stdout, stage) for stage in STAGES}
     for stage in STAGES:
         _section(stderr, stage)
-    if RTL_MARKER not in stdout_sections["g04_rtl"]:
-        raise ValueError("G04 RTL marker is absent")
-    scala_match = re.search(
-        r"Total number of tests run: (\d+)", stdout_sections["g04_rtl"]
+    scala_tests = validate_rtl_log(
+        stdout_sections["g04_rtl"] + _section(stderr, "g04_rtl")
     )
     python_match = re.search(
         r"Ran (\d+) tests?", stdout_sections["full_python_regression"]
         + _section(stderr, "full_python_regression")
     )
     if (
-        scala_match is None
-        or int(scala_match.group(1)) != 6
+        scala_tests != 6
         or python_match is None
         or "\nOK\n" not in _section(stderr, "full_python_regression")
     ):
