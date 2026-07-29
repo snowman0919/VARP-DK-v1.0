@@ -1,17 +1,40 @@
 {
   "backend": "verilator",
-  "capture_command": "sbt testOnly qk.DecodeMatVecInt8Sim -- -t \"DecodeMatVecInt8 matches deterministic software reference\"",
+  "capture_command": "make g00 G00_RUN_ID=g00-baseline G00_SEED=1",
+  "capture_cwd": "/home/monad/develop/workbench/varp-research-workbench",
+  "clock_period_ps": 10,
   "evidence_type": "rtl_simulated",
   "format": "VCD",
+  "internal_command": [
+    "sbt",
+    "testOnly qk.DecodeMatVecInt8Sim -- -t \"DecodeMatVecInt8 matches deterministic software reference\""
+  ],
   "latency_definition": "waitSampling polls after start deassertion until done is high",
+  "required_signals": [
+    "clk",
+    "reset",
+    "io_start",
+    "io_busy",
+    "io_done",
+    "io_outputs_0",
+    "io_outputs_1",
+    "io_outputs_2",
+    "io_outputs_3"
+  ],
+  "resolved_config": "config.resolved.yaml",
+  "resolved_config_sha256": "e624ed39bee723c3435dc9ad32baa4f2f5f72a8391ce5136de6f743ebda3d09c",
   "run_id": "g00-baseline",
   "schema_version": 1,
-  "simulator_seed": 1947866326,
+  "simulator_seed": 1,
   "source_path": "src/main/scala/qk/DecodeMatVecInt8.scala",
   "source_sha256": "da528afdea6da88a2bc6e5925c8bd04ee7563703b20598491fde2d7bfe0eb23b",
+  "start_event": "io_start deasserted after one sampled assertion",
+  "stop_event": "io_done observed high at a sampled clock edge",
   "test_path": "src/test/scala/qk/DecodeMatVecInt8Sim.scala",
   "test_sha256": "670c016714c6d7b12195e430468cd99f909dec3731be7da90d8ca121c75a08b7",
+  "timescale_ps": 1,
   "top": "DecodeMatVecInt8",
+  "verilator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
   "waveform": "waveform.vcd",
   "waveform_sha256": "d79dff07f32cdc14104a346f225a1df1aa05ee4de923aad5ea81a25a71537df5"
 }

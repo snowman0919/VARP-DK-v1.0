@@ -15,6 +15,8 @@
       "sha256": "da528afdea6da88a2bc6e5925c8bd04ee7563703b20598491fde2d7bfe0eb23b"
     },
     {
+      "execution_adaptation": "doSim(seed = 1)",
+      "execution_copy_sha256": "ffcfc5d763f5d9afc0de107d6efb273b6dd68f338003c0139151da4494ce5024",
       "path": "src/test/scala/qk/DecodeMatVecInt8Sim.scala",
       "role": "rtl_test",
       "sha256": "670c016714c6d7b12195e430468cd99f909dec3731be7da90d8ca121c75a08b7"
@@ -32,6 +34,6 @@
   "license_status": "legacy repository has no root license; no legacy source is imported into the implementation tree",
   "run_id": "g00-baseline",
   "schema_version": 1,
-  "simulator_seed": 1947866326,
+  "simulator_seed": 1,
   "workload": "16x4 INT8 MatVec"
 }

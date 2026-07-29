@@ -1,33 +1,33 @@
 [info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
 [info] loading settings for project spinal-build from plugins.sbt ...
-[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g00-p11m4rdn/hw/spinal/project
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g00-26saex6p/hw/spinal/project
 [info] loading settings for project spinal from build.sbt ...
-[info] set current project to spinal (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g00-p11m4rdn/hw/spinal/)
-[info] compiling 13 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g00-p11m4rdn/hw/spinal/target/scala-2.12/classes ...
+[info] set current project to spinal (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g00-26saex6p/hw/spinal/)
+[info] compiling 13 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g00-26saex6p/hw/spinal/target/scala-2.12/classes ...
 [info] done compiling
-[info] compiling 4 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g00-p11m4rdn/hw/spinal/target/scala-2.12/test-classes ...
+[info] compiling 4 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g00-26saex6p/hw/spinal/target/scala-2.12/test-classes ...
 [warn] 39 feature warnings; re-run with -feature for details
 [warn] one warning found
 [info] done compiling
 [info] DecodeMatVecInt8Sim:
 [Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
 [Runtime] JVM max memory : 7800.0MiB
-[Runtime] Current date : 2026.07.29 21:12:59
+[Runtime] Current date : 2026.07.29 21:18:43
 [Progress] at 0.000 : Elaborate components
-[Progress] at 0.102 : Checks and transforms
-[Progress] at 0.152 : Generate Verilog to generated/simWorkspace/tmp/job_1
-[Done] at 0.179
-[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g00-p11m4rdn/hw/spinal/generated/simWorkspace/DecodeMatVecInt8
+[Progress] at 0.101 : Checks and transforms
+[Progress] at 0.147 : Generate Verilog to generated/simWorkspace/tmp/job_1
+[Done] at 0.173
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g00-26saex6p/hw/spinal/generated/simWorkspace/DecodeMatVecInt8
 [Progress] Verilator compilation started
-[Progress] Verilator compilation done in 1489.922 ms
-[Progress] Start DecodeMatVecInt8 test simulation with seed 1947866326
-[Done] Simulation done in 11.430 ms
+[Progress] Verilator compilation done in 1501.552 ms
+[Progress] Start DecodeMatVecInt8 test simulation with seed 1
+[Done] Simulation done in 12.053 ms
 DecodeMatVecInt8Sim PASS: expected=[-271,239,287,797] observed=[-271,239,287,797] cycles=65
-Wrote /home/monad/develop/workbench/varp-research-workbench/build/g00-p11m4rdn/assets/c10.csv
+Wrote /home/monad/develop/workbench/varp-research-workbench/build/g00-26saex6p/assets/c10.csv
 [info] - DecodeMatVecInt8 matches deterministic software reference
-[info] Run completed in 2 seconds, 31 milliseconds.
+[info] Run completed in 2 seconds, 43 milliseconds.
 [info] Total number of tests run: 1
 [info] Suites: completed 1, aborted 0
 [info] Tests: succeeded 1, failed 0, canceled 0, ignored 0, pending 0
 [info] All tests passed.
-[success] Total time: 6 s, completed Jul 29, 2026, 9:13:01 PM
+[success] Total time: 6 s, completed Jul 29, 2026, 9:18:44 PM

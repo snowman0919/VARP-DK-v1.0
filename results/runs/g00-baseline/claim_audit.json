@@ -42,17 +42,6 @@
       "id": "G00-C04",
       "label": "modeled",
       "status": "supported_but_not_used_as_measured_latency"
-    },
-    {
-      "claim": "Legacy pre/post file manifests are identical.",
-      "evidence": [
-        "correctness.json",
-        "legacy_hdl_manifest.json",
-        "legacy_data_manifest.json"
-      ],
-      "id": "G00-C05",
-      "label": "provenance",
-      "status": "supported"
     }
   ],
   "prohibited_claims": [
@@ -60,6 +49,18 @@
     "projection-scale latency",
     "end-to-end ONNX or LLM speedup",
     "physical power or product performance"
+  ],
+  "provenance_checks": [
+    {
+      "check": "Legacy pre/post file manifests are identical.",
+      "evidence": [
+        "legacy_integrity.json",
+        "legacy_hdl_manifest.json",
+        "legacy_data_manifest.json"
+      ],
+      "id": "G00-P01",
+      "status": "supported"
+    }
   ],
   "schema_version": 1
 }

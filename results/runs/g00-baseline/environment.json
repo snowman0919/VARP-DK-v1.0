@@ -20,7 +20,12 @@
       "path": "/home/monad/.pyenv/versions/3.11.9/bin/python3",
       "version": "Python 3.11.9"
     },
-    "sbt": {
+    "sbt_build": {
+      "available": true,
+      "path": "project/build.properties",
+      "version": "1.10.1"
+    },
+    "sbt_wrapper": {
       "available": true,
       "path": "/home/monad/.local/share/coursier/bin/sbt",
       "version": "2.0.4"

@@ -1,0 +1,17 @@
+{
+  "data": {
+    "after_manifest_sha256": "c4fb90b69bad783110b63523ff063298279c07a7c8332ba3f80e3867129572dc",
+    "before_manifest_sha256": "c4fb90b69bad783110b63523ff063298279c07a7c8332ba3f80e3867129572dc",
+    "equal": true,
+    "file_count_after": 8,
+    "file_count_before": 8
+  },
+  "hdl": {
+    "after_manifest_sha256": "995c738943ab6eb852cac96ff8d66adb9a4da5da2555fd57bff2dcdec795450c",
+    "before_manifest_sha256": "995c738943ab6eb852cac96ff8d66adb9a4da5da2555fd57bff2dcdec795450c",
+    "equal": true,
+    "file_count_after": 348,
+    "file_count_before": 348
+  },
+  "schema_version": 1
+}

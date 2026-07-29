@@ -6,7 +6,8 @@ workload:
   output_dim: 4
 baseline:
   expected_cycles: 65
-  simulator_seed: 1947866326
+  simulator_seed: 1
+  seed_control: pre_execution_harness_input
 claim_labels:
-  board_csv: physical measured
-  local_rerun: RTL simulated
+  board_csv: physical_measured
+  local_rerun: rtl_simulated
