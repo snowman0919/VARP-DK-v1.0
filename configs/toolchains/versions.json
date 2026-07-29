@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "platform": "x86_64-linux",
+  "python": "3.11.9",
+  "java": "21.0.11",
+  "sbt_build": "1.10.1",
+  "scala": "2.12.18",
+  "spinalhdl": "1.14.2",
+  "scalatest": "3.2.19",
+  "verilator": "5.020",
+  "cmake": "4.4.0",
+  "ninja": "1.13.0",
+  "wheel": "0.45.1",
+  "dramsim3": {
+    "remote": "https://github.com/umd-memsys/DRAMsim3.git",
+    "commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+    "license": "MIT"
+  }
+}

@@ -1,11 +1,18 @@
 __pycache__/
 *.py[cod]
 .venv/
+.bsp/
+.metals/
+.scala-build/
+target/
+project/target/
+project/project/
 .pytest_cache/
 .mypy_cache/
 build/
 dist/
 *.egg-info/
+generated/bootstrap/
 
 # Evidence is intentionally versioned. Only transient run work is ignored.
 results/runs/.tmp-*/

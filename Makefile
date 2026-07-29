@@ -2,17 +2,40 @@ PYTHON ?= python3
 PYTHONPATH := $(CURDIR)/src
 G00_RUN_ID ?= g00-baseline
 G00_SEED ?= 1
+CMAKE ?= $(CURDIR)/.venv/bin/cmake
+CTEST ?= $(CURDIR)/.venv/bin/ctest
+NINJA ?= $(CURDIR)/.venv/bin/ninja
+DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor smoke test g00 validate reproduce
+.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 rtl native dramsim3 reproduce
 
 doctor:
-	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g00 doctor
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor
 
-smoke:
-	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest tests.test_g00.G00UnitTest.test_cpu_reference -v
+gui-doctor:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --gui
+
+bootstrap:
+	$(PYTHON) scripts/bootstrap.py
 
 test:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest discover -s tests -v
+
+rtl:
+	sbt "testOnly varp.BootstrapProbeSpec"
+
+native:
+	$(CMAKE) -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT)
+	$(CMAKE) --build build/cmake --target varp_native_probe
+	$(CTEST) --test-dir build/cmake --output-on-failure
+
+dramsim3:
+	$(CMAKE) -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT)
+	$(CMAKE) --build build/cmake --target dramsim3
+
+smoke: test native rtl
+
+test-all: smoke dramsim3
 
 g00:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g00 run --run-id $(G00_RUN_ID) --seed $(G00_SEED)
@@ -20,4 +43,10 @@ g00:
 validate:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g00 validate --run-id $(G00_RUN_ID)
 
-reproduce: test g00 validate
+g01:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g01 run
+
+validate-g01:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g01 validate
+
+reproduce: test g00 validate g01 validate-g01
