@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "2.0.0",
   "contract_name": "VARP cross-language contract",
   "canonical_order": [
     "request.schema.json",

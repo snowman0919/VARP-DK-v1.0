@@ -12,6 +12,7 @@ from varp.contracts import (
     validate_chip_link_transaction,
     validate_experiment,
     validate_g05_raw_event,
+    validate_g06_raw_event,
     validate_metric_row,
     validate_plugin_manifest,
     validate_raw_event_ledger,
@@ -66,7 +67,7 @@ class ContractTest(unittest.TestCase):
         )
 
     def test_generated_identity_and_field_counts(self) -> None:
-        self.assertEqual(SCHEMA_VERSION, "1.2.0")
+        self.assertEqual(SCHEMA_VERSION, "2.0.0")
         self.assertEqual(self.config["schema_fingerprint"], CONTRACT_SHA256)
         self.assertRegex(CONTRACT_SHA256, r"^[0-9a-f]{64}$")
         self.assertEqual(len(REQUEST_FIELDS), 12)
@@ -314,6 +315,14 @@ class ContractTest(unittest.TestCase):
             "address_bytes": 0x1000,
             "length_bytes": 32,
             "internal_burst_index": None,
+            "native_transaction_index": None,
+            "native_transaction_count": None,
+            "dram_address_bytes": None,
+            "transaction_bytes": None,
+            "operation": None,
+            "is_write": None,
+            "issue_serial": None,
+            "callback_serial": None,
             "channel_id": None,
             "link_id": 0,
             "queue_id": None,
@@ -333,6 +342,14 @@ class ContractTest(unittest.TestCase):
             "epoch",
             "transport_ordinal",
             "internal_burst_index",
+            "native_transaction_index",
+            "native_transaction_count",
+            "dram_address_bytes",
+            "transaction_bytes",
+            "operation",
+            "is_write",
+            "issue_serial",
+            "callback_serial",
             "credit_available",
             "beat_index",
             "wire_bytes",
@@ -403,6 +420,77 @@ class ContractTest(unittest.TestCase):
             validate_raw_event_ledger([later, event])
         with self.assertRaisesRegex(ContractError, "minimum"):
             validate_raw_event_ledger([{**event, "occupancy": -1}])
+
+    def test_g06_native_dram_event_profile(self) -> None:
+        event = {
+            name: None
+            for name in load_schema("raw_event.schema.json")["properties"]
+        }
+        event.update(
+            {
+                "schema_version": "1.0.0",
+                "event_index": 0,
+                "sim_time_fs": 1_250_000,
+                "domain": "dram",
+                "domain_cycle": 1,
+                "event_type": "dram_accepted",
+                "epoch": 3,
+                "request_id": 7,
+                "address_bytes": 0x1020,
+                "length_bytes": 32,
+                "internal_burst_index": 0,
+                "native_transaction_index": 0,
+                "native_transaction_count": 1,
+                "dram_address_bytes": 0x800,
+                "transaction_bytes": 64,
+                "operation": 0,
+                "is_write": False,
+                "issue_serial": 0,
+                "channel_id": 1,
+            }
+        )
+        validate_g06_raw_event(event)
+        with self.assertRaisesRegex(ContractError, "64-byte read"):
+            validate_g06_raw_event(
+                {**event, "transaction_bytes": 32}
+            )
+        with self.assertRaisesRegex(ContractError, "requires non-null"):
+            validate_g06_raw_event(
+                {**event, "native_transaction_count": None}
+            )
+        completed = {
+            **event,
+            "event_type": "dram_completed",
+            "event_index": 1,
+            "sim_time_fs": 2_500_000,
+            "domain_cycle": 2,
+            "callback_serial": 0,
+        }
+        validate_g06_raw_event(completed)
+        with self.assertRaisesRegex(ContractError, "64-byte read"):
+            validate_g06_raw_event(
+                {
+                    **completed,
+                    "native_transaction_index": 1,
+                    "native_transaction_count": 1,
+                }
+            )
+        forged_link = {
+            name: None
+            for name in load_schema("raw_event.schema.json")["properties"]
+        }
+        forged_link.update(
+            {
+                "schema_version": "1.0.0",
+                "event_index": 2,
+                "sim_time_fs": 3_000_000,
+                "domain": "harness",
+                "domain_cycle": 3,
+                "event_type": "link_tx",
+            }
+        )
+        with self.assertRaisesRegex(ContractError, "requires non-null"):
+            validate_g06_raw_event(forged_link)
 
     def test_plan_raw_schema_loading_and_plugin_capabilities(self) -> None:
         self.assertIn(

@@ -21,6 +21,14 @@
     "address_bytes": {"type": ["integer", "null"], "minimum": 0},
     "length_bytes": {"type": ["integer", "null"], "minimum": 0},
     "internal_burst_index": {"type": ["integer", "null"], "minimum": 0, "maximum": 65535},
+    "native_transaction_index": {"type": ["integer", "null"], "minimum": 0, "maximum": 65535},
+    "native_transaction_count": {"type": ["integer", "null"], "minimum": 1, "maximum": 65535},
+    "dram_address_bytes": {"type": ["integer", "null"], "minimum": 0},
+    "transaction_bytes": {"type": ["integer", "null"], "minimum": 1},
+    "operation": {"type": ["integer", "null"], "enum": [0, 1, 2, null]},
+    "is_write": {"type": ["boolean", "null"]},
+    "issue_serial": {"type": ["integer", "null"], "minimum": 0},
+    "callback_serial": {"type": ["integer", "null"], "minimum": 0},
     "channel_id": {"type": ["integer", "null"], "minimum": 0},
     "link_id": {"type": ["integer", "null"], "minimum": 0},
     "queue_id": {"type": ["integer", "null"], "minimum": 0},
@@ -34,7 +42,7 @@
   },
   "x-varp-csv-null": "empty field, never a numeric sentinel",
   "x-varp-order": "event_index strictly increases and sim_time_fs never decreases",
-  "x-varp-compatibility": "G05 fields are optional additive RawEventV1 columns; a resolved G05 run emits every column and its G05 validator enforces the event-specific non-null rules",
+  "x-varp-compatibility": "G05 and G06 fields are optional additive RawEventV1 columns; a resolved stage run emits every column and its stage validator enforces the event-specific non-null rules",
   "x-varp-edge-semantics": "a row records one committed domain edge; occupancy and credit_available are post-edge values",
   "x-varp-g05-event-fields": {
     "accepted": ["epoch", "transport_ordinal", "request_id", "sequence_id", "address_bytes", "length_bytes"],
@@ -49,6 +57,22 @@
     "consumed": ["epoch", "transport_ordinal", "request_id", "wire_bytes"],
     "failed": ["direction", "epoch", "transport_ordinal", "request_id", "sequence_id", "status", "error_code", "reason"],
     "canceled": ["epoch", "transport_ordinal", "request_id", "status", "error_code"]
+  },
+  "x-varp-g06-event-fields": {
+    "burst_issued": ["epoch", "request_id", "sequence_id", "address_bytes", "length_bytes", "internal_burst_index", "operation", "channel_id"],
+    "dram_accepted": ["epoch", "request_id", "address_bytes", "length_bytes", "internal_burst_index", "native_transaction_index", "native_transaction_count", "dram_address_bytes", "transaction_bytes", "operation", "is_write", "issue_serial", "channel_id"],
+    "dram_completed": ["epoch", "request_id", "address_bytes", "length_bytes", "internal_burst_index", "native_transaction_index", "native_transaction_count", "dram_address_bytes", "transaction_bytes", "operation", "is_write", "issue_serial", "callback_serial", "channel_id"],
+    "dequeued": ["epoch", "request_id", "internal_burst_index", "operation", "channel_id", "status", "error_code", "reason"],
+    "timeout": ["reason"],
+    "deadlock": ["reason"]
+  },
+  "x-varp-g06-dram-event-semantics": {
+    "address_bytes": "logical byte address covered by this command or native subtransaction",
+    "dram_address_bytes": "64-byte-aligned address submitted to the pinned DRAMsim3 instance",
+    "transaction_bytes": "bytes modeled by the DRAMsim3 transaction; 64 for the pinned DDR3 profiles",
+    "native_transaction_index": "zero-based position inside one G04 DramCommand",
+    "issue_serial": "strictly increasing successful AddTransaction order",
+    "callback_serial": "strictly increasing DRAMsim3 callback order"
   },
   "x-varp-wire-byte-semantics": {
     "link_tx": "one row per transferred beat; wire_bytes equals width_bits/8 including final-beat padding and beat_index is zero-based",

@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["contract_version", "schema_fingerprint", "experiment_id", "run", "workload", "architecture", "clocks", "consumer", "memory", "links", "policies", "evidence"],
   "properties": {
-    "contract_version": {"const": "1.2.0"},
+    "contract_version": {"const": "2.0.0"},
     "schema_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "experiment_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
     "run": {
@@ -147,7 +147,7 @@
       "dramsim_commit": "29817593b3389f1337235d63cac515024ab8fd6e",
       "period_fs": 1500000,
       "bus_width_bits": 64,
-      "geometry": {"ranks": 1, "banks": 8, "rows": 16384, "columns": 1024}
+      "geometry": {"ranks": 2, "banks": 8, "rows": 16384, "columns": 1024}
     },
     "1600": {
       "config_path": "configs/DDR3_4Gb_x8_1600.ini",
@@ -155,7 +155,7 @@
       "dramsim_commit": "29817593b3389f1337235d63cac515024ab8fd6e",
       "period_fs": 1250000,
       "bus_width_bits": 64,
-      "geometry": {"ranks": 1, "banks": 8, "rows": 65536, "columns": 1024}
+      "geometry": {"ranks": 2, "banks": 8, "rows": 65536, "columns": 1024}
     }
   }
 }

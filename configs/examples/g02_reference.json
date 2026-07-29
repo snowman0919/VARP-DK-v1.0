@@ -1,6 +1,6 @@
 {
-  "contract_version": "1.2.0",
-  "schema_fingerprint": "4725dcc302c7531d3e82f63be210195b9288eb223938740203dedc0525d6e11a",
+  "contract_version": "2.0.0",
+  "schema_fingerprint": "7c9fcf3f32c210d8610d290f5121b7686378a8fe00ce66638f5081c46ebcdd05",
   "experiment_id": "g02_reference",
   "run": {
     "seed": 1,
@@ -50,7 +50,7 @@
     "config_path": "configs/DDR3_4Gb_x8_1600.ini",
     "config_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25",
     "dramsim_commit": "29817593b3389f1337235d63cac515024ab8fd6e",
-    "geometry": {"ranks": 1, "banks": 8, "rows": 65536, "columns": 1024}
+    "geometry": {"ranks": 2, "banks": 8, "rows": 65536, "columns": 1024}
   },
   "links": {
     "count": 2,

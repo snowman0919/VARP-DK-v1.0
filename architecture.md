@@ -1,7 +1,7 @@
 # VARP Architecture Contract
 
 Status: G02 base locked; G03 compatible minor active
-Current contract version: 1.2.0
+Current contract version: 2.0.0
 G02 evidence version: 1.0.0
 Canonical source: `schemas/index.json`
 

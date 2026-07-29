@@ -379,6 +379,71 @@ def validate_g05_raw_event(event: dict[str, Any]) -> None:
         )
 
 
+def validate_g06_raw_event(event: dict[str, Any]) -> None:
+    """Validate the fully expanded G06 co-simulation RawEventV1 profile."""
+
+    schema = load_schema("raw_event.schema.json")
+    validate_raw_event(event)
+    missing_columns = sorted(set(schema["properties"]) - set(event))
+    if missing_columns:
+        raise ContractError(
+            "$: G06 event missing columns " + ", ".join(missing_columns)
+        )
+    g05_profiles = schema["x-varp-g05-event-fields"]
+    g06_profiles = schema["x-varp-g06-event-fields"]
+    event_type = event["event_type"]
+    if event_type in g05_profiles:
+        validate_g05_raw_event(event)
+    if event_type not in g05_profiles and event_type not in g06_profiles:
+        raise ContractError(
+            f"$.event_type: unsupported G06 event {event_type!r}"
+        )
+    required_values = g06_profiles.get(event_type, [])
+    null_fields = [name for name in required_values if event[name] is None]
+    if null_fields:
+        raise ContractError(
+            "$: G06 event requires non-null " + ", ".join(null_fields)
+        )
+
+    if event_type == "burst_issued":
+        if (
+            event["domain"] != "memory_fpga"
+            or event["operation"] not in {0, 2}
+        ):
+            raise ContractError(
+                "$: burst_issued requires memory_fpga domain and read/fence"
+            )
+    elif event_type in {"dram_accepted", "dram_completed"}:
+        if (
+            event["domain"] != "dram"
+            or event["operation"] != 0
+            or event["is_write"] is not False
+            or event["transaction_bytes"] != 64
+            or event["dram_address_bytes"] % 64 != 0
+            or event["native_transaction_index"]
+            >= event["native_transaction_count"]
+        ):
+            raise ContractError(
+                "$: DRAM event requires a bounded 64-byte read transaction"
+            )
+    elif event_type == "dequeued":
+        if (
+            event["domain"] != "memory_fpga"
+            or event["operation"] not in {0, 2}
+            or event["status"] != 0
+            or event["error_code"] != 0
+            or event["reason"] != "dram_completion"
+        ):
+            raise ContractError(
+                "$: G06 dequeue requires a successful DRAM completion"
+            )
+    elif event_type in {"timeout", "deadlock"}:
+        if event["domain"] != "harness" or not event["reason"]:
+            raise ContractError(
+                "$: terminal harness failure requires a nonempty reason"
+            )
+
+
 def validate_raw_event_ledger(events: list[dict[str, Any]]) -> None:
     previous_index = -1
     previous_time = -1
