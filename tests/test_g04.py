@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import copy
 from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 from varp import g04
@@ -125,6 +127,47 @@ class G04UnitTest(unittest.TestCase):
         missing_plugin["plugins"] = plugins[:-1]
         with self.assertRaises(ValueError):
             g04.validate_plugin_result(missing_plugin, **arguments)
+
+    def test_waveform_hash_is_anchored_outside_mutable_bundle(self) -> None:
+        producer = "a" * 40
+        waveform_text = "\n".join(g04.REQUIRED_WAVEFORM_SIGNALS) + "\n"
+        provenance = {
+            "schema_version": 1,
+            "waveform": "waveform.vcd",
+            "sha256": g04.EXPECTED_WAVEFORM_SHA256,
+            "format": "VCD",
+            "timescale": "1ps",
+            "simulator": "Verilator",
+            "test": (
+                "internal bursts preserve RequestV1 and reorder unique "
+                "completions"
+            ),
+            "seed": 1025,
+            "producer_commit": producer,
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            waveform = Path(temporary) / "waveform.vcd"
+            waveform.write_text(waveform_text, encoding="utf-8")
+            with patch.object(
+                g04,
+                "sha256",
+                return_value=g04.EXPECTED_WAVEFORM_SHA256,
+            ):
+                g04.validate_waveform_evidence(
+                    waveform, provenance, producer
+                )
+            forged_hash = "e" * 64
+            forged = copy.deepcopy(provenance)
+            forged["sha256"] = forged_hash
+            with patch.object(
+                g04,
+                "sha256",
+                return_value=forged_hash,
+            ):
+                with self.assertRaises(ValueError):
+                    g04.validate_waveform_evidence(
+                        waveform, forged, producer
+                    )
 
     def test_source_and_document_contracts_are_explicit(self) -> None:
         rtl = (

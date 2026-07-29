@@ -77,6 +77,16 @@ REQUIRED_PLUGIN_CHECKS = {
     "trace_equal",
     "verilator_passed",
 }
+EXPECTED_WAVEFORM_SHA256 = (
+    "b38d2192d1ebd7a21ae9182473f425f0242cd8e9d75dde05d24a24a642380e61"
+)
+REQUIRED_WAVEFORM_SIGNALS = (
+    "$timescale 1ps $end",
+    "io_request_valid",
+    "io_command_payload_internalBurstIndex",
+    "io_completion_payload_internalBurstIndex",
+    "io_response_valid",
+)
 COMMAND_CONTRACT = {
     "schema_version": 1,
     "request_v1_mutated": False,
@@ -276,6 +286,34 @@ def validate_plugin_result(
         )
     ):
         raise ValueError("G04 plugin regression evidence is invalid")
+
+
+def validate_waveform_evidence(
+    waveform: Path,
+    provenance: dict[str, Any],
+    producer: str,
+) -> None:
+    waveform_hash = sha256(waveform)
+    if waveform_hash != EXPECTED_WAVEFORM_SHA256:
+        raise ValueError("G04 waveform differs from producer anchor")
+    if provenance != {
+        "schema_version": 1,
+        "waveform": "waveform.vcd",
+        "sha256": EXPECTED_WAVEFORM_SHA256,
+        "format": "VCD",
+        "timescale": "1ps",
+        "simulator": "Verilator",
+        "test": (
+            "internal bursts preserve RequestV1 and reorder unique completions"
+        ),
+        "seed": 1025,
+        "producer_commit": producer,
+    }:
+        raise ValueError("G04 waveform provenance is invalid")
+    waveform_text = waveform.read_text(encoding="utf-8", errors="strict")
+    for signal in REQUIRED_WAVEFORM_SIGNALS:
+        if signal not in waveform_text:
+            raise ValueError(f"G04 waveform lacks required signal: {signal}")
 
 
 def _inputs(clean_source: Path) -> list[str]:
@@ -546,12 +584,16 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     write_json(run_dir / "command_contract.json", COMMAND_CONTRACT)
     write_json(run_dir / "claim_audit.json", expected_claim_audit())
     waveform_hash = sha256(run_dir / "waveform.vcd")
+    if waveform_hash != EXPECTED_WAVEFORM_SHA256:
+        raise RuntimeError(
+            "G04 deterministic waveform differs from producer anchor"
+        )
     write_json(
         run_dir / "waveform_provenance.json",
         {
             "schema_version": 1,
             "waveform": "waveform.vcd",
-            "sha256": waveform_hash,
+            "sha256": EXPECTED_WAVEFORM_SHA256,
             "format": "VCD",
             "timescale": "1ps",
             "simulator": "Verilator",
@@ -900,30 +942,7 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     waveform_provenance = json.loads(
         (run_dir / "waveform_provenance.json").read_text(encoding="utf-8")
     )
-    if waveform_provenance != {
-        "schema_version": 1,
-        "waveform": "waveform.vcd",
-        "sha256": waveform_hash,
-        "format": "VCD",
-        "timescale": "1ps",
-        "simulator": "Verilator",
-        "test": (
-            "internal bursts preserve RequestV1 and reorder unique completions"
-        ),
-        "seed": 1025,
-        "producer_commit": producer,
-    }:
-        raise ValueError("G04 waveform provenance is invalid")
-    waveform_text = waveform.read_text(encoding="utf-8", errors="strict")
-    for signal in (
-        "$timescale 1ps $end",
-        "io_request_valid",
-        "io_command_payload_internalBurstIndex",
-        "io_completion_payload_internalBurstIndex",
-        "io_response_valid",
-    ):
-        if signal not in waveform_text:
-            raise ValueError(f"G04 waveform lacks required signal: {signal}")
+    validate_waveform_evidence(waveform, waveform_provenance, producer)
 
     expected_report = _report(
         producer,
