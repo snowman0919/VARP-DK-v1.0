@@ -256,7 +256,9 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     with (run_dir / "raw_events.csv").open(
         "w", newline="", encoding="utf-8"
     ) as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer = csv.DictWriter(
+            stream, fieldnames=fields, lineterminator="\n"
+        )
         writer.writeheader()
         for stage in stages:
             writer.writerow(
@@ -271,7 +273,9 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
         "w", newline="", encoding="utf-8"
     ) as stream:
         writer = csv.DictWriter(
-            stream, fieldnames=("stage", "duration_ms", "status")
+            stream,
+            fieldnames=("stage", "duration_ms", "status"),
+            lineterminator="\n",
         )
         writer.writeheader()
         for stage in stages:
