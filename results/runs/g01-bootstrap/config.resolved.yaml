@@ -1,0 +1,7 @@
+goal: G01
+run_id: g01-bootstrap
+commit: 45f32ffe5c038efbafc91671cb8fdcfd9485fa58
+source: git_archive
+network_policy: pinned_dependencies_only
+seed: not_applicable_build_validation
+dramsim3_commit: 29817593b3389f1337235d63cac515024ab8fd6e

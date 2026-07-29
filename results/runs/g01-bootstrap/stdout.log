@@ -1,0 +1,315 @@
+===== bootstrap =====
++ /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/python -m pip install --disable-pip-version-check --no-input --only-binary=:all: --require-hashes -r configs/toolchains/requirements-bootstrap.txt
+Collecting cmake==4.4.0 (from -r configs/toolchains/requirements-bootstrap.txt (line 1))
+  Using cached cmake-4.4.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (30.2 MB)
+Collecting ninja==1.13.0 (from -r configs/toolchains/requirements-bootstrap.txt (line 3))
+  Using cached ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (180 kB)
+Collecting wheel==0.45.1 (from -r configs/toolchains/requirements-bootstrap.txt (line 5))
+  Using cached wheel-0.45.1-py3-none-any.whl (72 kB)
+Installing collected packages: wheel, ninja, cmake
+Successfully installed cmake-4.4.0 ninja-1.13.0 wheel-0.45.1
++ /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/python -m pip install --disable-pip-version-check --no-input --no-deps --no-build-isolation -e .
+Obtaining file:///home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: varp-workbench
+  Building editable for varp-workbench (pyproject.toml): started
+  Building editable for varp-workbench (pyproject.toml): finished with status 'done'
+  Created wheel for varp-workbench: filename=varp_workbench-0.0.1-0.editable-py3-none-any.whl size=1328 sha256=fe91fac818725967245d631b05b69f053db3de69b71774e8701b4a381dd1ddd0
+  Stored in directory: /tmp/pip-ephem-wheel-cache-uxnrcqys/wheels/51/6d/2f/5ffeea023420f4d0db25925924d9c6ca1cefd27ac586e32da9
+Successfully built varp-workbench
+Installing collected packages: varp-workbench
+Successfully installed varp-workbench-0.0.1
++ git clone --filter=blob:none https://github.com/umd-memsys/DRAMsim3.git /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3 checkout --detach 29817593b3389f1337235d63cac515024ab8fd6e
++ sbt update
+[info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
+[info] loading settings for project source-build from plugins.sbt ...
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/project
+[info] loading settings for project source from build.sbt ...
+[info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/)
+[success] Total time: 0 s, completed Jul 29, 2026, 9:27:43 PM
+G01_BOOTSTRAP PASS
+
+===== doctor_strict =====
+{
+  "dramsim3": {
+    "api_sha256": "d6bef9cc4422fbf8aa00283d4c2731ee06e980cd47ea9dd0f2877456fe4e3d19",
+    "available": true,
+    "commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+    "license_present": true,
+    "license_sha256": "afe41cc4cd7926ab3ca4ef0aae9171a65ad60d0c14539ea7a3ce6df9bb024b89",
+    "path": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3",
+    "reference_config": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/configs/DDR3_4Gb_x8_1600.ini",
+    "reference_config_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25",
+    "remote": "https://github.com/umd-memsys/DRAMsim3.git",
+    "tracked_status": ""
+  },
+  "lock": {
+    "cmake": "4.4.0",
+    "dramsim3": {
+      "api_sha256": "d6bef9cc4422fbf8aa00283d4c2731ee06e980cd47ea9dd0f2877456fe4e3d19",
+      "commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+      "license": "MIT",
+      "license_sha256": "afe41cc4cd7926ab3ca4ef0aae9171a65ad60d0c14539ea7a3ce6df9bb024b89",
+      "reference_config": "configs/DDR3_4Gb_x8_1600.ini",
+      "reference_config_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25",
+      "remote": "https://github.com/umd-memsys/DRAMsim3.git"
+    },
+    "java": "21.0.11",
+    "ninja": "1.13.0",
+    "platform": "x86_64-linux",
+    "python": "3.11.9",
+    "sbt_build": "1.10.1",
+    "scala": "2.12.18",
+    "scalatest": "3.2.19",
+    "schema_version": 1,
+    "spinalhdl": "1.14.2",
+    "verilator": "5.020",
+    "wheel": "0.45.1"
+  },
+  "schema_version": 1,
+  "strict_failures": [],
+  "tools": {
+    "cmake": {
+      "available": true,
+      "path": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/cmake",
+      "version": "cmake version 4.4.0"
+    },
+    "configured": {
+      "sbt_build": "1.10.1",
+      "scala": "2.12.18",
+      "scalatest": "3.2.19",
+      "spinalhdl": "1.14.2",
+      "wheel": "0.45.1"
+    },
+    "java": {
+      "available": true,
+      "path": "/usr/bin/java",
+      "version": "openjdk version \"21.0.11\" 2026-04-21"
+    },
+    "ninja": {
+      "available": true,
+      "path": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/ninja",
+      "version": "1.13.0.git.kitware.jobserver-pipe-1"
+    },
+    "python": {
+      "available": true,
+      "path": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/python",
+      "version": "3.11.9"
+    },
+    "sbt_wrapper": {
+      "available": true,
+      "path": "/home/monad/.local/share/coursier/bin/sbt",
+      "version": "2.0.4"
+    },
+    "verilator": {
+      "available": true,
+      "path": "/usr/bin/verilator",
+      "version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)"
+    }
+  }
+}
+
+===== gui_doctor =====
+{
+  "dramsim3": {
+    "api_sha256": "d6bef9cc4422fbf8aa00283d4c2731ee06e980cd47ea9dd0f2877456fe4e3d19",
+    "available": true,
+    "commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+    "license_present": true,
+    "license_sha256": "afe41cc4cd7926ab3ca4ef0aae9171a65ad60d0c14539ea7a3ce6df9bb024b89",
+    "path": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3",
+    "reference_config": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/configs/DDR3_4Gb_x8_1600.ini",
+    "reference_config_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25",
+    "remote": "https://github.com/umd-memsys/DRAMsim3.git",
+    "tracked_status": ""
+  },
+  "gui": {
+    "PySide6": false,
+    "display": false,
+    "matplotlib": false,
+    "status": "diagnostic_only_until_G09"
+  },
+  "lock": {
+    "cmake": "4.4.0",
+    "dramsim3": {
+      "api_sha256": "d6bef9cc4422fbf8aa00283d4c2731ee06e980cd47ea9dd0f2877456fe4e3d19",
+      "commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+      "license": "MIT",
+      "license_sha256": "afe41cc4cd7926ab3ca4ef0aae9171a65ad60d0c14539ea7a3ce6df9bb024b89",
+      "reference_config": "configs/DDR3_4Gb_x8_1600.ini",
+      "reference_config_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25",
+      "remote": "https://github.com/umd-memsys/DRAMsim3.git"
+    },
+    "java": "21.0.11",
+    "ninja": "1.13.0",
+    "platform": "x86_64-linux",
+    "python": "3.11.9",
+    "sbt_build": "1.10.1",
+    "scala": "2.12.18",
+    "scalatest": "3.2.19",
+    "schema_version": 1,
+    "spinalhdl": "1.14.2",
+    "verilator": "5.020",
+    "wheel": "0.45.1"
+  },
+  "schema_version": 1,
+  "strict_failures": [],
+  "tools": {
+    "cmake": {
+      "available": true,
+      "path": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/cmake",
+      "version": "cmake version 4.4.0"
+    },
+    "configured": {
+      "sbt_build": "1.10.1",
+      "scala": "2.12.18",
+      "scalatest": "3.2.19",
+      "spinalhdl": "1.14.2",
+      "wheel": "0.45.1"
+    },
+    "java": {
+      "available": true,
+      "path": "/usr/bin/java",
+      "version": "openjdk version \"21.0.11\" 2026-04-21"
+    },
+    "ninja": {
+      "available": true,
+      "path": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/ninja",
+      "version": "1.13.0.git.kitware.jobserver-pipe-1"
+    },
+    "python": {
+      "available": true,
+      "path": "/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/python",
+      "version": "3.11.9"
+    },
+    "sbt_wrapper": {
+      "available": true,
+      "path": "/home/monad/.local/share/coursier/bin/sbt",
+      "version": "2.0.4"
+    },
+    "verilator": {
+      "available": true,
+      "path": "/usr/bin/verilator",
+      "version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)"
+    }
+  }
+}
+
+===== smoke =====
+make[1]: Entering directory '/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source'
+PYTHONPATH=/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/src /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/python -m unittest discover -s tests -v
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/cmake -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3 -DTHERMAL=OFF -DCMD_TRACE=OFF -DADDR_TRACE=OFF
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/cmake
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/cmake --build build/cmake --target varp_native_probe
+[1/2] Building CXX object CMakeFiles/varp_native_probe.dir/native/bootstrap_probe.cpp.o
+[2/2] Linking CXX executable varp_native_probe
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/ctest --test-dir build/cmake --verbose
+UpdateCTestConfiguration  from :/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/cmake/DartConfiguration.tcl
+Parse Config file:/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/cmake/DartConfiguration.tcl
+Test project /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/cmake
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: varp_native_probe
+
+1: Test command: /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/cmake/varp_native_probe
+1: Working Directory: /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/cmake
+1: Test timeout computed to be: 1500
+1: VARP_NATIVE_PROBE PASS sum=-2
+1/1 Test #1: varp_native_probe ................   Passed    0.00 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.00 sec
+sbt "testOnly varp.BootstrapProbeSpec"
+[info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
+[info] loading settings for project source-build from plugins.sbt ...
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/project
+[info] loading settings for project source from build.sbt ...
+[info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/)
+[info] compiling 1 Scala source to /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/target/scala-2.12/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/target/scala-2.12/test-classes ...
+[info] done compiling
+[info] BootstrapProbeSpec:
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 21:27:47
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.082 : Checks and transforms
+[Progress] at 0.106 : Generate Verilog to /tmp/varp-bootstrap-probe2310686845728883092
+[Done] at 0.121
+[info] - SpinalHDL elaborates the bootstrap probe
+[info] Run completed in 447 milliseconds.
+[info] Total number of tests run: 1
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 1, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 2 s, completed Jul 29, 2026, 9:27:47 PM
+make[1]: Leaving directory '/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source'
+
+===== dramsim3_build =====
+make[1]: Entering directory '/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source'
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/cmake -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3 -DTHERMAL=OFF -DCMD_TRACE=OFF -DADDR_TRACE=OFF
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/cmake
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/cmake --build build/cmake --target dramsim3
+[1/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/bankstate.cc.o
+[2/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/timing.cc.o
+[3/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/refresh.cc.o
+[4/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/channel_state.cc.o
+[5/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/memory_system.cc.o
+[6/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/command_queue.cc.o
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/command_queue.cc: In member function ‘bool dramsim3::CommandQueue::QueueEmpty() const’:
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/command_queue.cc:118:21: warning: loop variable ‘q’ creates a copy from type ‘const std::vector<dramsim3::Command>’ [-Wrange-loop-construct]
+  118 |     for (const auto q : queues_) {
+      |                     ^
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/command_queue.cc:118:21: note: use reference type to prevent copying
+  118 |     for (const auto q : queues_) {
+      |                     ^
+      |                     &
+[7/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/dram_system.cc.o
+[8/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/controller.cc.o
+[9/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/configuration.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/configuration.h:8,
+                 from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/configuration.cc:1:
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/ext/headers/INIReader.h: In constructor ‘dramsim3::Config::Config(std::string, std::string)’:
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/ext/headers/INIReader.h:163:12: warning: ‘char* __builtin_strncpy(char*, const char*, long unsigned int)’ output may be truncated copying 49 bytes from a string of length 199 [-Wstringop-truncation]
+  163 |     strncpy(dest, src, size);
+      |            ^
+[10/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/hmc.cc.o
+[11/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/common.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/common.cc:2:
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[12/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/simple_stats.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/simple_stats.cc:3:
+/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[13/13] Linking CXX shared library /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/libdramsim3.so
+make[1]: Leaving directory '/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source'

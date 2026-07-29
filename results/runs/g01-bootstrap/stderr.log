@@ -1,0 +1,64 @@
+===== bootstrap =====
+Cloning into '/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3'...
+HEAD is now at 2981759 fix DTHERMAL compile error
+
+===== doctor_strict =====
+
+===== gui_doctor =====
+
+===== smoke =====
+test_extracts_tool_versions (test_doctor.DoctorUnitTest.test_extracts_tool_versions) ... ok
+test_missing_version_is_none (test_doctor.DoctorUnitTest.test_missing_version_is_none) ... ok
+test_board_validation_rejects_non_65_cycle_row (test_g00.G00UnitTest.test_board_validation_rejects_non_65_cycle_row) ... ok
+test_cpu_reference (test_g00.G00UnitTest.test_cpu_reference) ... ok
+test_manifest_detects_change (test_g00.G00UnitTest.test_manifest_detects_change) ... ok
+test_roots_reject_project_nested_in_legacy (test_g00.G00UnitTest.test_roots_reject_project_nested_in_legacy) ... ok
+test_default_run_id_is_stable (test_g01.G01UnitTest.test_default_run_id_is_stable) ... ok
+test_stage_contract_is_ordered (test_g01.G01UnitTest.test_stage_contract_is_ordered) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+CMake Warning (deprecated) at build/deps/DRAMsim3/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (policy) at build/deps/DRAMsim3/CMakeLists.txt:114 (add_custom_command):
+  The following keywords are not supported when using
+  add_custom_command(TARGET): DEPENDS.
+
+  Policy CMP0175 is not set: add_custom_command() rejects invalid arguments.
+  Run "cmake --help-policy CMP0175" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+
+===== dramsim3_build =====
+CMake Warning (deprecated) at build/deps/DRAMsim3/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (policy) at build/deps/DRAMsim3/CMakeLists.txt:114 (add_custom_command):
+  The following keywords are not supported when using
+  add_custom_command(TARGET): DEPENDS.
+
+  Policy CMP0175 is not set: add_custom_command() rejects invalid arguments.
+  Run "cmake --help-policy CMP0175" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+

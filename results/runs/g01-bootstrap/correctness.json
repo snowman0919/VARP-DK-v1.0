@@ -1,0 +1,10 @@
+{
+  "all_stages_pass": true,
+  "clean_source": true,
+  "dramsim3_commit_exact": true,
+  "dramsim3_license_present": true,
+  "native_probe_pass": true,
+  "spinal_elaboration_pass": true,
+  "status": "pass",
+  "strict_tool_lock_pass": true
+}

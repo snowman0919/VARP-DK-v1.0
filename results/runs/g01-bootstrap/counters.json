@@ -1,0 +1,9 @@
+{
+  "dramsim3_library_built": true,
+  "native_ctest_passed": 1,
+  "python_tests_passed": 8,
+  "scala_tests_passed": 1,
+  "stages_failed": 0,
+  "stages_passed": 5,
+  "stages_total": 5
+}

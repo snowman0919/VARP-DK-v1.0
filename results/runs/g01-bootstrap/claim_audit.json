@@ -1,0 +1,23 @@
+{
+  "claims": [
+    {
+      "claim": "The pinned G01 environment bootstraps from a git archive and passes Python, C++, SpinalHDL, and DRAMsim3 build smoke tests on this recorded host.",
+      "evidence": [
+        "environment.json",
+        "raw_events.csv",
+        "stdout.log",
+        "correctness.json"
+      ],
+      "id": "G01-C01",
+      "label": "proposed",
+      "status": "supported_build_claim"
+    }
+  ],
+  "prohibited_claims": [
+    "RTL functional correctness beyond BootstrapProbe",
+    "DRAM timing correctness",
+    "physical FPGA or DDR3 performance",
+    "cross-platform reproducibility beyond recorded x86-64 Linux"
+  ],
+  "schema_version": 1
+}

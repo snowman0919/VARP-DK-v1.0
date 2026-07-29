@@ -1,0 +1,30 @@
+{
+  "commit": "45f32ffe5c038efbafc91671cb8fdcfd9485fa58",
+  "dramsim3": {
+    "commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+    "license": "MIT",
+    "license_present": true,
+    "remote": "https://github.com/umd-memsys/DRAMsim3.git"
+  },
+  "goal": "G01",
+  "inputs": [
+    {
+      "path": "configs/toolchains/versions.json",
+      "sha256": "557942f931ea3b25a17cc5bcd0042f96ce9b70ddc5a156378c6884849b4bb6d4"
+    },
+    {
+      "path": "configs/toolchains/requirements-bootstrap.txt",
+      "sha256": "0520bc4cb3ddcd3a5fd0f8b0b9e2c3523989135e9a4d49b0b99ceb2fb6289144"
+    },
+    {
+      "path": "build.sbt",
+      "sha256": "f76f06ba92760b1bbec6896ba92efb0d878e10dd48e6fb5ebac439365dca2877"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "83581c572d16e790c419889c63742fde85e871054442d447adbec6331dafe21c"
+    }
+  ],
+  "run_id": "g01-bootstrap",
+  "schema_version": 1
+}

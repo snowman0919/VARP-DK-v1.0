@@ -1,0 +1,6 @@
+stage,returncode,duration_ms,command
+bootstrap,0,7336.967,"[""python3"", ""scripts/bootstrap.py""]"
+doctor_strict,0,115.138,"[""/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/python"", ""-m"", ""varp.doctor"", ""--strict""]"
+gui_doctor,0,111.668,"[""/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/python"", ""-m"", ""varp.doctor"", ""--gui""]"
+smoke,0,4357.517,"[""make"", ""smoke""]"
+dramsim3_build,0,3157.754,"[""make"", ""dramsim3""]"
