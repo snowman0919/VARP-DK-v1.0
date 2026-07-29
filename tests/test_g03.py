@@ -214,34 +214,34 @@ class G03UnitTest(unittest.TestCase):
             "tools": {
                 "python": {
                     "available": True,
-                    "path": "/repo/.venv/bin/python",
+                    "path": "$PROJECT_ROOT/.venv/bin/python",
                     "version": lock["python"],
                 },
                 "java": {
                     "available": True,
-                    "path": "/usr/bin/java",
+                    "path": "$PATH/java",
                     "version": (
                         f'openjdk version "{lock["java"]}" test'
                     ),
                 },
                 "sbt_wrapper": {
                     "available": True,
-                    "path": "/usr/bin/sbt",
-                    "version": "test",
+                    "path": "$PATH/sbt",
+                    "version": lock["sbt_wrapper"],
                 },
                 "verilator": {
                     "available": True,
-                    "path": "/usr/bin/verilator",
+                    "path": "$PATH/verilator",
                     "version": f'Verilator {lock["verilator"]} test',
                 },
                 "cmake": {
                     "available": True,
-                    "path": "/repo/.venv/bin/cmake",
+                    "path": "$PROJECT_ROOT/.venv/bin/cmake",
                     "version": f'cmake version {lock["cmake"]}',
                 },
                 "ninja": {
                     "available": True,
-                    "path": "/repo/.venv/bin/ninja",
+                    "path": "$PROJECT_ROOT/.venv/bin/ninja",
                     "version": lock["ninja"],
                 },
                 "configured": {
@@ -282,6 +282,18 @@ class G03UnitTest(unittest.TestCase):
         bad_tool["tools"]["verilator"]["version"] = "Verilator 0.0"
         with self.assertRaises(ValueError):
             g03.validate_environment(bad_tool, lock)
+        bad_path = copy.deepcopy(environment)
+        bad_path["tools"]["verilator"]["path"] = (
+            "/nonexistent/forged-verilator"
+        )
+        with self.assertRaises(ValueError):
+            g03.validate_environment(bad_path, lock)
+        bad_sbt = copy.deepcopy(environment)
+        bad_sbt["tools"]["sbt_wrapper"]["version"] = (
+            "forged-wrapper-version"
+        )
+        with self.assertRaises(ValueError):
+            g03.validate_environment(bad_sbt, lock)
 
 
 if __name__ == "__main__":

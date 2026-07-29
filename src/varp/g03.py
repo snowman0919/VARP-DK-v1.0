@@ -87,6 +87,14 @@ BUILD_VALIDATION_CHECKS = [
         ],
     },
 ]
+TOOL_LOCATORS = {
+    "python": "$PROJECT_ROOT/.venv/bin/python",
+    "java": "$PATH/java",
+    "sbt_wrapper": "$PATH/sbt",
+    "verilator": "$PATH/verilator",
+    "cmake": "$PROJECT_ROOT/.venv/bin/cmake",
+    "ninja": "$PROJECT_ROOT/.venv/bin/ninja",
+}
 
 
 def _environment(clean_source: Path) -> dict[str, str]:
@@ -107,12 +115,16 @@ def _environment(clean_source: Path) -> dict[str, str]:
 def _inputs(clean_source: Path) -> list[str]:
     fixed = [
         "Makefile",
+        "CMakeLists.txt",
         "build.sbt",
+        "project/build.properties",
+        "project/plugins.sbt",
         "architecture.md",
         "schemas/index.json",
         "schemas/experiment.schema.json",
         "schemas/plugins.schema.json",
         "configs/examples/g02_reference.json",
+        "configs/toolchains/versions.json",
         "scripts/generate_contract.py",
         "scripts/generate_plugin_inventory.py",
         "src/varp/contracts.py",
@@ -136,14 +148,24 @@ def _inputs(clean_source: Path) -> list[str]:
     ]
     discovered = [
         str(path.relative_to(clean_source))
-        for root in ("plugins", "src/varp/plugins")
+        for root in (
+            "configs",
+            "docs/figures",
+            "hw/src",
+            "native",
+            "plugins",
+            "schemas",
+            "scripts",
+            "src/varp",
+            "tests",
+        )
         for path in (clean_source / root).glob("**/*")
-        if path.is_file() and "__pycache__" not in path.parts
+        if (
+            path.is_file()
+            and "__pycache__" not in path.parts
+            and path.suffix != ".pyc"
+        )
     ]
-    discovered.extend(
-        str(path.relative_to(clean_source))
-        for path in (clean_source / "schemas").glob("*.json")
-    )
     paths = sorted(set(fixed + discovered))
     missing = [path for path in paths if not (clean_source / path).is_file()]
     if missing:
@@ -158,6 +180,44 @@ def _checksums(run_dir: Path) -> None:
         if path.is_file() and path.name != "checksums.sha256"
     )
     (run_dir / "checksums.sha256").write_text(content, encoding="utf-8")
+
+
+def resolve_tool_locator(locator: str) -> Path:
+    project_prefix = "$PROJECT_ROOT/"
+    path_prefix = "$PATH/"
+    if locator.startswith(project_prefix):
+        resolved = ROOT / locator.removeprefix(project_prefix)
+    elif locator.startswith(path_prefix):
+        executable = shutil.which(locator.removeprefix(path_prefix))
+        if executable is None:
+            raise ValueError(f"G03 tool locator is unavailable: {locator}")
+        resolved = Path(executable)
+    else:
+        raise ValueError(f"G03 tool locator is not portable: {locator}")
+    if not resolved.is_file() or not os.access(resolved, os.X_OK):
+        raise ValueError(f"G03 tool locator is not executable: {locator}")
+    return resolved
+
+
+def portable_environment(doctor: dict[str, Any]) -> dict[str, Any]:
+    for name, locator in TOOL_LOCATORS.items():
+        observed = Path(doctor["tools"][name]["path"])
+        resolved = resolve_tool_locator(locator)
+        if observed.resolve() != resolved.resolve():
+            raise ValueError(
+                f"G03 {name} path differs from its portable locator"
+            )
+        doctor["tools"][name]["path"] = locator
+    return doctor
+
+
+def portable_stage_command(command: list[str]) -> list[str]:
+    if not command:
+        raise ValueError("G03 stage command is empty")
+    python = resolve_tool_locator(TOOL_LOCATORS["python"])
+    if Path(command[0]).resolve() != python.resolve():
+        raise ValueError("G03 stage did not use the locked Python locator")
+    return [TOOL_LOCATORS["python"], *command[1:]]
 
 
 def expected_claim_audit() -> dict[str, Any]:
@@ -290,16 +350,19 @@ def validate_environment(
             not isinstance(record, dict)
             or set(record) != {"available", "path", "version"}
             or record["available"] is not True
-            or not isinstance(record["path"], str)
-            or not record["path"]
+            or record["path"] != TOOL_LOCATORS[name]
             or not isinstance(record["version"], str)
             or not record["version"]
         ):
             raise ValueError(f"G03 {name} tool record is invalid")
+        resolve_tool_locator(record["path"])
     observed = {
         "python": tools["python"]["version"],
         "java": observed_version(
             tools["java"]["version"], r'version "([^"]+)'
+        ),
+        "sbt_wrapper": observed_version(
+            tools["sbt_wrapper"]["version"], r"^([0-9.]+)$"
         ),
         "verilator": observed_version(
             tools["verilator"]["version"], r"Verilator ([0-9.]+)"
@@ -444,6 +507,7 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
         raise RuntimeError(
             f"producer strict doctor failures: {doctor['strict_failures']}"
         )
+    doctor = portable_environment(doctor)
     write_json(run_dir / "environment.json", doctor)
     write_json(
         run_dir / "git_state.json",
@@ -497,7 +561,9 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
                     "stage": stage["stage"],
                     "returncode": stage["returncode"],
                     "duration_ms": stage["duration_ms"],
-                    "command": json.dumps(stage["command"]),
+                    "command": json.dumps(
+                        portable_stage_command(stage["command"])
+                    ),
                 }
             )
     with (run_dir / "metrics.csv").open(
@@ -872,7 +938,7 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
         (run_dir / "environment.json").read_text(encoding="utf-8")
     )
     validate_environment(environment, producer_lock)
-    python_path = environment["tools"]["python"]["path"]
+    python_path = TOOL_LOCATORS["python"]
     expected_commands = [
         [python_path, "-m", "varp.schema_check"],
         [python_path, "-m", "varp.plugin_check"],

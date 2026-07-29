@@ -175,6 +175,9 @@ def strict_failures(payload: dict[str, Any]) -> list[str]:
     observed = {
         "python": tools["python"]["version"],
         "java": observed_version(tools["java"]["version"], r'version "([^"]+)'),
+        "sbt_wrapper": observed_version(
+            tools["sbt_wrapper"]["version"], r"^([0-9.]+)$"
+        ),
         "verilator": observed_version(
             tools["verilator"]["version"], r"Verilator ([0-9.]+)"
         ),
