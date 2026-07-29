@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import unittest
 
-from varp.doctor import doctor_payload, observed_version, strict_failures
+from varp.doctor import LOCK, observed_version, strict_failures
 
 
 class DoctorUnitTest(unittest.TestCase):
@@ -27,7 +27,48 @@ class DoctorUnitTest(unittest.TestCase):
         self.assertIsNone(observed_version(None, r"(.*)"))
 
     def test_sbt_wrapper_version_is_strictly_locked(self) -> None:
-        payload = doctor_payload()
+        configured_names = (
+            "sbt_build",
+            "scala",
+            "spinalhdl",
+            "scalatest",
+            "pip",
+            "setuptools",
+            "wheel",
+        )
+        payload = {
+            "host": {"lock_key": LOCK["platform"]},
+            "tools": {
+                "python": {"version": LOCK["python"]},
+                "java": {
+                    "version": f'openjdk version "{LOCK["java"]}"'
+                },
+                "sbt_wrapper": {"version": LOCK["sbt_wrapper"]},
+                "verilator": {
+                    "version": f'Verilator {LOCK["verilator"]}'
+                },
+                "cmake": {
+                    "version": f'cmake version {LOCK["cmake"]}'
+                },
+                "ninja": {"version": LOCK["ninja"]},
+                "configured": {
+                    name: LOCK[name] for name in configured_names
+                },
+            },
+            "dramsim3": {
+                "commit": LOCK["dramsim3"]["commit"],
+                "license_present": True,
+                "remote": LOCK["dramsim3"]["remote"],
+                "license_sha256": LOCK["dramsim3"][
+                    "license_sha256"
+                ],
+                "api_sha256": LOCK["dramsim3"]["api_sha256"],
+                "reference_config_sha256": LOCK["dramsim3"][
+                    "reference_config_sha256"
+                ],
+                "tracked_status": "",
+            },
+        }
         self.assertEqual(strict_failures(payload), [])
         forged = copy.deepcopy(payload)
         forged["tools"]["sbt_wrapper"]["version"] = (
