@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,7 +13,9 @@ from varp.g06_trace import ChannelTraceMetrics
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "build/deps/DRAMsim3/configs/DDR3_4Gb_x8_1600.ini"
+BASE = Path(
+    os.environ.get("VARP_DRAMSIM3_ROOT", ROOT / "build/deps/DRAMsim3")
+) / "configs/DDR3_4Gb_x8_1600.ini"
 
 
 class G06UnitTest(unittest.TestCase):
