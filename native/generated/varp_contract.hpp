@@ -8,7 +8,7 @@
 namespace varp::contract {
 
 inline constexpr std::string_view kSchemaVersion = "1.0.0";
-inline constexpr std::string_view kContractSha256 = "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1";
+inline constexpr std::string_view kContractSha256 = "5c7a5a1cd13cc6e5b7242a3417d2050509c300ba1a49c0d041dfac7ab057c944";
 inline constexpr std::array<std::string_view, 12> kRequestFields{{"request_id", "sequence_id", "address_bytes", "length_bytes", "tile_id", "stream_id", "burst_index", "burst_count", "operation", "traffic_class", "flags", "reserved"}};
 inline constexpr std::array<std::string_view, 10> kResponseFields{{"request_id", "sequence_id", "address_bytes", "length_bytes", "data_tag", "channel_id", "status", "flags", "error_code", "reserved"}};
 inline constexpr std::array<std::string_view, 40> kMetricFields{{"sim_time_fs", "main_cycles", "link_cycles", "memory_fpga_cycles", "dram_cycles", "requests_offered", "requests_accepted", "requests_issued", "requests_completed", "requests_canceled", "requests_failed", "outstanding_peak", "requested_payload_bytes", "completed_payload_bytes", "delivered_payload_bytes", "wire_bytes", "projection_latency_fs", "projection_latency_main_cycles", "effective_bandwidth_bytes_per_second", "memory_wait_memory_cycles", "link_wait_main_cycles", "queue_wait_memory_cycles", "npu_starvation_main_cycles", "npu_starvation_ratio", "row_hits", "row_misses", "row_hit_ratio", "channel_busy_ratio", "link_wire_busy_ratio", "payload_efficiency", "queue_peak_occupancy", "queue_mean_occupancy", "fifo_peak_occupancy", "prefetch_issued", "prefetch_useful", "prefetch_wasted", "prefetch_deduplicated", "reorder_latency_p50_memory_cycles", "reorder_latency_p95_memory_cycles", "reorder_latency_max_memory_cycles"}};
@@ -70,7 +70,7 @@ inline bool valid(const Request& value) {
       && (value.flags <= 7u)
       && (value.reserved == 0u)
       && (value.burst_index < value.burst_count)
-      && (value.address_bytes <= ~std::uint64_t{0} - value.length_bytes);
+      && (value.address_bytes <= ~std::uint64_t{0} - (value.length_bytes - 1u));
 }
 
 inline PackedRecord pack(const Request& value) {

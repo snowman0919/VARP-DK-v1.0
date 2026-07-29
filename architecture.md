@@ -99,9 +99,13 @@ sums, prefetch classification, and wire versus payload bytes.
 
 The common simulation time is an unsigned integer count of femtoseconds.
 Main, link, memory-FPGA, and DRAM each have an integer period and phase.
-DRAM period is the exact decimal `tCK` from the pinned DRAMsim3 configuration;
-data rate is checked metadata, not a second timing calculation. This represents
-800/1066/1333/1600 configurations without a floating-point accumulator.
+DRAM period is the exact decimal `tCK` from a fingerprinted DRAMsim3
+configuration; rate, path, content hash, DRAMsim3 commit, bus width, and
+geometry must match one registered profile as a unit. The pinned upstream tree
+currently supplies verified DDR3 profiles for 1333 and 1600 MT/s. Although 800
+and 1066 remain planned sweep values, validation rejects them until
+content-addressed profiles are registered. No clock uses a floating-point
+accumulator.
 
 The harness advances to the minimum next edge. All coincident domains evaluate
 from the same pre-edge snapshot and commit simultaneously, so source-code

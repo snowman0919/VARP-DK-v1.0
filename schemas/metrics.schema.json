@@ -64,6 +64,8 @@
     "reorder_latency_max_memory_cycles": {"unit": "cycles", "source": "raw_events", "evidence_type": "cosim_derived"}
   },
   "x-varp-null-rule": "undefined ratios are null with valid=false and a nonempty reason",
+  "x-varp-value-domain": "all registered values are nonnegative finite numbers; booleans are not numeric metrics",
+  "x-varp-scope-rule": "run scope has null scope_id; channel/link/queue/request scopes have nonnegative integer scope_id",
   "x-varp-conservation": [
     "accepted = completed + canceled + failed at terminal run state",
     "global channel counts and bytes equal sums over channel scope",

@@ -20,7 +20,7 @@ class ContractError(ValueError):
 
 
 def load_schema(name: str) -> dict[str, Any]:
-    if not re.fullmatch(r"[a-z]+\.schema\.json", name):
+    if not re.fullmatch(r"[a-z_]+\.schema\.json", name):
         raise ContractError(f"invalid schema name: {name}")
     return json.loads((SCHEMA_ROOT / name).read_text(encoding="utf-8"))
 
@@ -50,7 +50,7 @@ def validate_instance(
                 errors.append(str(error))
         raise ContractError(
             f"{path}: value does not match any allowed type "
-            f"({', '.join(expected)})"
+            f"({', '.join(expected)}); " + "; ".join(errors)
         )
     if expected == "object":
         if not isinstance(value, dict):
@@ -77,6 +77,13 @@ def validate_instance(
             raise ContractError(f"{path}: too few items")
         if "maxItems" in schema and len(value) > schema["maxItems"]:
             raise ContractError(f"{path}: too many items")
+        if schema.get("uniqueItems") and len(
+            {
+                json.dumps(item, sort_keys=True, separators=(",", ":"))
+                for item in value
+            }
+        ) != len(value):
+            raise ContractError(f"{path}: duplicate items are not allowed")
         for index, item in enumerate(value):
             validate_instance(schema["items"], item, f"{path}[{index}]")
     elif expected == "integer":
@@ -115,7 +122,8 @@ def validate_instance(
 
 
 def validate_experiment(config: dict[str, Any]) -> None:
-    validate_instance(load_schema("experiment.schema.json"), config)
+    schema = load_schema("experiment.schema.json")
+    validate_instance(schema, config)
     if config["schema_fingerprint"] != CONTRACT_SHA256:
         raise ContractError("$.schema_fingerprint: generated contract mismatch")
     for name, clock in config["clocks"].items():
@@ -135,6 +143,7 @@ def validate_experiment(config: dict[str, Any]) -> None:
             and not memory_active
             and not link_active
             and prefetch == "none"
+            and double_buffer == 0
         ),
         "B": (
             channels in {2, 4}
@@ -142,6 +151,7 @@ def validate_experiment(config: dict[str, Any]) -> None:
             and not memory_active
             and not link_active
             and prefetch == "none"
+            and double_buffer == 0
         ),
         "C": (
             channels in {2, 4}
@@ -170,10 +180,24 @@ def validate_experiment(config: dict[str, Any]) -> None:
         raise ContractError(
             "$.architecture.structure: incompatible channel/link/prefetch clocks"
         )
-    expected_tck_fs = {800: 2_500_000, 1066: 1_876_000, 1333: 1_500_000, 1600: 1_250_000}
     rate = config["memory"]["data_rate_mtps"]
-    if config["clocks"]["dram"]["period_fs"] != expected_tck_fs[rate]:
-        raise ContractError("$.clocks.dram.period_fs: DDR rate/tCK mismatch")
+    profile = schema["x-varp-dram-profiles"].get(str(rate))
+    if profile is None:
+        raise ContractError(
+            "$.memory.data_rate_mtps: no pinned DRAM profile for this rate"
+        )
+    observed_profile = {
+        "config_path": config["memory"]["config_path"],
+        "config_sha256": config["memory"]["config_sha256"],
+        "dramsim_commit": config["memory"]["dramsim_commit"],
+        "period_fs": config["clocks"]["dram"]["period_fs"],
+        "bus_width_bits": config["memory"]["bus_width_bits"],
+        "geometry": config["memory"]["geometry"],
+    }
+    if observed_profile != profile:
+        raise ContractError(
+            "$.memory: DDR rate/tCK/config/hash/commit/geometry mismatch"
+        )
     path = Path(config["memory"]["config_path"])
     if path.is_absolute() or ".." in path.parts:
         raise ContractError("$.memory.config_path: must be repository-relative")
@@ -191,6 +215,22 @@ def validate_metric_row(row: dict[str, Any]) -> None:
         raise ContractError("$.unit: does not match metric registry")
     if row["evidence_type"] != definition["evidence_type"]:
         raise ContractError("$.evidence_type: does not match metric registry")
+    expected_scope = (
+        "channel"
+        if name.startswith("channel_")
+        else "link"
+        if name.startswith("link_")
+        else "queue"
+        if name.startswith("queue_")
+        else "run"
+    )
+    if row["scope"] != expected_scope:
+        raise ContractError("$.scope: does not match metric registry semantics")
+    if expected_scope == "run":
+        if row["scope_id"] is not None:
+            raise ContractError("$.scope_id: run scope requires null")
+    elif not _is_integer(row["scope_id"]) or row["scope_id"] < 0:
+        raise ContractError("$.scope_id: scoped metric requires nonnegative ID")
     if row["value"] is None:
         if row["valid"] or not row["reason"]:
             raise ContractError(
@@ -200,12 +240,66 @@ def validate_metric_row(row: dict[str, Any]) -> None:
         raise ContractError(
             "$.valid: numeric values require valid=true and reason=null"
         )
+    elif (
+        not isinstance(row["value"], (int, float))
+        or isinstance(row["value"], bool)
+        or not math.isfinite(row["value"])
+        or row["value"] < 0
+    ):
+        raise ContractError("$.value: metric must be a nonnegative finite number")
     if (
         row["value"] is not None
         and row["unit"] == "ratio"
         and not 0 <= row["value"] <= 1
     ):
         raise ContractError("$.value: ratio must be in [0, 1]")
+
+
+def validate_raw_event(event: dict[str, Any]) -> None:
+    validate_instance(load_schema("raw_event.schema.json"), event)
+    if (
+        event["address_bytes"] is not None
+        and event["address_bytes"] % 32 != 0
+    ):
+        raise ContractError("$.address_bytes: must be 32-byte aligned")
+    if (
+        event["length_bytes"] is not None
+        and event["length_bytes"] % 32 != 0
+    ):
+        raise ContractError("$.length_bytes: must be a multiple of 32")
+
+
+def validate_raw_event_ledger(events: list[dict[str, Any]]) -> None:
+    previous_index = -1
+    previous_time = -1
+    for position, event in enumerate(events):
+        validate_raw_event(event)
+        if event["event_index"] <= previous_index:
+            raise ContractError(
+                f"$[{position}].event_index: must strictly increase"
+            )
+        if event["sim_time_fs"] < previous_time:
+            raise ContractError(
+                f"$[{position}].sim_time_fs: must not decrease"
+            )
+        previous_index = event["event_index"]
+        previous_time = event["sim_time_fs"]
+
+
+def validate_plugin_manifest(manifest: dict[str, Any]) -> None:
+    validate_instance(load_schema("plugins.schema.json"), manifest)
+    capabilities = set(manifest["capabilities"])
+    if not {"python_reference", "golden_trace"} <= capabilities:
+        raise ContractError(
+            "$.capabilities: Python reference and golden trace are required"
+        )
+    if not {
+        "scala_synthesizable",
+        "scala_simulation",
+    } & capabilities:
+        raise ContractError(
+            "$.capabilities: a Scala implementation capability is required"
+        )
 
 
 def validate_transaction(

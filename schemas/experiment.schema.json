@@ -135,5 +135,23 @@
     "C": "two or four channels, exactly one link, memory FPGA active, prefetch none",
     "D": "two or four channels, two or four links, memory FPGA active, prefetch none",
     "E": "D plus non-none prefetch and double_buffer_depth at least two"
+  },
+  "x-varp-dram-profiles": {
+    "1333": {
+      "config_path": "configs/DDR3_1Gb_x8_1333.ini",
+      "config_sha256": "337e7c051cd90bcf9735c73eb2391530da6be22eb95ddb593d2be412434de06c",
+      "dramsim_commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+      "period_fs": 1500000,
+      "bus_width_bits": 64,
+      "geometry": {"ranks": 1, "banks": 8, "rows": 16384, "columns": 1024}
+    },
+    "1600": {
+      "config_path": "configs/DDR3_4Gb_x8_1600.ini",
+      "config_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25",
+      "dramsim_commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+      "period_fs": 1250000,
+      "bus_width_bits": 64,
+      "geometry": {"ranks": 1, "banks": 8, "rows": 65536, "columns": 1024}
+    }
   }
 }

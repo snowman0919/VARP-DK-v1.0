@@ -59,6 +59,43 @@ INPUTS = (
     "docs/figures/G02_architecture.svg",
     "configs/examples/g02_reference.json",
 )
+PROHIBITED_CLAIMS = {
+    "policy or memory RTL functional correctness",
+    "DRAM timing or bandwidth correctness",
+    "physical FPGA, link, DDR3, power, or thermal performance",
+    "end-to-end ONNX or mobile LLM acceleration",
+}
+
+
+def validate_provenance(
+    manifest: dict[str, Any],
+    git_state: dict[str, Any],
+    audit: dict[str, Any],
+) -> str:
+    producer = manifest.get("producer_commit")
+    if not isinstance(producer, str) or re.fullmatch(r"[0-9a-f]{40}", producer) is None:
+        raise ValueError("G02 manifest producer commit is invalid")
+    if manifest.get("clean_source") is not True:
+        raise ValueError("G02 manifest must record a clean source")
+    if git_state != {
+        "producer_commit": producer,
+        "producer_status": "",
+        "clean_source_kind": "git archive",
+        "clean_source_commit": producer,
+    }:
+        raise ValueError("G02 git provenance fields are inconsistent")
+    if audit.get("claims") != []:
+        raise ValueError("G02 must not make a scientific result claim")
+    if set(audit.get("prohibited_claims", [])) != PROHIBITED_CLAIMS:
+        raise ValueError("G02 prohibited-claim boundary is incomplete")
+    checks = audit.get("build_validation_checks", [])
+    if (
+        len(checks) != 1
+        or checks[0].get("id") != "G02-B01"
+        or checks[0].get("status") != "supported_build_claim"
+    ):
+        raise ValueError("G02 build-validation audit is incomplete")
+    return producer
 
 
 def _environment(clean_source: Path) -> dict[str, str]:
@@ -280,12 +317,7 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
                     ],
                 }
             ],
-            "prohibited_claims": [
-                "policy or memory RTL functional correctness",
-                "DRAM timing or bandwidth correctness",
-                "physical FPGA, link, DDR3, power, or thermal performance",
-                "end-to-end ONNX or mobile LLM acceleration",
-            ],
+            "prohibited_claims": sorted(PROHIBITED_CLAIMS),
         },
     )
     stdout = "".join(
@@ -359,6 +391,16 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
         raise ValueError("G02 cross-language parity is invalid")
     if len({record["request_hex"] for record in parity["languages"]}) != 1:
         raise ValueError("G02 request packing differs across languages")
+    if (
+        len(
+            {
+                record["boundary_request_hex"]
+                for record in parity["languages"]
+            }
+        )
+        != 1
+    ):
+        raise ValueError("G02 boundary request packing differs across languages")
     if len({record["response_hex"] for record in parity["languages"]}) != 1:
         raise ValueError("G02 response packing differs across languages")
     correctness = json.loads(
@@ -376,21 +418,16 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     git_state = json.loads(
         (run_dir / "git_state.json").read_text(encoding="utf-8")
     )
-    producer_commit = git_state["producer_commit"]
+    audit = json.loads(
+        (run_dir / "claim_audit.json").read_text(encoding="utf-8")
+    )
+    producer_commit = validate_provenance(manifest, git_state, audit)
     for source in manifest["inputs"]:
         if (
             git_blob_sha256(producer_commit, source["path"])
             != source["sha256"]
         ):
             raise ValueError(f"G02 input hash mismatch: {source['path']}")
-    audit = json.loads(
-        (run_dir / "claim_audit.json").read_text(encoding="utf-8")
-    )
-    if audit.get("claims") != []:
-        raise ValueError("G02 must not make a scientific result claim")
-    checks = audit.get("build_validation_checks", [])
-    if len(checks) != 1 or checks[0].get("status") != "supported_build_claim":
-        raise ValueError("G02 build-validation audit is incomplete")
     visual_source = next(
         source
         for source in manifest["inputs"]

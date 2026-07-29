@@ -270,7 +270,7 @@ def render_cpp(
                 [
                     "(value.burst_index < value.burst_count)",
                     "(value.address_bytes <= "
-                    "~std::uint64_t{0} - value.length_bytes)",
+                    "~std::uint64_t{0} - (value.length_bytes - 1u))",
                 ]
             )
         else:

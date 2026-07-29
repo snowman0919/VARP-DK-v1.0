@@ -26,6 +26,7 @@ PASS_PATTERN = re.compile(
     r"G02_CONTRACT_(?P<language>CPP|SCALA) PASS "
     r"version=(?P<version>\S+) sha256=(?P<sha256>[0-9a-f]{64}) "
     r"request_hex=(?P<request_hex>[0-9a-f]{64}) "
+    r"boundary_request_hex=(?P<boundary_request_hex>[0-9a-f]{64}) "
     r"response_hex=(?P<response_hex>[0-9a-f]{64}) "
     r"request_fields=(?P<request_fields>\d+) "
     r"response_fields=(?P<response_fields>\d+) "
@@ -130,6 +131,9 @@ def check() -> dict[str, Any]:
     )
 
     request = Request(1, 2, 0x1000, 128, 3, 4, 0, 1, 0, 0, 3, 0)
+    boundary_request = Request(
+        4, 5, (1 << 64) - 32, 32, 6, 7, 0, 1, 0, 0, 0, 0
+    )
     response = Response(
         1, 2, 0x1000, 128, 0x1122334455667788, 3, 0, 0, 0, 0
     )
@@ -137,6 +141,7 @@ def check() -> dict[str, Any]:
         "version": SCHEMA_VERSION,
         "sha256": CONTRACT_SHA256,
         "request_hex": request.pack().hex(),
+        "boundary_request_hex": boundary_request.pack().hex(),
         "response_hex": response.pack().hex(),
         "request_fields": len(REQUEST_FIELDS),
         "response_fields": len(RESPONSE_FIELDS),
@@ -161,6 +166,7 @@ def check() -> dict[str, Any]:
         "contract_sha256": CONTRACT_SHA256,
         "golden": {
             "request_hex": expected["request_hex"],
+            "boundary_request_hex": expected["boundary_request_hex"],
             "response_hex": expected["response_hex"],
         },
         "field_counts": {

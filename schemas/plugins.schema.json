@@ -12,7 +12,7 @@
     "implementation_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
     "contract_major": {"const": 1},
     "deterministic": {"const": true},
-    "capabilities": {"type": "array", "items": {"type": "string", "enum": ["python_reference", "scala_synthesizable", "scala_simulation", "golden_trace"]}},
+    "capabilities": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "enum": ["python_reference", "scala_synthesizable", "scala_simulation", "golden_trace"]}},
     "parameter_schema": {"type": "object"},
     "defaults": {"type": "object"},
     "python_entrypoint": {"type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$"},
