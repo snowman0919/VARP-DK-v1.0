@@ -23,6 +23,7 @@ REQUIRED = {
     "manifest.json",
     "config.resolved.yaml",
     "environment.json",
+    "gui_environment.json",
     "git_state.json",
     "stdout.log",
     "stderr.log",
@@ -172,6 +173,7 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
         raise RuntimeError(f"clean-room G01 stages failed: {names}")
 
     doctor = json.loads(stages[1]["stdout"])
+    gui_doctor = json.loads(stages[2]["stdout"])
     if doctor.get("strict_failures"):
         raise RuntimeError(
             f"strict doctor failures: {doctor['strict_failures']}"
@@ -195,6 +197,7 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     (run_dir / "stdout.log").write_text(stdout, encoding="utf-8")
     (run_dir / "stderr.log").write_text(stderr, encoding="utf-8")
     write_json(run_dir / "environment.json", doctor)
+    write_json(run_dir / "gui_environment.json", gui_doctor)
     write_json(
         run_dir / "git_state.json",
         {
@@ -430,6 +433,14 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     )
     if environment.get("strict_failures"):
         raise ValueError("stored strict doctor has failures")
+    gui_environment = json.loads(
+        (run_dir / "gui_environment.json").read_text(encoding="utf-8")
+    )
+    if (
+        gui_environment.get("gui", {}).get("status")
+        != "diagnostic_only_until_G09"
+    ):
+        raise ValueError("stored GUI doctor result is missing or mislabeled")
     manifest = json.loads(
         (run_dir / "manifest.json").read_text(encoding="utf-8")
     )
