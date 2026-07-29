@@ -15,6 +15,11 @@ import subprocess
 import sys
 from typing import Any
 
+from varp.workbench_support import (
+    G09_CONTRACT_SHA256,
+    G09_CONTRACT_VERSION,
+)
+
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = json.loads(
@@ -158,14 +163,38 @@ def doctor_payload(gui: bool = False) -> dict[str, Any]:
         },
     }
     if gui:
+        pyside = importlib.util.find_spec("PySide6") is not None
+        pyside_version = None
+        qt_version = None
+        platform_plugin = None
+        if pyside:
+            import os
+            import PySide6
+            from PySide6 import QtCore, QtGui
+
+            pyside_version = PySide6.__version__
+            qt_version = QtCore.__version__
+            os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+            application = (
+                QtGui.QGuiApplication.instance()
+                or QtGui.QGuiApplication([])
+            )
+            platform_plugin = application.platformName()
         payload["gui"] = {
-            "PySide6": importlib.util.find_spec("PySide6") is not None,
+            "PySide6": pyside,
+            "PySide6_version": pyside_version,
+            "Qt_version": qt_version,
+            "platform_plugin": platform_plugin,
             "matplotlib": importlib.util.find_spec("matplotlib") is not None,
+            "gtkwave_available": shutil.which("gtkwave") is not None,
+            "gtkwave_path": shutil.which("gtkwave"),
             "display": bool(
                 __import__("os").environ.get("DISPLAY")
                 or __import__("os").environ.get("WAYLAND_DISPLAY")
             ),
-            "status": "diagnostic_only_until_G09",
+            "g09_contract_version": G09_CONTRACT_VERSION,
+            "g09_contract_sha256": G09_CONTRACT_SHA256,
+            "status": "ready" if pyside else "gui_runtime_missing",
         }
     return payload
 

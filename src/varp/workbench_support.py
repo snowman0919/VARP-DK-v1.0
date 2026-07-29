@@ -20,6 +20,10 @@ G08_CONTRACT_VERSION = "1.0.0"
 G08_CONTRACT_SHA256 = (
     "e4f2a82678449e9a5a260b2bd367b2502f3793ffb387d4c6f693b21f4c530b6c"
 )
+G09_CONTRACT_VERSION = "1.0.0"
+G09_CONTRACT_SHA256 = (
+    "8190cfdf7342983fd85163ca3eeb5984f07df42ca94227b453abb768e9d7694c"
+)
 REQUEST_CONTRACT_VERSION = "2.0.0"
 REQUEST_CONTRACT_SHA256 = (
     "7c9fcf3f32c210d8610d290f5121b7686378a8fe00ce66638f5081c46ebcdd05"
@@ -45,6 +49,10 @@ SOURCE_ROOTS = (
     "scripts",
     "src",
     "tests",
+)
+G09_SOURCE_FILES = (
+    "assets/fonts/DejaVuSans.ttf",
+    "assets/fonts/LICENSE.txt",
 )
 RUN_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 
@@ -297,6 +305,38 @@ def source_inputs(root: Path, commit: str) -> list[dict[str, str]]:
             {"path": path, "mode": mode, "sha256": sha256_bytes(payload)}
         )
     return result
+
+
+def g09_source_inputs(root: Path, commit: str) -> list[dict[str, str]]:
+    """Extend the unchanged G08 closure with the two locked G09 font files."""
+    result = source_inputs(root, commit)
+    for path in G09_SOURCE_FILES:
+        record = subprocess.run(
+            ["git", "ls-tree", commit, "--", path],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        if not record:
+            raise ValueError(f"G09 source closure is missing: {path}")
+        metadata, observed_path = record.split("\t", 1)
+        mode, kind, object_id = metadata.split(" ")
+        if observed_path != path or kind != "blob" or mode not in {
+            "100644",
+            "100755",
+        }:
+            raise ValueError(f"G09 source closure entry mismatch: {path}")
+        payload = subprocess.run(
+            ["git", "cat-file", "blob", object_id],
+            cwd=root,
+            capture_output=True,
+            check=True,
+        ).stdout
+        result.append(
+            {"path": path, "mode": mode, "sha256": sha256_bytes(payload)}
+        )
+    return sorted(result, key=lambda item: item["path"])
 
 
 def verify_tracked_input(

@@ -18,16 +18,25 @@ CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
 DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate-g00 g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 g07 validate-g07 g08 record-g08 validate-g08 run sweep validate evidence reproduce-g08 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
+.PHONY: doctor gui-doctor bootstrap bootstrap-gui gui gui-smoke smoke test test-all g00 validate-g00 g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 g07 validate-g07 g08 record-g08 validate-g08 record-g09 validate-g09 run sweep validate evidence reproduce-g08 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
 
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
 
 gui-doctor:
-	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --gui
+	QT_QPA_PLATFORM=offscreen PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --gui
 
 bootstrap:
 	$(BOOTSTRAP_PYTHON) scripts/bootstrap.py
+
+bootstrap-gui:
+	$(PYTHON) scripts/bootstrap_gui.py
+
+gui:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.gui
+
+gui-smoke:
+	QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=Fusion QT_SCALE_FACTOR=1 QT_FONT_DPI=96 LC_ALL=C PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.gui_smoke
 
 test:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest discover -s tests -v
@@ -132,6 +141,12 @@ record-g08:
 
 validate-g08:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g08 validate
+
+record-g09:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g09 run
+
+validate-g09:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g09 validate
 
 contract-python:
 	$(PYTHON) scripts/generate_contract.py --check
