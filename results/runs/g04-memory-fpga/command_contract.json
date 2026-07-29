@@ -1,0 +1,48 @@
+{
+  "channel_rule": "channel of internal burst zero",
+  "command_fields": [
+    "request",
+    "epoch",
+    "internal_burst_index",
+    "internal_burst_count",
+    "address_bytes",
+    "length_bytes",
+    "operation",
+    "traffic_class",
+    "channel",
+    "rank",
+    "bank",
+    "row",
+    "column"
+  ],
+  "command_identity": [
+    "epoch",
+    "request_id",
+    "internal_burst_index"
+  ],
+  "completion_fields": [
+    "request_id",
+    "epoch",
+    "internal_burst_index",
+    "channel",
+    "status",
+    "flags",
+    "error_code",
+    "request_data_tag"
+  ],
+  "demand_id_namespace": "request_id[31] == 0",
+  "prefetch_exhaustion_rule": "allocate through 0xffffffff once, then discard new candidates without blocking demand; never wrap within an epoch",
+  "prefetch_id_namespace": "request_id[31] == 1",
+  "request_v1_mutated": false,
+  "reset_rule": "runEpoch changes after reset; older-epoch completions are invalid",
+  "response_count": "one after all unique internal bursts",
+  "response_order": "logical request acceptance order",
+  "schema_version": 1,
+  "status_priority": [
+    "ok",
+    "canceled_reset",
+    "error",
+    "crc_error"
+  ],
+  "tag_rule": "identical request-level tag on every completion; retain lowest internal burst index and merge mismatch as status error code 1 without overriding crc_error"
+}

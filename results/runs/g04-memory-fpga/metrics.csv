@@ -1,0 +1,5 @@
+stage,duration_ms,status,classification
+g04_rtl,21313.748,pass,bounded_rtl_or_build_validation
+schema_check,2911.255,pass,bounded_rtl_or_build_validation
+plugin_check,15312.404,pass,bounded_rtl_or_build_validation
+full_python_regression,108.514,pass,bounded_rtl_or_build_validation

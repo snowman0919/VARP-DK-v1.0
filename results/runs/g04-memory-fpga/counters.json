@@ -1,0 +1,13 @@
+{
+  "aggregation_cases": 1,
+  "channel_configurations": 3,
+  "plugins_regressed": 11,
+  "prefetch_id_exhaustion_cases": 1,
+  "prefetch_reinjection_cases": 1,
+  "prefetch_stall_cases": 1,
+  "python_tests": 55,
+  "queue_full_cases": 1,
+  "random_requests": 32,
+  "reset_epoch_cases": 1,
+  "scala_rtl_tests": 6
+}

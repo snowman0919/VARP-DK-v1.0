@@ -1,0 +1,18 @@
+goal: G04
+run_id: g04-memory-fpga
+contract_version: 1.1.0
+contract_sha256: 33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c
+queue_policies_tested: [age_aware_fifo, fifo]
+mapping_policies_tested: [burst_interleaved]
+prefetch_policies_tested: [none, sequential_next_tile]
+waveform_queue_policy: fifo
+waveform_mapping_policy: burst_interleaved
+waveform_prefetch_policy: none
+queue_depths_tested: [2, 4, 8]
+reorder_depths_tested: [2, 4, 8, 64]
+burst_bytes: 128
+channels_tested: [1, 2, 4]
+rtl_seeds: [1025, 1026, 1027, 1028, 1029, 1030, 1041, 1042, 1044]
+random_seed: 1027
+waveform_seed: 1025
+source: git_archive

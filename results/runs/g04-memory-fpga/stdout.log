@@ -1,0 +1,325 @@
+===== g04_rtl =====
+[info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
+[info] loading settings for project source-build from plugins.sbt ...
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/project
+[info] loading settings for project source from build.sbt ...
+[info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/)
+[info] compiling 7 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/target/scala-2.12/classes ...
+[info] done compiling
+[info] compiling 5 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/target/scala-2.12/test-classes ...
+[warn] 212 feature warnings; re-run with -feature for details
+[warn] one warning found
+[info] done compiling
+[info] MemoryFpgaSpec:
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:22
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.152 : Checks and transforms
+[Progress] at 0.253 : Generate Verilog to build/g04-simWorkspace/tmp/job_1
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 0.312
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/build/g04-simWorkspace/MemoryFpgaPipeline
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1546.895 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1025
+[Done] Simulation done in 10.142 ms
+[info] - internal bursts preserve RequestV1 and reorder unique completions
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:24
+[Progress] at 1.882 : Elaborate components
+[Progress] at 1.893 : Checks and transforms
+[Progress] at 1.913 : Generate Verilog to ./simWorkspace/tmp/job_2
+[Warning] 18 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 1.930
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/./simWorkspace/MemoryFpgaPipeline
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1370.703 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1026
+[Done] Simulation done in 5.046 ms
+[info] - queue full, command backpressure, reset epoch, and late response
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:25
+[Progress] at 3.310 : Elaborate components
+[Progress] at 3.331 : Checks and transforms
+[Progress] at 3.422 : Generate Verilog to ./simWorkspace/tmp/job_3
+[Warning] 20 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 3.461
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/./simWorkspace/MemoryFpgaPipeline_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1680.475 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1027
+[Done] Simulation done in 17.785 ms
+[info] - random traffic is lossless and ordered under backpressure
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:27
+[Progress] at 5.165 : Elaborate components
+[Progress] at 5.169 : Checks and transforms
+[Progress] at 5.173 : Generate Verilog to ./simWorkspace/tmp/job_4
+[Done] at 5.177
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/./simWorkspace/ResponseReorder
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1220.823 ms
+[Progress] Start ResponseReorder test simulation with seed 1028
+[Done] Simulation done in 2.279 ms
+[info] - response aggregation is deterministic under completion reordering
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:29
+[Progress] at 6.403 : Elaborate components
+[Progress] at 6.410 : Checks and transforms
+[Progress] at 6.419 : Generate Verilog to ./simWorkspace/tmp/job_5
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 6.427
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_2' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/./simWorkspace/MemoryFpgaPipeline_2
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1407.663 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1041
+[Done] Simulation done in 1.904 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:30
+[Progress] at 7.839 : Elaborate components
+[Progress] at 7.845 : Checks and transforms
+[Progress] at 7.853 : Generate Verilog to ./simWorkspace/tmp/job_6
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 7.861
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_3' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/./simWorkspace/MemoryFpgaPipeline_3
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1257.374 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1042
+[Done] Simulation done in 1.686 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:31
+[Progress] at 9.122 : Elaborate components
+[Progress] at 9.128 : Checks and transforms
+[Progress] at 9.135 : Generate Verilog to ./simWorkspace/tmp/job_7
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 9.142
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_4' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/./simWorkspace/MemoryFpgaPipeline_4
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1283.902 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1044
+[Done] Simulation done in 2.027 ms
+[info] - integrated burst mapping covers one, two, and four channels
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:33
+[Progress] at 10.432 : Elaborate components
+[Progress] at 10.437 : Checks and transforms
+[Progress] at 10.442 : Generate Verilog to ./simWorkspace/tmp/job_8
+[Warning] 18 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 10.448
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_5' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/./simWorkspace/MemoryFpgaPipeline_5
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1271.538 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1029
+[Done] Simulation done in 2.891 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.29 23:47:34
+[Progress] at 11.725 : Elaborate components
+[Progress] at 11.733 : Checks and transforms
+[Progress] at 11.740 : Generate Verilog to ./simWorkspace/tmp/job_9
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 11.747
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_6' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g04-clean-room/source/./simWorkspace/MemoryFpgaPipeline_6
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1285.969 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1030
+G04_MEMORY_RTL PASS no_loss=1 no_duplicate=1 ordering=1 backpressure=1 reset_epoch=1 random_requests=32 queue_full=1 aggregation=1 out_of_range=1 channels=1,2,4 prefetch_reinject=1 prefetch_stall=1 id_exhaustion=1
+[Done] Simulation done in 1.811 ms
+[info] - prefetch stalls safely, reenters once, and exhausts IDs without wrap
+[info] Run completed in 13 seconds, 383 milliseconds.
+[info] Total number of tests run: 6
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 18 s, completed Jul 29, 2026, 11:47:35 PM
+===== schema_check =====
+{
+  "checks": {
+    "codegen_fresh": true,
+    "cpp_compiled": true,
+    "packed_bytes_equal": true,
+    "python_tests": true,
+    "scala_compiled": true
+  },
+  "contract_sha256": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
+  "contract_version": "1.1.0",
+  "diagnostics": {
+    "cmake_configured": true
+  },
+  "field_counts": {
+    "metrics": 40,
+    "request": 12,
+    "response": 10
+  },
+  "golden": {
+    "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+    "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+    "response_hex": "0100000002000000001000000000000080000000887766554433221103000000"
+  },
+  "languages": [
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "python",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
+      "version": "1.1.0"
+    },
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "cpp",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
+      "version": "1.1.0"
+    },
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "scala",
+      "metric_fields": 40,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "33c92c1c1abd0a2974dc4599ab59a3de28d993947256222d46f9d28b58f63a0c",
+      "version": "1.1.0"
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass"
+}
+===== plugin_check =====
+{
+  "checks": {
+    "canonical_fixture_python_passed": true,
+    "documented_example_discovered": true,
+    "documented_example_scala_is_plugin_local": true,
+    "inventory_fresh": true,
+    "python_tests": true,
+    "rtl_fixture_sha256": "0517b28748b558c486d5964770810937d6a08e426b8864e686373f9740aec142",
+    "scala_compiled": true,
+    "trace_equal": true,
+    "verilator_passed": true
+  },
+  "fixture_counts": {
+    "mapping": 21,
+    "prefetch": 3,
+    "queue": 3,
+    "workload": 3
+  },
+  "golden_cases": 12,
+  "plugins": [
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/mapping/burst_interleaved/manifest.json",
+      "name": "burst_interleaved",
+      "scala_key": "varp.plugins.BurstInterleavedMapperProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/mapping/linear/manifest.json",
+      "name": "linear",
+      "scala_key": "varp.plugins.LinearMapperProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "mapping",
+      "manifest": "plugins/examples/xor_interleaved/manifest.json",
+      "name": "xor_interleaved",
+      "scala_key": "varp.plugins.examples.XorInterleavedProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "prefetch",
+      "manifest": "plugins/prefetch/none/manifest.json",
+      "name": "none",
+      "scala_key": "varp.plugins.NoPrefetchProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "prefetch",
+      "manifest": "plugins/prefetch/sequential_next_tile/manifest.json",
+      "name": "sequential_next_tile",
+      "scala_key": "varp.plugins.SequentialNextTilePrefetchProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/queue/age_aware_fifo/manifest.json",
+      "name": "age_aware_fifo",
+      "scala_key": "varp.plugins.AgeAwareFifoQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/queue/fifo/manifest.json",
+      "name": "fifo",
+      "scala_key": "varp.plugins.FifoQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "queue",
+      "manifest": "plugins/examples/priority/manifest.json",
+      "name": "priority",
+      "scala_key": "varp.plugins.PriorityQueueProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/attention/manifest.json",
+      "name": "attention",
+      "scala_key": "varp.plugins.AttentionWorkloadProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/lm_head/manifest.json",
+      "name": "lm_head",
+      "scala_key": "varp.plugins.LmHeadWorkloadProvider"
+    },
+    {
+      "api_version": "1.0.0",
+      "implementation_version": "1.0.0",
+      "kind": "workload",
+      "manifest": "plugins/workload/mlp/manifest.json",
+      "name": "mlp",
+      "scala_key": "varp.plugins.MlpWorkloadProvider"
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass",
+  "trace_sha256": "d7d39ec2fdaee63355a2bba016eebff14b8278992bd2aa1e1daad0c028d67331"
+}
+===== full_python_regression =====

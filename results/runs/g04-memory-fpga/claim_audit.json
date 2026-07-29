@@ -1,0 +1,25 @@
+{
+  "build_validation_checks": [
+    {
+      "check": "The recorded bounded SpinalHDL/Verilator suite passes the G04 request, burst, mapping, prefetch, reset-epoch, and response-reorder functional properties.",
+      "evidence": [
+        "raw_events.csv",
+        "correctness.json",
+        "counters.json",
+        "waveform.vcd",
+        "command_contract.json"
+      ],
+      "id": "G04-B01",
+      "status": "supported_rtl_sim_claim"
+    }
+  ],
+  "claims": [],
+  "prohibited_claims": [
+    "DRAM timing, row-buffer, refresh, or bandwidth correctness",
+    "G05 chip-link latency or reliability",
+    "FPGA synthesis, timing closure, resource, power, or thermal results",
+    "physical DDR3 or board performance",
+    "end-to-end LLM acceleration"
+  ],
+  "schema_version": 1
+}

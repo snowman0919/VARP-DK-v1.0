@@ -1,0 +1,11 @@
+{
+  "format": "VCD",
+  "producer_commit": "0fe2d75a710e142f34e07394175cfbe7a77727ea",
+  "schema_version": 1,
+  "seed": 1025,
+  "sha256": "f3089f1cd2c9f6acfff29eac4b53b293d26a73b9d50144af409913ca60710a7d",
+  "simulator": "Verilator",
+  "test": "internal bursts preserve RequestV1 and reorder unique completions",
+  "timescale": "1ps",
+  "waveform": "waveform.vcd"
+}

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">G04 Memory FPGA functional RTL pipeline</title>
+  <desc id="desc">Demand and reserved-ID prefetch requests enter an atomic queue and reorder allocation, then pass through scheduling, internal burst generation, per-burst mapping, the DRAM adapter command boundary, and ordered response aggregation. Epoch and internal burst identity protect reset and out-of-order completions; exhausted prefetch IDs never wrap or block demand.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#29445f"/>
+    </marker>
+    <style>
+      .title { font: 700 27px sans-serif; fill: #142b3e; }
+      .sub { font: 15px sans-serif; fill: #45647c; }
+      .box { stroke: #29445f; stroke-width: 2; rx: 12; }
+      .label { font: 700 16px sans-serif; fill: #142b3e; text-anchor: middle; }
+      .small { font: 13px sans-serif; fill: #29445f; text-anchor: middle; }
+      .arrow { stroke: #29445f; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .side { stroke: #7a4c16; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="650" fill="#f7fafc"/>
+  <text x="52" y="52" class="title">G04 Memory FPGA — functional correctness boundary</text>
+  <text x="52" y="80" class="sub">Original RequestV1 is immutable; internal burst and epoch tags form the G05/G06 adapter identity.</text>
+
+  <rect x="42" y="130" width="170" height="82" class="box" fill="#dceef8"/>
+  <text x="127" y="162" class="label">Demand RequestV1</text>
+  <text x="127" y="187" class="small">ID bit 31 = 0</text>
+
+  <rect x="42" y="264" width="170" height="82" class="box" fill="#fff0d8"/>
+  <text x="127" y="296" class="label">Prefetch candidate</text>
+  <text x="127" y="321" class="small">reserved ID, no wrap</text>
+
+  <rect x="274" y="166" width="190" height="116" class="box" fill="#e7f3e5"/>
+  <text x="369" y="203" class="label">Atomic admission</text>
+  <text x="369" y="229" class="small">RequestQueue</text>
+  <text x="369" y="251" class="small">+ reorder allocation</text>
+
+  <rect x="520" y="166" width="176" height="116" class="box" fill="#e7f3e5"/>
+  <text x="608" y="203" class="label">BurstGenerator</text>
+  <text x="608" y="229" class="small">internal index/count</text>
+  <text x="608" y="251" class="small">RequestV1 preserved</text>
+
+  <rect x="752" y="166" width="176" height="116" class="box" fill="#e7f3e5"/>
+  <text x="840" y="203" class="label">Burst mapper</text>
+  <text x="840" y="229" class="small">channel/rank/bank</text>
+  <text x="840" y="251" class="small">row/column</text>
+
+  <rect x="984" y="166" width="176" height="116" class="box" fill="#dceef8"/>
+  <text x="1072" y="203" class="label">DramCommand</text>
+  <text x="1072" y="229" class="small">epoch + request ID</text>
+  <text x="1072" y="251" class="small">+ internal burst ID</text>
+
+  <path d="M212 171 L274 205" class="arrow"/>
+  <path d="M212 305 L274 250" class="side"/>
+  <path d="M464 224 L520 224" class="arrow"/>
+  <path d="M696 224 L752 224" class="arrow"/>
+  <path d="M928 224 L984 224" class="arrow"/>
+
+  <rect x="984" y="394" width="176" height="100" class="box" fill="#dceef8"/>
+  <text x="1072" y="426" class="label">DramCompletion</text>
+  <text x="1072" y="451" class="small">echo identity tuple</text>
+  <text x="1072" y="473" class="small">tag/status/channel</text>
+
+  <rect x="676" y="386" width="238" height="116" class="box" fill="#eee5f7"/>
+  <text x="795" y="422" class="label">ResponseReorder</text>
+  <text x="795" y="448" class="small">duplicate mask + aggregation</text>
+  <text x="795" y="472" class="small">acceptance-order release</text>
+
+  <rect x="394" y="402" width="194" height="84" class="box" fill="#dceef8"/>
+  <text x="491" y="436" class="label">Parent ResponseV1</text>
+  <text x="491" y="462" class="small">exactly once</text>
+
+  <path d="M984 444 L914 444" class="arrow"/>
+  <path d="M676 444 L588 444" class="arrow"/>
+
+  <path d="M840 282 L840 324 L194 324" class="side"/>
+  <text x="520" y="313" class="small">observe demand burst → candidate FIFO → reserved-ID reinjection</text>
+
+  <rect x="42" y="548" width="1118" height="64" rx="10" fill="#edf2f6" stroke="#8ba0b2"/>
+  <text x="601" y="574" class="label">Reset contract</text>
+  <text x="601" y="597" class="small">Harness changes runEpoch after reset; late completions cannot alias new requests and are counted invalid.</text>
+</svg>

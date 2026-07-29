@@ -1,0 +1,5 @@
+stage,returncode,duration_ms,command
+g04_rtl,0,21313.748,"[""$PATH/sbt"", ""testOnly varp.MemoryFpgaSpec""]"
+schema_check,0,2911.255,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""varp.schema_check""]"
+plugin_check,0,15312.404,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""varp.plugin_check""]"
+full_python_regression,0,108.514,"[""$PROJECT_ROOT/.venv/bin/python"", ""-m"", ""unittest"", ""discover"", ""-s"", ""tests"", ""-v""]"

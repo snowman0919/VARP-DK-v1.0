@@ -1,0 +1,24 @@
+{
+  "acceptance_order_preserved": true,
+  "all": true,
+  "backpressure_stable": true,
+  "channels_passed": [
+    1,
+    2,
+    4
+  ],
+  "clean_git_archive": true,
+  "deterministic_aggregation_passed": true,
+  "full_python_regression_passed": true,
+  "no_duplicate_parent_response": true,
+  "no_loss": true,
+  "plugin_regression_passed": true,
+  "prefetch_id_exhaustion_passed": true,
+  "prefetch_reinjection_passed": true,
+  "prefetch_stall_stability_passed": true,
+  "queue_full_passed": true,
+  "random_requests_passed": 32,
+  "reset_epoch_isolated": true,
+  "schema_regression_passed": true,
+  "spinal_verilator_passed": true
+}
