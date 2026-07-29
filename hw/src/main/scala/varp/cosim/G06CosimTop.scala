@@ -1,0 +1,377 @@
+package varp.cosim
+
+import java.nio.file.Path
+import java.nio.file.Paths
+
+import spinal.core._
+import spinal.lib._
+import varp.link._
+import varp.memory._
+import varp.plugins._
+
+object G06CosimTop {
+  val SupportedChannels: Vector[Int] = Vector(1, 2, 4)
+  val Ranks = 2
+  val Banks = 8
+  val Rows = 65536
+  val InternalColumns = 64
+  val BurstBytes = 128
+  val LinkCount = 2
+  val LinkWidthBits = 64
+  val MemoryQueueDepth = 8
+  val ReorderDepth = 16
+  val WeightFifoDepth = 16
+
+  def geometry(channels: Int): Geometry = {
+    require(
+      SupportedChannels.contains(channels),
+      s"G06 supports 1, 2, or 4 channels, not $channels"
+    )
+    Geometry(
+      channels,
+      Ranks,
+      Banks,
+      Rows,
+      InternalColumns,
+      BurstBytes
+    )
+  }
+}
+
+/** Verilator-facing G06 top at the G05 DramCommand/DramCompletion boundary.
+  *
+  * The three clocks and resets are explicit ports. G05AsyncLinkSystem owns all
+  * CDC FIFOs; the counters below are observations only and do not create new
+  * functional clock-domain crossings.
+  */
+class G06CosimTop(val channels: Int) extends Component {
+  import G06CosimTop._
+
+  require(
+    SupportedChannels.contains(channels),
+    s"G06 supports 1, 2, or 4 channels, not $channels"
+  )
+
+  private val runtimeGeometry = geometry(channels)
+  private val channelWidth = scala.math.max(1, log2Up(channels))
+  private val rankWidth = scala.math.max(1, log2Up(Ranks))
+  private val bankWidth = scala.math.max(1, log2Up(Banks))
+  private val rowWidth = scala.math.max(1, log2Up(Rows))
+  private val columnWidth = scala.math.max(1, log2Up(InternalColumns))
+  private val reorderOccupancyWidth = log2Up(ReorderDepth + 1)
+  private val tokenOccupancyWidth = log2Up(WeightFifoDepth + 1)
+  private val memoryQueueOccupancyWidth = log2Up(MemoryQueueDepth + 1)
+
+  val io = new Bundle {
+    val mainClock = in Bool ()
+    val mainReset = in Bool ()
+    val linkClock = in Bool ()
+    val linkReset = in Bool ()
+    val memoryClock = in Bool ()
+    val memoryReset = in Bool ()
+
+    val currentEpoch = in UInt (32 bits)
+    val request = slave Stream (Bits(256 bits))
+    val command = master Stream (
+      DramCommand(
+        channelWidth,
+        rankWidth,
+        bankWidth,
+        rowWidth,
+        columnWidth
+      )
+    )
+    val completion = slave Stream (DramCompletion())
+    val terminal = master Stream (LinkPacket())
+    val consumerEnable = in Bool ()
+    val measurementEnable = in Bool ()
+
+    val measurementComplete = out Bool ()
+    val ordinalExhausted = out Bool ()
+    val elaboratedChannels = out UInt (3 bits)
+    val acceptedRequests = out UInt (32 bits)
+    val parentRequestsIssued = out UInt (32 bits)
+    val internalBurstsIssued = out UInt (32 bits)
+    val completedRequests = out UInt (32 bits)
+    val deliveredPayloadBytes = out UInt (64 bits)
+    val consumedPayloadBytes = out UInt (64 bits)
+    val starvationMainCycles = out UInt (64 bits)
+    val linkWaitMainCycles = out UInt (64 bits)
+    val mainReorderWaitMainCycles = out UInt (64 bits)
+    val memoryIngressReorderWaitCycles = out UInt (64 bits)
+    val outstandingOccupancy =
+      out UInt (reorderOccupancyWidth bits)
+    val memoryIngressOccupancy =
+      out UInt (reorderOccupancyWidth bits)
+    val tokenOccupancy = out UInt (tokenOccupancyWidth bits)
+    val tokenPeakOccupancy = out UInt (tokenOccupancyWidth bits)
+    val tokenByteOccupancy = out UInt (64 bits)
+
+    val linkCycles = out UInt (64 bits)
+    val requestWireBytes = out UInt (65 bits)
+    val responseWireBytes = out UInt (65 bits)
+    val totalWireBytes = out UInt (66 bits)
+    val requestBusyBeats = out UInt (65 bits)
+    val responseBusyBeats = out UInt (65 bits)
+    val totalBusyBeats = out UInt (66 bits)
+    val requestCreditStallCycles = out UInt (65 bits)
+    val responseCreditStallCycles = out UInt (65 bits)
+    val totalCreditStallCycles = out UInt (66 bits)
+    val requestRxFifoStallCycles = out UInt (65 bits)
+    val responseRxFifoStallCycles = out UInt (65 bits)
+    val totalRxFifoStallCycles = out UInt (66 bits)
+
+    val memoryIngressDuplicates = out UInt (32 bits)
+    val memoryIngressInvalidPackets = out UInt (32 bits)
+    val memoryIngressOldEpochPackets = out UInt (32 bits)
+    val mainDuplicateResponses = out UInt (32 bits)
+    val mainInvalidResponses = out UInt (32 bits)
+    val mainOldEpochResponses = out UInt (32 bits)
+    val measurementAccepted = out UInt (32 bits)
+    val measurementTerminal = out UInt (32 bits)
+    val measurementBufferedBytes = out UInt (64 bits)
+    val measurementIntervalMainCycles = out UInt (64 bits)
+    val measurementConsumerActiveMainCycles = out UInt (64 bits)
+
+    val memoryQueueOccupancy =
+      out UInt (memoryQueueOccupancyWidth bits)
+    val memoryQueuePeakOccupancy =
+      out UInt (memoryQueueOccupancyWidth bits)
+    val memoryFpgaCycles = out UInt (64 bits)
+    val memoryCommandWaitCycles = out UInt (64 bits)
+    val memoryQueueOccupancyArea = out UInt (68 bits)
+
+    val parentRequestFire = out Bool ()
+    val parentRequestRecord = out Bits (256 bits)
+    val parentRequestEpoch = out UInt (32 bits)
+    val parentResponseFire = out Bool ()
+    val parentResponseRecord = out Bits (256 bits)
+    val parentResponseEpoch = out UInt (32 bits)
+
+    val memoryReorderInsert = out Bool ()
+    val memoryReorderRelease = out Bool ()
+    val memoryReorderInsertPacket = out (LinkPacket())
+    val memoryReorderReleasePacket = out (LinkPacket())
+    val mainReorderInsert = out Bool ()
+    val mainReorderRelease = out Bool ()
+    val mainReorderInsertPacket = out (LinkPacket())
+    val mainReorderReleasePacket = out (LinkPacket())
+    val consumeValid = out Bool ()
+    val consumePacket = out (LinkPacket())
+    val consumedThisCycle = out UInt (32 bits)
+  }
+
+  val mainClockDomain = ClockDomain(
+    io.mainClock,
+    io.mainReset,
+    config = ClockDomainConfig(resetKind = ASYNC)
+  )
+  val linkClockDomain = ClockDomain(
+    io.linkClock,
+    io.linkReset,
+    config = ClockDomainConfig(resetKind = ASYNC)
+  )
+  val memoryClockDomain = ClockDomain(
+    io.memoryClock,
+    io.memoryReset,
+    config = ClockDomainConfig(resetKind = ASYNC)
+  )
+
+  val system = new G05AsyncLinkSystem(
+    PolicyRegistry.queueProvider("fifo"),
+    PolicyRegistry.mapperProvider("burst_interleaved"),
+    PolicyRegistry.prefetchProvider("none"),
+    runtimeGeometry,
+    linkCount = LinkCount,
+    widthBits = LinkWidthBits,
+    fixedLatencyCycles = 1,
+    fifoDepth = 4,
+    creditDepth = 2,
+    creditReturnCycles = 1,
+    cdcDepth = 4,
+    reorderDepth = ReorderDepth,
+    headerBytes = 8,
+    crcBytes = 4,
+    errorRatePpm = 0,
+    errorSeed = 0,
+    weightFifoDepth = WeightFifoDepth,
+    consumerNumerator = 16,
+    consumerDenominator = 1,
+    mainClock = mainClockDomain,
+    linkClock = linkClockDomain,
+    memoryClock = memoryClockDomain,
+    memoryQueueDepth = MemoryQueueDepth,
+    burstBytes = BurstBytes
+  )
+
+  system.io.currentEpoch := io.currentEpoch
+  system.io.request << io.request
+  io.command << system.io.command
+  system.io.completion << io.completion
+  io.terminal << system.io.terminal
+  system.io.consumerEnable := io.consumerEnable
+  system.io.measurementEnable := io.measurementEnable
+
+  io.measurementComplete := system.io.measurementComplete
+  io.ordinalExhausted := system.io.ordinalExhausted
+  io.elaboratedChannels := channels
+  io.acceptedRequests := system.io.acceptedRequests
+  io.parentRequestsIssued := system.io.parentRequestsIssued
+  io.internalBurstsIssued := system.io.internalBurstsIssued
+  io.completedRequests := system.io.completedRequests
+  io.deliveredPayloadBytes := system.io.deliveredPayloadBytes
+  io.consumedPayloadBytes := system.io.consumedPayloadBytes
+  io.starvationMainCycles := system.io.starvationMainCycles
+  io.linkWaitMainCycles := system.io.linkWaitMainCycles
+  io.mainReorderWaitMainCycles :=
+    system.io.mainReorderWaitMainCycles
+  io.memoryIngressReorderWaitCycles :=
+    system.io.memoryIngressReorderWaitCycles
+  io.outstandingOccupancy := system.io.outstandingOccupancy
+  io.memoryIngressOccupancy := system.io.memoryIngressOccupancy
+  io.tokenOccupancy := system.io.tokenOccupancy
+  io.tokenPeakOccupancy := system.io.tokenPeakOccupancy
+  io.tokenByteOccupancy := system.io.tokenByteOccupancy
+  io.linkCycles := system.io.linkCycles
+
+  private def directionalSum(values: Vec[UInt]): UInt =
+    values(0).resize(65) + values(1).resize(65)
+
+  private def duplexSum(request: UInt, response: UInt): UInt =
+    request.resize(66) + response.resize(66)
+
+  io.requestWireBytes := directionalSum(system.io.requestWireBytes)
+  io.responseWireBytes := directionalSum(system.io.responseWireBytes)
+  io.totalWireBytes :=
+    duplexSum(io.requestWireBytes, io.responseWireBytes)
+  io.requestBusyBeats := directionalSum(system.io.requestBusyBeats)
+  io.responseBusyBeats := directionalSum(system.io.responseBusyBeats)
+  io.totalBusyBeats :=
+    duplexSum(io.requestBusyBeats, io.responseBusyBeats)
+  io.requestCreditStallCycles :=
+    directionalSum(system.io.requestCreditStallCycles)
+  io.responseCreditStallCycles :=
+    directionalSum(system.io.responseCreditStallCycles)
+  io.totalCreditStallCycles :=
+    duplexSum(
+      io.requestCreditStallCycles,
+      io.responseCreditStallCycles
+    )
+  io.requestRxFifoStallCycles :=
+    directionalSum(system.io.requestRxFifoStallCycles)
+  io.responseRxFifoStallCycles :=
+    directionalSum(system.io.responseRxFifoStallCycles)
+  io.totalRxFifoStallCycles :=
+    duplexSum(
+      io.requestRxFifoStallCycles,
+      io.responseRxFifoStallCycles
+    )
+
+  io.memoryIngressDuplicates := system.io.memoryIngressDuplicates
+  io.memoryIngressInvalidPackets :=
+    system.io.memoryIngressInvalidPackets
+  io.memoryIngressOldEpochPackets :=
+    system.io.memoryIngressOldEpochPackets
+  io.mainDuplicateResponses := system.io.mainDuplicateResponses
+  io.mainInvalidResponses := system.io.mainInvalidResponses
+  io.mainOldEpochResponses := system.io.mainOldEpochResponses
+  io.measurementAccepted := system.io.measurementAccepted
+  io.measurementTerminal := system.io.measurementTerminal
+  io.measurementBufferedBytes := system.io.measurementBufferedBytes
+  io.measurementIntervalMainCycles :=
+    system.io.measurementIntervalMainCycles
+  io.measurementConsumerActiveMainCycles :=
+    system.io.measurementConsumerActiveMainCycles
+
+  // Pull observations through the G05 boundary so Spinal creates legal
+  // pass-through ports on the intermediate component hierarchy.
+  val observedMemoryQueueOccupancy =
+    system.memoryArea.memory.io.queueOccupancy.pull()
+  val observedMemoryQueuePeakOccupancy =
+    system.memoryArea.memory.io.queuePeakOccupancy.pull()
+  val observedParentRequestValid =
+    system.memoryArea.memory.io.request.valid.pull()
+  val observedParentRequestReady =
+    system.memoryArea.memory.io.request.ready.pull()
+  val observedParentRequestRecord =
+    system.memoryArea.memory.io.request.payload.pull()
+  val observedParentResponseValid =
+    system.memoryArea.memory.io.response.valid.pull()
+  val observedParentResponseReady =
+    system.memoryArea.memory.io.response.ready.pull()
+  val observedParentResponseRecord =
+    system.memoryArea.memory.io.response.payload.pull()
+  val observedParentEpoch =
+    system.memoryArea.memory.io.runEpoch.pull()
+
+  val memoryMetrics = new ClockingArea(memoryClockDomain) {
+    val cycles = Reg(UInt(64 bits)) init (0)
+    val commandWait = Reg(UInt(64 bits)) init (0)
+    val queueArea = Reg(UInt(68 bits)) init (0)
+
+    when(io.measurementEnable) {
+      cycles := cycles + 1
+      when(system.io.command.valid && !system.io.command.ready) {
+        commandWait := commandWait + 1
+      }
+      queueArea :=
+        queueArea +
+          observedMemoryQueueOccupancy.resize(68)
+    }
+  }
+
+  io.memoryQueueOccupancy :=
+    observedMemoryQueueOccupancy
+  io.memoryQueuePeakOccupancy :=
+    observedMemoryQueuePeakOccupancy
+  io.memoryFpgaCycles := memoryMetrics.cycles
+  io.memoryCommandWaitCycles := memoryMetrics.commandWait
+  io.memoryQueueOccupancyArea := memoryMetrics.queueArea
+
+  io.parentRequestFire :=
+    observedParentRequestValid && observedParentRequestReady
+  io.parentRequestRecord := observedParentRequestRecord
+  io.parentRequestEpoch := observedParentEpoch
+  io.parentResponseFire :=
+    observedParentResponseValid && observedParentResponseReady
+  io.parentResponseRecord := observedParentResponseRecord
+  io.parentResponseEpoch := observedParentEpoch
+
+  io.memoryReorderInsert := system.io.memoryReorderInsert
+  io.memoryReorderRelease := system.io.memoryReorderRelease
+  io.memoryReorderInsertPacket :=
+    system.io.memoryReorderInsertPacket
+  io.memoryReorderReleasePacket :=
+    system.io.memoryReorderReleasePacket
+  io.mainReorderInsert := system.io.mainReorderInsert
+  io.mainReorderRelease := system.io.mainReorderRelease
+  io.mainReorderInsertPacket := system.io.mainReorderInsertPacket
+  io.mainReorderReleasePacket :=
+    system.io.mainReorderReleasePacket
+  io.consumeValid := system.io.consumeValid
+  io.consumePacket := system.io.consumePacket
+  io.consumedThisCycle := system.io.consumedThisCycle
+}
+
+object GenerateG06CosimTop {
+  private def outputRoot(args: Array[String]): Path =
+    args match {
+      case Array(path) => Paths.get(path)
+      case Array("--output", path) => Paths.get(path)
+      case _ =>
+        throw new IllegalArgumentException(
+          "usage: GenerateG06CosimTop [--output] <output-root>"
+        )
+    }
+
+  def generateAll(root: Path): Vector[SpinalReport[G06CosimTop]] =
+    G06CosimTop.SupportedChannels.map { channels =>
+      SpinalConfig(
+        targetDirectory = root.resolve(s"ch$channels").toString
+      ).generateVerilog(new G06CosimTop(channels))
+    }
+
+  def main(args: Array[String]): Unit = {
+    generateAll(outputRoot(args))
+  }
+}

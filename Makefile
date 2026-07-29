@@ -7,12 +7,13 @@ G02_RUN_ID ?= g02-architecture-lock
 G03_RUN_ID ?= g03-policy-sdk
 G04_RUN_ID ?= g04-memory-fpga
 G05_RUN_ID ?= g05-chip-link
+G06_RUN_ID ?= g06-dramsim-cosim
 CMAKE ?= $(CURDIR)/.venv/bin/cmake
 CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
 DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
+.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
 
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
@@ -84,6 +85,20 @@ g05:
 validate-g05:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g05 validate --run-id $(G05_RUN_ID)
 
+g06-rtl:
+	sbt "testOnly varp.G06CosimTopSpec" "runMain varp.cosim.GenerateG06CosimTop build/g06-rtl"
+
+g06-adapter:
+	$(CMAKE) -S . -B build/g06-adapter -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT) -DTHERMAL=OFF -DCMD_TRACE=ON -DADDR_TRACE=OFF
+	$(CMAKE) --build build/g06-adapter --target varp_g06_adapter_test
+	$(CTEST) --test-dir build/g06-adapter -R varp_g06_adapter_test --output-on-failure
+
+g06:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g06 run --run-id $(G06_RUN_ID)
+
+validate-g06:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g06 validate --run-id $(G06_RUN_ID)
+
 contract-python:
 	$(PYTHON) scripts/generate_contract.py --check
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest tests.test_contract -v
@@ -114,4 +129,4 @@ plugin-check:
 	$(PYTHON) scripts/generate_plugin_inventory.py --check
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.plugin_check
 
-reproduce: bootstrap test g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 g04 validate-g04 g05 validate-g05
+reproduce: bootstrap test g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 g04 validate-g04 g05 validate-g05 g06 validate-g06

@@ -26,3 +26,60 @@ if(EXISTS "${DRAMSIM3_ROOT}/CMakeLists.txt")
   set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
   add_subdirectory("${DRAMSIM3_ROOT}" "${CMAKE_BINARY_DIR}/dramsim3")
 endif()
+
+if(EXISTS "${CMAKE_SOURCE_DIR}/native/g06_adapter_test.cpp")
+  add_executable(
+    varp_g06_adapter_test
+    native/g06_adapter.cpp
+    native/g06_adapter_test.cpp
+  )
+  target_include_directories(
+    varp_g06_adapter_test PRIVATE "${CMAKE_SOURCE_DIR}/native"
+  )
+  target_compile_options(
+    varp_g06_adapter_test PRIVATE -Wall -Wextra -Wpedantic -Werror
+  )
+  add_test(NAME varp_g06_adapter_test COMMAND varp_g06_adapter_test)
+endif()
+
+set(G06_RTL_SOURCE "" CACHE FILEPATH "Generated G06CosimTop Verilog")
+set(G06_CHANNELS "" CACHE STRING "Elaborated G06 channel count")
+if(G06_RTL_SOURCE)
+  if(NOT EXISTS "${G06_RTL_SOURCE}")
+    message(FATAL_ERROR "G06_RTL_SOURCE does not exist: ${G06_RTL_SOURCE}")
+  endif()
+  if(NOT G06_CHANNELS MATCHES "^(1|2|4)$")
+    message(FATAL_ERROR "G06_CHANNELS must be 1, 2, or 4")
+  endif()
+  if(NOT TARGET dramsim3)
+    message(FATAL_ERROR "G06 requires the pinned DRAMsim3 target")
+  endif()
+  find_package(verilator REQUIRED HINTS "/usr/share/verilator")
+  add_executable(
+    varp_g06_cosim
+    native/g06_adapter.cpp
+    native/g06_cosim.cpp
+  )
+  target_include_directories(
+    varp_g06_cosim PRIVATE
+    "${CMAKE_SOURCE_DIR}/native"
+    "${DRAMSIM3_ROOT}/src"
+    "${DRAMSIM3_ROOT}/ext/headers"
+    "${DRAMSIM3_ROOT}/ext/fmt/include"
+  )
+  target_compile_definitions(
+    varp_g06_cosim PRIVATE "VARP_G06_CHANNELS=${G06_CHANNELS}"
+  )
+  set_source_files_properties(
+    native/g06_adapter.cpp
+    native/g06_cosim.cpp
+    PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic;-Werror"
+  )
+  target_link_libraries(varp_g06_cosim PRIVATE dramsim3)
+  verilate(
+    varp_g06_cosim
+    SOURCES "${G06_RTL_SOURCE}"
+    TRACE_FST
+    VERILATOR_ARGS --threads 1 -Wno-fatal
+  )
+endif()
