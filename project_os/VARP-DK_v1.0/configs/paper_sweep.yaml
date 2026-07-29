@@ -1,0 +1,12 @@
+experiment:
+  workloads:
+    - attention_1024x1152
+    - lm_head_1152x4096
+    - mlp_1152x6912
+  channels: [1, 2, 4]
+  queue_depth: [4, 8, 16, 32]
+  mapping: [linear, burst_interleaved, output_partition]
+  prefetch: [none, sequential]
+  link_count: [1, 2, 4]
+  link_width_bits: [64, 128, 256]
+  seeds: [1, 2, 3]

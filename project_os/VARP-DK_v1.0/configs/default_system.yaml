@@ -1,0 +1,20 @@
+system:
+  main_clock_mhz: 100
+  memory_fpga_clock_mhz: 100
+  timeout_cycles: 100000000
+consumer:
+  bytes_per_cycle: 16
+link:
+  count: 1
+  width_bits: 64
+  fixed_latency_cycles: 2
+  fifo_depth: 16
+memory:
+  type: DDR3
+  channels: 1
+  data_rate_mtps: 800
+  queue_depth: 8
+policies:
+  queue: fifo
+  mapping: linear
+  prefetch: none

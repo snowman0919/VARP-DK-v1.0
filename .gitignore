@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+
+# Evidence is intentionally versioned. Only transient run work is ignored.
+results/runs/.tmp-*/

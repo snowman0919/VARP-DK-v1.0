@@ -1,0 +1,13 @@
+workload:
+  plugin: projection
+  k: 64
+  n: 64
+system:
+  max_requests: 4096
+memory:
+  channels: 1
+  data_rate_mtps: 800
+run:
+  seed: 1
+  repetitions: 1
+  waveform: false

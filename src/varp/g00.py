@@ -1,0 +1,628 @@
+"""G00 read-only legacy intake and 16x4 INT8 MatVec baseline evidence."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import statistics
+import subprocess
+import tempfile
+from typing import Any, Iterable
+
+
+EXPECTED_OUTPUTS = (-271, 239, 287, 797)
+EXPECTED_CYCLES = 65
+INPUT_DIM = 16
+OUTPUT_DIM = 4
+SOURCE_FILE = Path("src/main/scala/qk/DecodeMatVecInt8.scala")
+TEST_FILE = Path("src/test/scala/qk/DecodeMatVecInt8Sim.scala")
+BOARD_CSV = Path("fpga_jtag_matvec.csv")
+BOARD_SUMMARY = Path("fpga_jtag_summary.json")
+BOARD_MANIFEST = Path("BOARD_RUN_MANIFEST.md")
+REQUIRED_RUN_FILES = {
+    "manifest.json",
+    "config.resolved.yaml",
+    "environment.json",
+    "git_state.json",
+    "stdout.log",
+    "stderr.log",
+    "raw_events.csv",
+    "counters.json",
+    "metrics.csv",
+    "correctness.json",
+    "waveform.vcd",
+    "baseline.csv",
+    "report.md",
+    "checksums.sha256",
+    "legacy_hdl_manifest.json",
+    "legacy_data_manifest.json",
+}
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_json(path: Path, payload: Any) -> None:
+    path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def tool_version(command: str, *arguments: str) -> dict[str, Any]:
+    executable = shutil.which(command)
+    if executable is None:
+        return {"available": False, "path": None, "version": None}
+    completed = subprocess.run(
+        [executable, *arguments],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    lines = (completed.stdout or completed.stderr).splitlines()
+    return {
+        "available": True,
+        "path": executable,
+        "version": lines[0] if lines else f"exit={completed.returncode}",
+    }
+
+
+def resolve_roots() -> tuple[Path, Path, Path]:
+    missing = [
+        name
+        for name in ("PROJECT_ROOT", "LEGACY_HDL_ROOT", "LEGACY_DATA_ROOT")
+        if not os.environ.get(name)
+    ]
+    if missing:
+        raise ValueError(f"missing environment variables: {', '.join(missing)}")
+    project = Path(os.environ["PROJECT_ROOT"]).resolve(strict=True)
+    hdl = Path(os.environ["LEGACY_HDL_ROOT"]).resolve(strict=True)
+    data = Path(os.environ["LEGACY_DATA_ROOT"]).resolve(strict=True)
+    for name, path in (
+        ("PROJECT_ROOT", project),
+        ("LEGACY_HDL_ROOT", hdl),
+        ("LEGACY_DATA_ROOT", data),
+    ):
+        if not path.is_dir():
+            raise ValueError(f"{name} is not a directory: {path}")
+    if project == hdl or project == data:
+        raise ValueError("project and legacy roots must be distinct")
+    if project.is_relative_to(hdl) or project.is_relative_to(data):
+        raise ValueError("project root must not be nested below a legacy root")
+    if hdl.is_relative_to(project) or data.is_relative_to(project):
+        raise ValueError("legacy roots must not be nested below the project")
+    return project, hdl, data
+
+
+def file_manifest(root: Path) -> dict[str, Any]:
+    files: list[dict[str, Any]] = []
+    for path in sorted(candidate for candidate in root.rglob("*") if candidate.is_file()):
+        stat = path.stat()
+        files.append(
+            {
+                "path": path.relative_to(root).as_posix(),
+                "bytes": stat.st_size,
+                "sha256": sha256(path),
+            }
+        )
+    canonical = json.dumps(files, separators=(",", ":"), sort_keys=True).encode()
+    return {
+        "root": str(root),
+        "file_count": len(files),
+        "total_bytes": sum(item["bytes"] for item in files),
+        "manifest_sha256": hashlib.sha256(canonical).hexdigest(),
+        "files": files,
+    }
+
+
+def deterministic_activation(input_dim: int = INPUT_DIM) -> list[int]:
+    activation: list[int] = []
+    for index in range(input_dim):
+        raw = ((index * 9 + 5) % 31) - 15
+        adjusted = (11 if index % 2 == 0 else -11) if raw == 0 else raw
+        activation.append(max(-128, min(127, adjusted)))
+    return activation
+
+
+def deterministic_weight(output_index: int, input_index: int) -> int:
+    raw = ((output_index + 3) * (input_index + 5) + output_index * 7) % 29
+    signed = raw - 14
+    adjusted = signed if (output_index + input_index) % 2 == 0 else -signed
+    if adjusted == 0:
+        adjusted = output_index - input_index
+    return max(-128, min(127, adjusted))
+
+
+def cpu_reference() -> tuple[int, ...]:
+    activation = deterministic_activation()
+    return tuple(
+        sum(
+            value * deterministic_weight(output_index, input_index)
+            for input_index, value in enumerate(activation)
+        )
+        for output_index in range(OUTPUT_DIM)
+    )
+
+
+def parse_outputs(value: str) -> tuple[int, ...]:
+    return tuple(int(item) for item in value.split())
+
+
+def load_board_rows(data_root: Path) -> list[dict[str, str]]:
+    path = data_root / BOARD_CSV
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    if not rows:
+        raise ValueError(f"board CSV has no rows: {path}")
+    for row in rows:
+        if int(row["input_dim"]) != INPUT_DIM or int(row["output_dim"]) != OUTPUT_DIM:
+            raise ValueError("board CSV contains a non-16x4 result")
+        if int(row["compute_cycles"]) != EXPECTED_CYCLES:
+            raise ValueError("board CSV contains a non-65-cycle result")
+        if row["correctness_pass"].lower() != "true" or row["run_status"] != "pass":
+            raise ValueError("board CSV contains a failed result")
+        if parse_outputs(row["reference"]) != EXPECTED_OUTPUTS:
+            raise ValueError("board CSV reference differs from the CPU reference")
+        if parse_outputs(row["result"]) != EXPECTED_OUTPUTS:
+            raise ValueError("board CSV result differs from the CPU reference")
+    return rows
+
+
+def copy_legacy_project(hdl_root: Path, destination: Path) -> None:
+    shutil.copy2(hdl_root / "build.sbt", destination / "build.sbt")
+    shutil.copytree(hdl_root / "project", destination / "project")
+    shutil.copytree(hdl_root / "src", destination / "src")
+
+
+def run_rtl_baseline(
+    project_root: Path,
+    hdl_root: Path,
+) -> tuple[str, str, Path, tuple[int, ...], int, int]:
+    build_root = project_root / "build"
+    build_root.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="g00-", dir=build_root) as temporary:
+        work = Path(temporary)
+        copy_legacy_project(hdl_root, work)
+        completed = subprocess.run(
+            [
+                "sbt",
+                "testOnly qk.DecodeMatVecInt8Sim -- "
+                '-t "DecodeMatVecInt8 matches deterministic software reference"',
+            ],
+            cwd=work,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        combined = completed.stdout + "\n" + completed.stderr
+        match = re.search(
+            r"DecodeMatVecInt8Sim PASS: expected=\[([^\]]+)\] "
+            r"observed=\[([^\]]+)\] cycles=(\d+)",
+            combined,
+        )
+        if completed.returncode != 0 or match is None:
+            raise RuntimeError(
+                "legacy RTL baseline failed; inspect captured sbt output"
+            )
+        expected = tuple(int(item) for item in match.group(1).split(","))
+        observed = tuple(int(item) for item in match.group(2).split(","))
+        cycles = int(match.group(3))
+        seed_match = re.search(r"Start DecodeMatVecInt8 test simulation with seed (\d+)", combined)
+        simulator_seed = int(seed_match.group(1)) if seed_match else -1
+        wave = work / "generated/simWorkspace/DecodeMatVecInt8/test/wave.vcd"
+        if not wave.is_file():
+            raise RuntimeError(f"RTL baseline did not produce waveform: {wave}")
+        retained_wave = project_root / "build" / "g00-waveform.vcd"
+        shutil.copy2(wave, retained_wave)
+        return (
+            completed.stdout,
+            completed.stderr,
+            retained_wave,
+            observed,
+            cycles,
+            simulator_seed,
+        )
+
+
+def git_payload(project_root: Path, legacy_root: Path) -> dict[str, Any]:
+    def git(command: Iterable[str], cwd: Path) -> str:
+        completed = subprocess.run(
+            ["git", *command],
+            cwd=cwd,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        return completed.stdout.strip()
+
+    return {
+        "project_commit": git(("rev-parse", "HEAD"), project_root) or "unborn",
+        "project_status": git(("status", "--short"), project_root),
+        "legacy_repository": str(legacy_root),
+        "legacy_commit": git(("rev-parse", "HEAD"), legacy_root) or "unknown",
+        "legacy_scoped_status": git(
+            (
+                "status",
+                "--short",
+                "--",
+                str(Path(os.environ["LEGACY_HDL_ROOT"]).resolve()),
+                str(Path(os.environ["LEGACY_DATA_ROOT"]).resolve()),
+            ),
+            legacy_root,
+        ),
+    }
+
+
+def environment_payload() -> dict[str, Any]:
+    return {
+        "host": {
+            "platform": platform.platform(),
+            "machine": platform.machine(),
+            "python": platform.python_version(),
+        },
+        "tools": {
+            "git": tool_version("git", "--version"),
+            "java": tool_version("java", "-version"),
+            "sbt": tool_version("sbt", "--script-version"),
+            "verilator": tool_version("verilator", "--version"),
+            "python3": tool_version("python3", "--version"),
+        },
+    }
+
+
+def write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, Any]]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def generate_evidence(run_id: str) -> Path:
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", run_id):
+        raise ValueError("run-id may contain only letters, digits, '-' and '_'")
+    project_root, hdl_root, data_root = resolve_roots()
+    for required in (SOURCE_FILE, TEST_FILE):
+        if not (hdl_root / required).is_file():
+            raise ValueError(f"legacy HDL file is missing: {required}")
+    for required in (BOARD_CSV, BOARD_SUMMARY, BOARD_MANIFEST):
+        if not (data_root / required).is_file():
+            raise ValueError(f"legacy data file is missing: {required}")
+
+    before_hdl = file_manifest(hdl_root)
+    before_data = file_manifest(data_root)
+    board_rows = load_board_rows(data_root)
+    reference = cpu_reference()
+    if reference != EXPECTED_OUTPUTS:
+        raise AssertionError(f"CPU reference changed: {reference}")
+
+    stdout, stderr, retained_wave, rtl_outputs, rtl_cycles, simulator_seed = (
+        run_rtl_baseline(project_root, hdl_root)
+    )
+    after_hdl = file_manifest(hdl_root)
+    after_data = file_manifest(data_root)
+    if before_hdl["manifest_sha256"] != after_hdl["manifest_sha256"]:
+        raise RuntimeError("LEGACY_HDL_ROOT changed during G00")
+    if before_data["manifest_sha256"] != after_data["manifest_sha256"]:
+        raise RuntimeError("LEGACY_DATA_ROOT changed during G00")
+    if rtl_outputs != reference or rtl_cycles != EXPECTED_CYCLES:
+        raise RuntimeError(
+            f"RTL baseline mismatch: outputs={rtl_outputs}, cycles={rtl_cycles}"
+        )
+
+    run_dir = project_root / "results/runs" / run_id
+    if run_dir.exists():
+        shutil.rmtree(run_dir)
+    run_dir.mkdir(parents=True)
+    shutil.copy2(retained_wave, run_dir / "waveform.vcd")
+    retained_wave.unlink()
+    (run_dir / "stdout.log").write_text(stdout, encoding="utf-8")
+    (run_dir / "stderr.log").write_text(stderr, encoding="utf-8")
+    write_json(run_dir / "legacy_hdl_manifest.json", before_hdl)
+    write_json(run_dir / "legacy_data_manifest.json", before_data)
+    write_json(run_dir / "environment.json", environment_payload())
+
+    legacy_repo = hdl_root
+    while legacy_repo.parent != legacy_repo and not (legacy_repo / ".git").exists():
+        legacy_repo = legacy_repo.parent
+    write_json(run_dir / "git_state.json", git_payload(project_root, legacy_repo))
+    config_text = (
+        "goal: G00\n"
+        f"run_id: {run_id}\n"
+        "workload:\n"
+        "  type: int8_matvec\n"
+        f"  input_dim: {INPUT_DIM}\n"
+        f"  output_dim: {OUTPUT_DIM}\n"
+        "baseline:\n"
+        f"  expected_cycles: {EXPECTED_CYCLES}\n"
+        f"  simulator_seed: {simulator_seed}\n"
+        "claim_labels:\n"
+        "  board_csv: physical measured\n"
+        "  local_rerun: RTL simulated\n"
+    )
+    (run_dir / "config.resolved.yaml").write_text(config_text, encoding="utf-8")
+
+    raw_rows: list[dict[str, Any]] = []
+    for row in board_rows:
+        raw_rows.append(
+            {
+                "evidence_type": "physical measured",
+                "sequence": row["seq"],
+                "input_dim": row["input_dim"],
+                "output_dim": row["output_dim"],
+                "compute_cycles": row["compute_cycles"],
+                "clock_hz": row["clock_hz"],
+                "outputs": row["result"],
+                "correctness_pass": row["correctness_pass"].lower(),
+                "source": BOARD_CSV.as_posix(),
+            }
+        )
+    raw_rows.append(
+        {
+            "evidence_type": "RTL simulated",
+            "sequence": 0,
+            "input_dim": INPUT_DIM,
+            "output_dim": OUTPUT_DIM,
+            "compute_cycles": rtl_cycles,
+            "clock_hz": "",
+            "outputs": " ".join(str(value) for value in rtl_outputs),
+            "correctness_pass": "true",
+            "source": TEST_FILE.as_posix(),
+        }
+    )
+    raw_fields = [
+        "evidence_type",
+        "sequence",
+        "input_dim",
+        "output_dim",
+        "compute_cycles",
+        "clock_hz",
+        "outputs",
+        "correctness_pass",
+        "source",
+    ]
+    write_csv(run_dir / "raw_events.csv", raw_fields, raw_rows)
+
+    board_cycles = [int(row["compute_cycles"]) for row in board_rows]
+    baseline_rows = [
+        {
+            "evidence_type": "physical measured",
+            "runs": len(board_rows),
+            "pass_count": len(board_rows),
+            "cycles_mean": statistics.mean(board_cycles),
+            "cycles_p50": statistics.median(board_cycles),
+            "cycles_p95": sorted(board_cycles)[int(0.95 * (len(board_cycles) - 1))],
+            "outputs": " ".join(str(value) for value in reference),
+            "claim_scope": "DE10-Lite 16x4 primitive internal counter",
+        },
+        {
+            "evidence_type": "RTL simulated",
+            "runs": 1,
+            "pass_count": 1,
+            "cycles_mean": rtl_cycles,
+            "cycles_p50": rtl_cycles,
+            "cycles_p95": rtl_cycles,
+            "outputs": " ".join(str(value) for value in rtl_outputs),
+            "claim_scope": "local SpinalHDL/Verilator 16x4 regression",
+        },
+        {
+            "evidence_type": "software reference",
+            "runs": 1,
+            "pass_count": 1,
+            "cycles_mean": "",
+            "cycles_p50": "",
+            "cycles_p95": "",
+            "outputs": " ".join(str(value) for value in reference),
+            "claim_scope": "integer functional reference; no timing claim",
+        },
+    ]
+    baseline_fields = [
+        "evidence_type",
+        "runs",
+        "pass_count",
+        "cycles_mean",
+        "cycles_p50",
+        "cycles_p95",
+        "outputs",
+        "claim_scope",
+    ]
+    write_csv(run_dir / "baseline.csv", baseline_fields, baseline_rows)
+    write_csv(run_dir / "metrics.csv", baseline_fields, baseline_rows)
+    write_json(
+        run_dir / "counters.json",
+        {
+            "physical_board": {
+                "runs": len(board_rows),
+                "compute_cycles_mean": statistics.mean(board_cycles),
+                "compute_cycles_p50": statistics.median(board_cycles),
+                "compute_cycles_p95": sorted(board_cycles)[
+                    int(0.95 * (len(board_cycles) - 1))
+                ],
+            },
+            "rtl_simulation": {
+                "runs": 1,
+                "compute_cycles": rtl_cycles,
+                "simulator_seed": simulator_seed,
+            },
+        },
+    )
+    write_json(
+        run_dir / "correctness.json",
+        {
+            "status": "pass",
+            "cpu_reference": list(reference),
+            "board_rows_checked": len(board_rows),
+            "board_all_exact": True,
+            "rtl_outputs": list(rtl_outputs),
+            "rtl_exact": rtl_outputs == reference,
+            "cycles_exact": rtl_cycles == EXPECTED_CYCLES,
+            "legacy_hdl_unchanged": True,
+            "legacy_data_unchanged": True,
+        },
+    )
+    write_json(
+        run_dir / "manifest.json",
+        {
+            "schema_version": 1,
+            "goal": "G00",
+            "run_id": run_id,
+            "workload": "16x4 INT8 MatVec",
+            "legacy_hdl_root": str(hdl_root),
+            "legacy_data_root": str(data_root),
+            "legacy_source": SOURCE_FILE.as_posix(),
+            "legacy_test": TEST_FILE.as_posix(),
+            "board_data": BOARD_CSV.as_posix(),
+            "simulator_seed": simulator_seed,
+            "expected_outputs": list(reference),
+            "expected_cycles": EXPECTED_CYCLES,
+            "license_status": (
+                "legacy repository has no root license; no legacy source is "
+                "imported into the implementation tree"
+            ),
+        },
+    )
+    report = f"""# G00 16×4 INT8 MatVec baseline
+
+## Result
+
+- CPU reference: `{list(reference)}`
+- Preserved DE10-Lite evidence: {len(board_rows)}/{len(board_rows)} exact,
+  {EXPECTED_CYCLES} internal compute cycles (`physical measured`)
+- Fresh SpinalHDL/Verilator rerun: exact outputs, {rtl_cycles} cycles
+  (`RTL simulated`)
+- Legacy HDL manifest unchanged:
+  `{before_hdl['manifest_sha256']}`
+- Legacy data manifest unchanged:
+  `{before_data['manifest_sha256']}`
+
+## Known differences and limits
+
+The board CSV is preserved evidence from Windows Pocket4/DE10-Lite; this Linux
+run did not access the board. The fresh waveform comes from Verilator. JTAG
+wall time is not compute latency. Neither result demonstrates projection-scale
+latency, actual DDR3 bandwidth, end-to-end ONNX speedup, power, or product
+performance. The legacy repository has no root license, so G00 records an
+interface/import plan and uses only a temporary execution copy; no legacy HDL
+is imported into the new implementation source tree.
+
+## Reproduce
+
+```bash
+export PROJECT_ROOT={project_root}
+export LEGACY_HDL_ROOT={hdl_root}
+export LEGACY_DATA_ROOT={data_root}
+make reproduce
+```
+"""
+    (run_dir / "report.md").write_text(report, encoding="utf-8")
+    checksum_lines = [
+        f"{sha256(path)}  {path.relative_to(run_dir).as_posix()}"
+        for path in sorted(run_dir.rglob("*"))
+        if path.is_file() and path.name != "checksums.sha256"
+    ]
+    (run_dir / "checksums.sha256").write_text(
+        "\n".join(checksum_lines) + "\n",
+        encoding="utf-8",
+    )
+    return run_dir
+
+
+def validate_evidence(run_id: str) -> dict[str, Any]:
+    project_root, _, _ = resolve_roots()
+    run_dir = project_root / "results/runs" / run_id
+    if not run_dir.is_dir():
+        raise ValueError(f"run does not exist: {run_dir}")
+    missing = sorted(REQUIRED_RUN_FILES - {path.name for path in run_dir.iterdir()})
+    if missing:
+        raise ValueError(f"run is missing required files: {', '.join(missing)}")
+    for line in (run_dir / "checksums.sha256").read_text(encoding="utf-8").splitlines():
+        expected, relative = line.split("  ", 1)
+        path = run_dir / relative
+        if not path.is_file() or sha256(path) != expected:
+            raise ValueError(f"checksum mismatch: {relative}")
+    correctness = json.loads(
+        (run_dir / "correctness.json").read_text(encoding="utf-8")
+    )
+    if correctness.get("status") != "pass":
+        raise ValueError("correctness status is not pass")
+    if not all(
+        correctness.get(key) is True
+        for key in (
+            "board_all_exact",
+            "rtl_exact",
+            "cycles_exact",
+            "legacy_hdl_unchanged",
+            "legacy_data_unchanged",
+        )
+    ):
+        raise ValueError("one or more G00 correctness gates failed")
+    return {
+        "goal": "G00",
+        "run_id": run_id,
+        "status": "valid",
+        "required_files": len(REQUIRED_RUN_FILES),
+        "checksums": len(
+            (run_dir / "checksums.sha256")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        ),
+    }
+
+
+def doctor() -> dict[str, Any]:
+    project, hdl, data = resolve_roots()
+    payload = environment_payload()
+    payload["paths"] = {
+        "PROJECT_ROOT": str(project),
+        "LEGACY_HDL_ROOT": str(hdl),
+        "LEGACY_DATA_ROOT": str(data),
+    }
+    payload["g00_inputs"] = {
+        "source": (hdl / SOURCE_FILE).is_file(),
+        "test": (hdl / TEST_FILE).is_file(),
+        "board_csv": (data / BOARD_CSV).is_file(),
+    }
+    return payload
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="python -m varp.g00")
+    subcommands = parser.add_subparsers(dest="command", required=True)
+    subcommands.add_parser("doctor")
+    run = subcommands.add_parser("run")
+    run.add_argument("--run-id", default="g00-baseline")
+    validate = subcommands.add_parser("validate")
+    validate.add_argument("--run-id", default="g00-baseline")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "doctor":
+            print(json.dumps(doctor(), indent=2, sort_keys=True))
+        elif args.command == "run":
+            print(generate_evidence(args.run_id))
+        else:
+            print(json.dumps(validate_evidence(args.run_id), indent=2, sort_keys=True))
+        return 0
+    except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
+        print(f"G00 FAILED: {error}", file=os.sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
