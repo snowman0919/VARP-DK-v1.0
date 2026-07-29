@@ -1,0 +1,28 @@
+goal: G06
+run_id: g06-dramsim-cosim
+contract_version: 2.0.0
+contract_sha256: 7c9fcf3f32c210d8610d290f5121b7686378a8fe00ce66638f5081c46ebcdd05
+source: git_archive
+channels: [1, 2, 4]
+requests: {1: 16, 2: 16, 4: 64}
+epoch: 6
+main_clock_period_fs: 10000000
+link_clock_period_fs: 14000000
+memory_fpga_clock_period_fs: 11000000
+dram_clock_period_fs: 1250000
+dramsim3_commit: 29817593b3389f1337235d63cac515024ab8fd6e
+base_config: configs/DDR3_4Gb_x8_1600.ini
+base_config_sha256: cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25
+runtime_ranks: 2
+runtime_banks: 8
+runtime_rows: 65536
+runtime_native_columns: 128
+g04_internal_columns: 64
+native_transaction_bytes: 64
+rtl_memory_queue_depth: 8
+dramsim_transaction_queue_depth: 32
+cmd_trace: true
+address_trace: false
+thermal: false
+representative_fst_channels: 2
+deterministic_repeat_channels: 2

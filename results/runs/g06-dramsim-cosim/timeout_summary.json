@@ -1,0 +1,18 @@
+{
+  "contract_version": "2.0.0",
+  "status": "failed",
+  "failure_event": "timeout",
+  "reason": "maximum simulation time exceeded",
+  "sim_time_fs": 101250000,
+  "request_index": 4,
+  "terminal_count": 0,
+  "issue_queue_entries": 0,
+  "identity_outstanding": 0,
+  "aggregator_pending": 0,
+  "completion_queue_entries": 0,
+  "rtl_outstanding": 4,
+  "rtl_memory_ingress": 0,
+  "rtl_memory_queue": 0,
+  "rtl_token": 0,
+  "dramsim_library_sha256": "159946a6b7e6892b8557fbfd921a1ac6eaf7328145ad407827f495d9ba8d4cfb"
+}

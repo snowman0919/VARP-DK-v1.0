@@ -1,0 +1,1589 @@
+===== g06_rtl =====
+[info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
+[info] loading settings for project source-build from plugins.sbt ...
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/project
+[info] loading settings for project source from build.sbt ...
+[info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/)
+[info] compiling 9 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/target/scala-2.12/classes ...
+[info] done compiling
+[info] compiling 7 Scala sources to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/target/scala-2.12/test-classes ...
+[warn] 239 feature warnings; re-run with -feature for details
+[warn] one warning found
+[info] done compiling
+[info] G06CosimTopSpec:
+[info] - G06 geometry and supported channel contract are fixed
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:06
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.259 : Checks and transforms
+[Progress] at 0.508 : Generate Verilog to build/g06-top-spec/ch1
+[Warning] 693 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 0.681
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:07
+[Progress] at 0.682 : Elaborate components
+[Progress] at 0.713 : Checks and transforms
+[Progress] at 0.785 : Generate Verilog to build/g06-top-spec/ch2
+[Warning] 693 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 0.848
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:07
+[Progress] at 0.849 : Elaborate components
+[Progress] at 0.870 : Checks and transforms
+[Progress] at 0.923 : Generate Verilog to build/g06-top-spec/ch4
+[Warning] 693 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 0.967
+[info] - generator emits the same G06 top for one, two, and four channels
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:07
+[Progress] at 0.975 : Elaborate components
+[Progress] at 0.998 : Checks and transforms
+[Progress] at 1.045 : Generate Verilog to build/g06-metrics-sim/tmp/job_1
+[Warning] 693 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 1.096
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-metrics-sim/G06CosimTop
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1862.095 ms
+[Progress] Start G06CosimTop test simulation with seed 1542
+[Done] Simulation done in 8.794 ms
+[info] - memory metrics are measured-window counters and reset to zero
+[info] Run completed in 3 seconds, 343 milliseconds.
+[info] Total number of tests run: 3
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 3, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 10 s, completed Jul 30, 2026, 3:41:09 AM
+[info] running (fork) varp.cosim.GenerateG06CosimTop build/g06-rtl
+[info] [Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[info] [Runtime] JVM max memory : 7800.0MiB
+[info] [Runtime] Current date : 2026.07.30 03:41:09
+[info] [Progress] at 0.000 : Elaborate components
+[info] [Progress] at 0.324 : Checks and transforms
+[info] [Progress] at 0.564 : Generate Verilog to build/g06-rtl/ch1
+[info] [Warning] 693 signals were pruned. You can call printPruned on the backend report to get more informations.
+[info] [Done] at 0.722
+[info] [Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[info] [Runtime] JVM max memory : 7800.0MiB
+[info] [Runtime] Current date : 2026.07.30 03:41:10
+[info] [Progress] at 0.723 : Elaborate components
+[info] [Progress] at 0.756 : Checks and transforms
+[info] [Progress] at 0.826 : Generate Verilog to build/g06-rtl/ch2
+[info] [Warning] 693 signals were pruned. You can call printPruned on the backend report to get more informations.
+[info] [Done] at 0.886
+[info] [Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[info] [Runtime] JVM max memory : 7800.0MiB
+[info] [Runtime] Current date : 2026.07.30 03:41:10
+[info] [Progress] at 0.887 : Elaborate components
+[info] [Progress] at 0.912 : Checks and transforms
+[info] [Progress] at 0.985 : Generate Verilog to build/g06-rtl/ch4
+[info] [Warning] 693 signals were pruned. You can call printPruned on the backend report to get more informations.
+[info] [Done] at 1.035
+[success] Total time: 1 s, completed Jul 30, 2026, 3:41:10 AM
+===== g04_memory_regression =====
+[info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
+[info] loading settings for project source-build from plugins.sbt ...
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/project
+[info] loading settings for project source from build.sbt ...
+[info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/)
+[info] MemoryFpgaSpec:
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:13
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.155 : Checks and transforms
+[Progress] at 0.257 : Generate Verilog to build/g04-simWorkspace/tmp/job_1
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 0.318
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g04-simWorkspace/MemoryFpgaPipeline
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1561.937 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1025
+[Done] Simulation done in 10.391 ms
+[info] - internal bursts preserve RequestV1 and reorder unique completions
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:15
+[Progress] at 1.904 : Elaborate components
+[Progress] at 1.921 : Checks and transforms
+[Progress] at 1.946 : Generate Verilog to ./simWorkspace/tmp/job_2
+[Warning] 18 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 1.961
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MemoryFpgaPipeline
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1305.720 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1026
+[Done] Simulation done in 6.030 ms
+[info] - queue full, command backpressure, reset epoch, and late response
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:16
+[Progress] at 3.277 : Elaborate components
+[Progress] at 3.302 : Checks and transforms
+[Progress] at 3.388 : Generate Verilog to ./simWorkspace/tmp/job_3
+[Warning] 20 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 3.429
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MemoryFpgaPipeline_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1554.400 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1027
+[Done] Simulation done in 14.676 ms
+[info] - random traffic is lossless and ordered under backpressure
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:18
+[Progress] at 5.004 : Elaborate components
+[Progress] at 5.007 : Checks and transforms
+[Progress] at 5.011 : Generate Verilog to ./simWorkspace/tmp/job_4
+[Done] at 5.015
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/ResponseReorder
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1219.679 ms
+[Progress] Start ResponseReorder test simulation with seed 1028
+[Done] Simulation done in 3.221 ms
+[info] - response aggregation is deterministic under completion reordering
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:19
+[Progress] at 6.241 : Elaborate components
+[Progress] at 6.247 : Checks and transforms
+[Progress] at 6.257 : Generate Verilog to ./simWorkspace/tmp/job_5
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 6.266
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_2' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MemoryFpgaPipeline_2
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1257.475 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1041
+[Done] Simulation done in 2.421 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:20
+[Progress] at 7.529 : Elaborate components
+[Progress] at 7.534 : Checks and transforms
+[Progress] at 7.542 : Generate Verilog to ./simWorkspace/tmp/job_6
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 7.550
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_3' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MemoryFpgaPipeline_3
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1282.297 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1042
+[Done] Simulation done in 3.354 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:22
+[Progress] at 8.838 : Elaborate components
+[Progress] at 8.843 : Checks and transforms
+[Progress] at 8.851 : Generate Verilog to ./simWorkspace/tmp/job_7
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 8.859
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_4' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MemoryFpgaPipeline_4
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1255.422 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1044
+[Done] Simulation done in 1.703 ms
+[info] - integrated burst mapping covers one, two, and four channels
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:23
+[Progress] at 10.119 : Elaborate components
+[Progress] at 10.126 : Checks and transforms
+[Progress] at 10.131 : Generate Verilog to ./simWorkspace/tmp/job_8
+[Warning] 18 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 10.137
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_5' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MemoryFpgaPipeline_5
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1241.642 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1029
+[Done] Simulation done in 2.183 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:24
+[Progress] at 11.383 : Elaborate components
+[Progress] at 11.388 : Checks and transforms
+[Progress] at 11.396 : Generate Verilog to ./simWorkspace/tmp/job_9
+[Warning] 22 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 11.402
+[Info] Workspace 'MemoryFpgaPipeline' was reallocated as 'MemoryFpgaPipeline_6' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MemoryFpgaPipeline_6
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1248.797 ms
+[Progress] Start MemoryFpgaPipeline test simulation with seed 1030
+G04_MEMORY_RTL PASS no_loss=1 no_duplicate=1 ordering=1 backpressure=1 reset_epoch=1 random_requests=32 queue_full=1 aggregation=1 out_of_range=1 channels=1,2,4 prefetch_reinject=1 prefetch_stall=1 id_exhaustion=1
+[Done] Simulation done in 1.888 ms
+[info] - prefetch stalls safely, reenters once, and exhausts IDs without wrap
+[info] Run completed in 13 seconds, 2 milliseconds.
+[info] Total number of tests run: 6
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 13 s, completed Jul 30, 2026, 3:41:26 AM
+===== g05_rtl_regression =====
+[info] welcome to sbt 1.10.1 (Ubuntu Java 21.0.11)
+[info] loading settings for project source-build from plugins.sbt ...
+[info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/project
+[info] loading settings for project source from build.sbt ...
+[info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/)
+[info] ChipLinkSpec:
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:28
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.156 : Checks and transforms
+[Progress] at 0.239 : Generate Verilog to ./simWorkspace/tmp/job_1
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 0.303
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1411.844 ms
+[Progress] Start PacketCreditLink test simulation with seed 1281
+[Done] Simulation done in 9.607 ms
+[info] - packet credits, whole-packet lanes, latency, and return are exact
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:30
+[Progress] at 1.736 : Elaborate components
+[Progress] at 1.760 : Checks and transforms
+[Progress] at 1.813 : Generate Verilog to ./simWorkspace/tmp/job_2
+[Warning] 89 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 1.851
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1336.509 ms
+[Progress] Start PacketCreditLink test simulation with seed 1289
+[Done] Simulation done in 17.870 ms
+[info] - random saturation is lossless under output backpressure
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:31
+[Progress] at 3.209 : Elaborate components
+[Progress] at 3.218 : Checks and transforms
+[Progress] at 3.234 : Generate Verilog to ./simWorkspace/tmp/job_3
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 3.246
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_2' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_2
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1274.496 ms
+[Progress] Start PacketCreditLink test simulation with seed 1290
+[Done] Simulation done in 3.745 ms
+[info] - reset flushes in-flight packets and restores exact credits
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:33
+[Progress] at 4.528 : Elaborate components
+[Progress] at 4.619 : Checks and transforms
+[Progress] at 4.742 : Generate Verilog to build/g05-sweep-elaboration
+[Warning] 8202 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 4.859
+[info] - link sweep axes elaborate for every count and width
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:33
+[Progress] at 4.863 : Elaborate components
+[Progress] at 4.867 : Checks and transforms
+[Progress] at 4.872 : Generate Verilog to ./simWorkspace/tmp/job_4
+[Warning] 16 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 4.877
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_3' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_3
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1210.395 ms
+[Progress] Start PacketCreditLink test simulation with seed 1312
+G05_LINK_SWEEP links=1 width_bits=32 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=1629 busy_beats=1376 wire_bytes=5504 credit_stall_cycles=217 rx_fifo_stall_cycles=0
+[Done] Simulation done in 44.489 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:34
+[Progress] at 6.134 : Elaborate components
+[Progress] at 6.138 : Checks and transforms
+[Progress] at 6.142 : Generate Verilog to ./simWorkspace/tmp/job_5
+[Warning] 16 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 6.146
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_4' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_4
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1212.027 ms
+[Progress] Start PacketCreditLink test simulation with seed 1313
+G05_LINK_SWEEP links=1 width_bits=64 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=957 busy_beats=704 wire_bytes=5632 credit_stall_cycles=217 rx_fifo_stall_cycles=0
+[Done] Simulation done in 18.369 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:35
+[Progress] at 7.378 : Elaborate components
+[Progress] at 7.381 : Checks and transforms
+[Progress] at 7.384 : Generate Verilog to ./simWorkspace/tmp/job_6
+[Warning] 16 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 7.388
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_5' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_5
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1208.747 ms
+[Progress] Start PacketCreditLink test simulation with seed 1314
+G05_LINK_SWEEP links=1 width_bits=128 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=605 busy_beats=352 wire_bytes=5632 credit_stall_cycles=217 rx_fifo_stall_cycles=0
+[Done] Simulation done in 11.870 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:37
+[Progress] at 8.610 : Elaborate components
+[Progress] at 8.614 : Checks and transforms
+[Progress] at 8.617 : Generate Verilog to ./simWorkspace/tmp/job_7
+[Warning] 16 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 8.621
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_6' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_6
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1360.696 ms
+[Progress] Start PacketCreditLink test simulation with seed 1315
+G05_LINK_SWEEP links=1 width_bits=256 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=445 busy_beats=192 wire_bytes=6144 credit_stall_cycles=217 rx_fifo_stall_cycles=0
+[Done] Simulation done in 8.343 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:38
+[Progress] at 9.992 : Elaborate components
+[Progress] at 9.996 : Checks and transforms
+[Progress] at 10.002 : Generate Verilog to ./simWorkspace/tmp/job_8
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 10.008
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_7' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_7
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1334.552 ms
+[Progress] Start PacketCreditLink test simulation with seed 1316
+G05_LINK_SWEEP links=2 width_bits=32 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=814 busy_beats=1376 wire_bytes=5504 credit_stall_cycles=195 rx_fifo_stall_cycles=0
+[Done] Simulation done in 15.864 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:39
+[Progress] at 11.360 : Elaborate components
+[Progress] at 11.364 : Checks and transforms
+[Progress] at 11.369 : Generate Verilog to ./simWorkspace/tmp/job_9
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 11.375
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_8' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_8
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1243.942 ms
+[Progress] Start PacketCreditLink test simulation with seed 1317
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=478 busy_beats=704 wire_bytes=5632 credit_stall_cycles=195 rx_fifo_stall_cycles=0
+[Done] Simulation done in 9.466 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:41
+[Progress] at 12.630 : Elaborate components
+[Progress] at 12.638 : Checks and transforms
+[Progress] at 12.643 : Generate Verilog to ./simWorkspace/tmp/job_10
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 12.649
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_9' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_9
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1240.357 ms
+[Progress] Start PacketCreditLink test simulation with seed 1318
+G05_LINK_SWEEP links=2 width_bits=128 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=302 busy_beats=352 wire_bytes=5632 credit_stall_cycles=195 rx_fifo_stall_cycles=0
+[Done] Simulation done in 7.520 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:42
+[Progress] at 13.899 : Elaborate components
+[Progress] at 13.902 : Checks and transforms
+[Progress] at 13.907 : Generate Verilog to ./simWorkspace/tmp/job_11
+[Warning] 25 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 13.912
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_10' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_10
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1223.325 ms
+[Progress] Start PacketCreditLink test simulation with seed 1319
+G05_LINK_SWEEP links=2 width_bits=256 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=222 busy_beats=192 wire_bytes=6144 credit_stall_cycles=195 rx_fifo_stall_cycles=0
+[Done] Simulation done in 4.550 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:43
+[Progress] at 15.142 : Elaborate components
+[Progress] at 15.147 : Checks and transforms
+[Progress] at 15.156 : Generate Verilog to ./simWorkspace/tmp/job_12
+[Warning] 49 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 15.165
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_11' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_11
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1264.526 ms
+[Progress] Start PacketCreditLink test simulation with seed 1320
+G05_LINK_SWEEP links=4 width_bits=32 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=408 busy_beats=1376 wire_bytes=5504 credit_stall_cycles=154 rx_fifo_stall_cycles=0
+[Done] Simulation done in 12.497 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:44
+[Progress] at 16.444 : Elaborate components
+[Progress] at 16.448 : Checks and transforms
+[Progress] at 16.457 : Generate Verilog to ./simWorkspace/tmp/job_13
+[Warning] 49 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 16.466
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_12' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_12
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1266.771 ms
+[Progress] Start PacketCreditLink test simulation with seed 1321
+G05_LINK_SWEEP links=4 width_bits=64 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=240 busy_beats=704 wire_bytes=5632 credit_stall_cycles=154 rx_fifo_stall_cycles=0
+[Done] Simulation done in 4.859 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:46
+[Progress] at 17.739 : Elaborate components
+[Progress] at 17.744 : Checks and transforms
+[Progress] at 17.752 : Generate Verilog to ./simWorkspace/tmp/job_14
+[Warning] 49 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 17.764
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_13' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_13
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1254.698 ms
+[Progress] Start PacketCreditLink test simulation with seed 1322
+G05_LINK_SWEEP links=4 width_bits=128 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=152 busy_beats=352 wire_bytes=5632 credit_stall_cycles=154 rx_fifo_stall_cycles=0
+[Done] Simulation done in 4.039 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:47
+[Progress] at 19.024 : Elaborate components
+[Progress] at 19.029 : Checks and transforms
+[Progress] at 19.037 : Generate Verilog to ./simWorkspace/tmp/job_15
+[Warning] 49 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 19.045
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_14' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_14
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1276.374 ms
+[Progress] Start PacketCreditLink test simulation with seed 1323
+G05_LINK_SWEEP links=4 width_bits=256 sweep_axis=0 fixed_latency_cycles=1 fifo_depth=2 credit_depth=1 credit_return_cycles=4 packets=32 observed_link_cycles=112 busy_beats=192 wire_bytes=6144 credit_stall_cycles=154 rx_fifo_stall_cycles=0
+[Done] Simulation done in 4.844 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:48
+[Progress] at 20.328 : Elaborate components
+[Progress] at 20.331 : Checks and transforms
+[Progress] at 20.337 : Generate Verilog to ./simWorkspace/tmp/job_16
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 20.343
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_15' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_15
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1334.674 ms
+[Progress] Start PacketCreditLink test simulation with seed 1324
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=1 fixed_latency_cycles=1 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 8.852 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:50
+[Progress] at 21.688 : Elaborate components
+[Progress] at 21.692 : Checks and transforms
+[Progress] at 21.699 : Generate Verilog to ./simWorkspace/tmp/job_17
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 21.706
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_16' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_16
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1245.190 ms
+[Progress] Start PacketCreditLink test simulation with seed 1325
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=1 fixed_latency_cycles=2 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.313 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:51
+[Progress] at 22.972 : Elaborate components
+[Progress] at 22.976 : Checks and transforms
+[Progress] at 22.982 : Generate Verilog to ./simWorkspace/tmp/job_18
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 22.987
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_17' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_17
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1247.059 ms
+[Progress] Start PacketCreditLink test simulation with seed 1326
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=1 fixed_latency_cycles=4 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=376 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.201 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:52
+[Progress] at 24.242 : Elaborate components
+[Progress] at 24.246 : Checks and transforms
+[Progress] at 24.251 : Generate Verilog to ./simWorkspace/tmp/job_19
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 24.256
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_18' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_18
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1261.810 ms
+[Progress] Start PacketCreditLink test simulation with seed 1327
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=1 fixed_latency_cycles=8 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=380 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 9.692 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:54
+[Progress] at 25.529 : Elaborate components
+[Progress] at 25.533 : Checks and transforms
+[Progress] at 25.538 : Generate Verilog to ./simWorkspace/tmp/job_20
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 25.544
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_19' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_19
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1235.094 ms
+[Progress] Start PacketCreditLink test simulation with seed 1328
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=2 fixed_latency_cycles=2 fifo_depth=2 credit_depth=2 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.249 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:55
+[Progress] at 26.787 : Elaborate components
+[Progress] at 26.790 : Checks and transforms
+[Progress] at 26.796 : Generate Verilog to ./simWorkspace/tmp/job_21
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 26.801
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_20' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_20
+[Progress] Verilator compilation started
+[info] Found cached verilator binaries
+[Progress] Verilator compilation done in 40.313 ms
+[Progress] Start PacketCreditLink test simulation with seed 1329
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=2 fixed_latency_cycles=2 fifo_depth=4 credit_depth=4 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.190 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:55
+[Progress] at 26.849 : Elaborate components
+[Progress] at 26.852 : Checks and transforms
+[Progress] at 26.857 : Generate Verilog to ./simWorkspace/tmp/job_22
+[Warning] 45 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 26.863
+[Info] Workspace 'PacketCreditLink' was reallocated as 'PacketCreditLink_21' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/PacketCreditLink_21
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1253.641 ms
+[Progress] Start PacketCreditLink test simulation with seed 1330
+G05_LINK_SWEEP links=2 width_bits=64 sweep_axis=2 fixed_latency_cycles=2 fifo_depth=8 credit_depth=8 credit_return_cycles=4 packets=32 observed_link_cycles=374 busy_beats=704 wire_bytes=5632 credit_stall_cycles=0 rx_fifo_stall_cycles=0
+[Done] Simulation done in 6.397 ms
+[info] - link count and width sweep records RTL saturation counters
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:56
+[Progress] at 28.125 : Elaborate components
+[Progress] at 28.145 : Checks and transforms
+[Progress] at 28.183 : Generate Verilog to ./simWorkspace/tmp/job_23
+[Warning] 487 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 28.202
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/CdcTransportProbe
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1326.203 ms
+[Progress] Start CdcTransportProbe test simulation with seed 1291
+[Done] Simulation done in 5.305 ms
+[info] - asynchronous endpoint FIFOs preserve packets across three clocks
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:58
+[Progress] at 29.537 : Elaborate components
+[Progress] at 29.538 : Checks and transforms
+[Progress] at 29.539 : Generate Verilog to ./simWorkspace/tmp/job_24
+[Done] at 29.541
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MainLinkRequester
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1179.945 ms
+[Progress] Start MainLinkRequester test simulation with seed 1292
+[Done] Simulation done in 4.041 ms
+[info] - transport ordinal accepts u32 max once and never wraps
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:41:59
+[Progress] at 30.727 : Elaborate components
+[Progress] at 30.728 : Checks and transforms
+[Progress] at 30.730 : Generate Verilog to ./simWorkspace/tmp/job_25
+[Done] at 30.732
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/TransportResequencer
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1228.576 ms
+[Progress] Start TransportResequencer test simulation with seed 1282
+[Done] Simulation done in 1.350 ms
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:42:00
+[Progress] at 31.964 : Elaborate components
+[Progress] at 31.965 : Checks and transforms
+[Progress] at 31.968 : Generate Verilog to ./simWorkspace/tmp/job_26
+[Warning] 12 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 31.970
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MainOutstandingReorder
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1215.052 ms
+[Progress] Start MainOutstandingReorder test simulation with seed 1283
+[Done] Simulation done in 1.610 ms
+[info] - transport and main resequencers restore ordinals and reconstruct CRC
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:42:01
+[Progress] at 33.189 : Elaborate components
+[Progress] at 33.193 : Checks and transforms
+[Progress] at 33.195 : Generate Verilog to ./simWorkspace/tmp/job_27
+[Warning] 1 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 33.198
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/WeightTokenConsumer
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1218.644 ms
+[Progress] Start WeightTokenConsumer test simulation with seed 1284
+[Done] Simulation done in 1.246 ms
+[info] - weight consumer crosses tokens and starvation preserves phase
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:42:02
+[Progress] at 34.420 : Elaborate components
+[Progress] at 34.422 : Checks and transforms
+[Progress] at 34.424 : Generate Verilog to ./simWorkspace/tmp/job_28
+[Warning] 1 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 34.427
+[Info] Workspace 'WeightTokenConsumer' was reallocated as 'WeightTokenConsumer_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/WeightTokenConsumer_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1213.998 ms
+[Progress] Start WeightTokenConsumer test simulation with seed 1308
+[Done] Simulation done in 1.136 ms
+[info] - fractional weight rate advances and holds exact rational phase
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:42:04
+[Progress] at 35.644 : Elaborate components
+[Progress] at 35.645 : Checks and transforms
+[Progress] at 35.646 : Generate Verilog to ./simWorkspace/tmp/job_29
+[Done] at 35.648
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/MeasurementTracker
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1193.248 ms
+[Progress] Start MeasurementTracker test simulation with seed 1285
+[Done] Simulation done in 2.599 ms
+[info] - measurement waits for every successful measured token after final error
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:42:05
+[Progress] at 36.847 : Elaborate components
+[Progress] at 36.868 : Checks and transforms
+[Progress] at 36.906 : Generate Verilog to build/g05-simWorkspace/tmp/job_30
+[Warning] 230 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 36.938
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g05-simWorkspace/AsyncLinkSystemProbe
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1974.954 ms
+[Progress] Start AsyncLinkSystemProbe test simulation with seed 1286
+G05_RAW event_type=accepted sim_time_fs=181000 domain=main domain_cycle=18 direction=request epoch=3 ordinal=0 request_id=1 sequence_id=101 address_bytes=4096 length_bytes=64
+G05_RAW event_type=accepted sim_time_fs=191000 domain=main domain_cycle=19 direction=request epoch=3 ordinal=1 request_id=2 sequence_id=102 address_bytes=8192 length_bytes=128
+G05_RAW event_type=accepted sim_time_fs=201000 domain=main domain_cycle=20 direction=request epoch=3 ordinal=2 request_id=3 sequence_id=103 address_bytes=12288 length_bytes=32
+G05_RAW event_type=credit_debit sim_time_fs=295000 domain=link domain_cycle=5 direction=request epoch=3 ordinal=0 link_id=0 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=309000 domain=link domain_cycle=6 direction=request epoch=3 ordinal=0 link_id=0 beat_index=0 wire_bytes=8
+G05_RAW event_type=credit_debit sim_time_fs=309000 domain=link domain_cycle=6 direction=request epoch=3 ordinal=1 link_id=1 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=323000 domain=link domain_cycle=7 direction=request epoch=3 ordinal=0 link_id=0 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=323000 domain=link domain_cycle=7 direction=request epoch=3 ordinal=1 link_id=1 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=337000 domain=link domain_cycle=8 direction=request epoch=3 ordinal=0 link_id=0 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=337000 domain=link domain_cycle=8 direction=request epoch=3 ordinal=1 link_id=1 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=351000 domain=link domain_cycle=9 direction=request epoch=3 ordinal=0 link_id=0 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=351000 domain=link domain_cycle=9 direction=request epoch=3 ordinal=1 link_id=1 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=365000 domain=link domain_cycle=10 direction=request epoch=3 ordinal=0 link_id=0 beat_index=4 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=365000 domain=link domain_cycle=10 direction=request epoch=3 ordinal=1 link_id=1 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=379000 domain=link domain_cycle=11 direction=request epoch=3 ordinal=0 link_id=0 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=379000 domain=link domain_cycle=11 direction=request epoch=3 ordinal=1 link_id=1 beat_index=4 wire_bytes=8
+G05_RAW event_type=credit_debit sim_time_fs=393000 domain=link domain_cycle=12 direction=request epoch=3 ordinal=2 link_id=0 credit_available=0
+G05_RAW event_type=link_tx sim_time_fs=393000 domain=link domain_cycle=12 direction=request epoch=3 ordinal=1 link_id=1 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=407000 domain=link domain_cycle=13 direction=request epoch=3 ordinal=2 link_id=0 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_rx sim_time_fs=407000 domain=link domain_cycle=13 direction=request epoch=3 ordinal=0 link_id=0 wire_bytes=48
+G05_RAW event_type=link_tx sim_time_fs=421000 domain=link domain_cycle=14 direction=request epoch=3 ordinal=2 link_id=0 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_rx sim_time_fs=421000 domain=link domain_cycle=14 direction=request epoch=3 ordinal=1 link_id=1 wire_bytes=48
+G05_RAW event_type=link_tx sim_time_fs=435000 domain=link domain_cycle=15 direction=request epoch=3 ordinal=2 link_id=0 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=449000 domain=link domain_cycle=16 direction=request epoch=3 ordinal=2 link_id=0 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=463000 domain=link domain_cycle=17 direction=request epoch=3 ordinal=2 link_id=0 beat_index=4 wire_bytes=8
+G05_RAW event_type=credit_return sim_time_fs=463000 domain=link domain_cycle=17 direction=request epoch=3 ordinal=0 link_id=0 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=477000 domain=link domain_cycle=18 direction=request epoch=3 ordinal=2 link_id=0 beat_index=5 wire_bytes=8
+G05_RAW event_type=credit_return sim_time_fs=477000 domain=link domain_cycle=18 direction=request epoch=3 ordinal=1 link_id=1 credit_available=2
+G05_RAW event_type=link_rx sim_time_fs=505000 domain=link domain_cycle=20 direction=request epoch=3 ordinal=2 link_id=0 wire_bytes=48
+G05_RAW event_type=reorder_insert sim_time_fs=507000 domain=memory_fpga domain_cycle=23 direction=request epoch=3 ordinal=0 occupancy=1
+G05_RAW event_type=reorder_insert sim_time_fs=529000 domain=memory_fpga domain_cycle=24 direction=request epoch=3 ordinal=1 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=529000 domain=memory_fpga domain_cycle=24 direction=request epoch=3 ordinal=0 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=551000 domain=memory_fpga domain_cycle=25 direction=request epoch=3 ordinal=1 occupancy=0
+G05_RAW event_type=credit_return sim_time_fs=561000 domain=link domain_cycle=24 direction=request epoch=3 ordinal=2 link_id=0 credit_available=2
+G05_RAW event_type=reorder_insert sim_time_fs=595000 domain=memory_fpga domain_cycle=27 direction=request epoch=3 ordinal=2 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=617000 domain=memory_fpga domain_cycle=28 direction=request epoch=3 ordinal=2 occupancy=0
+G05_RAW event_type=credit_debit sim_time_fs=715000 domain=link domain_cycle=35 direction=response epoch=3 ordinal=0 link_id=0 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=729000 domain=link domain_cycle=36 direction=response epoch=3 ordinal=0 link_id=0 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=743000 domain=link domain_cycle=37 direction=response epoch=3 ordinal=0 link_id=0 beat_index=1 wire_bytes=8
+G05_RAW event_type=credit_debit sim_time_fs=743000 domain=link domain_cycle=37 direction=response epoch=3 ordinal=1 link_id=1 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=757000 domain=link domain_cycle=38 direction=response epoch=3 ordinal=0 link_id=0 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=757000 domain=link domain_cycle=38 direction=response epoch=3 ordinal=1 link_id=1 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=771000 domain=link domain_cycle=39 direction=response epoch=3 ordinal=0 link_id=0 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=771000 domain=link domain_cycle=39 direction=response epoch=3 ordinal=1 link_id=1 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=785000 domain=link domain_cycle=40 direction=response epoch=3 ordinal=0 link_id=0 beat_index=4 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=785000 domain=link domain_cycle=40 direction=response epoch=3 ordinal=1 link_id=1 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=799000 domain=link domain_cycle=41 direction=response epoch=3 ordinal=0 link_id=0 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=799000 domain=link domain_cycle=41 direction=response epoch=3 ordinal=1 link_id=1 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=813000 domain=link domain_cycle=42 direction=response epoch=3 ordinal=0 link_id=0 beat_index=6 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=813000 domain=link domain_cycle=42 direction=response epoch=3 ordinal=1 link_id=1 beat_index=4 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=827000 domain=link domain_cycle=43 direction=response epoch=3 ordinal=0 link_id=0 beat_index=7 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=827000 domain=link domain_cycle=43 direction=response epoch=3 ordinal=1 link_id=1 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=841000 domain=link domain_cycle=44 direction=response epoch=3 ordinal=0 link_id=0 beat_index=8 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=841000 domain=link domain_cycle=44 direction=response epoch=3 ordinal=1 link_id=1 beat_index=6 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=855000 domain=link domain_cycle=45 direction=response epoch=3 ordinal=0 link_id=0 beat_index=9 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=855000 domain=link domain_cycle=45 direction=response epoch=3 ordinal=1 link_id=1 beat_index=7 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=869000 domain=link domain_cycle=46 direction=response epoch=3 ordinal=0 link_id=0 beat_index=10 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=869000 domain=link domain_cycle=46 direction=response epoch=3 ordinal=1 link_id=1 beat_index=8 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=883000 domain=link domain_cycle=47 direction=response epoch=3 ordinal=0 link_id=0 beat_index=11 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=883000 domain=link domain_cycle=47 direction=response epoch=3 ordinal=1 link_id=1 beat_index=9 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=897000 domain=link domain_cycle=48 direction=response epoch=3 ordinal=0 link_id=0 beat_index=12 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=897000 domain=link domain_cycle=48 direction=response epoch=3 ordinal=1 link_id=1 beat_index=10 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=911000 domain=link domain_cycle=49 direction=response epoch=3 ordinal=0 link_id=0 beat_index=13 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=911000 domain=link domain_cycle=49 direction=response epoch=3 ordinal=1 link_id=1 beat_index=11 wire_bytes=8
+G05_RAW event_type=credit_debit sim_time_fs=925000 domain=link domain_cycle=50 direction=response epoch=3 ordinal=2 link_id=0 credit_available=0
+G05_RAW event_type=link_tx sim_time_fs=925000 domain=link domain_cycle=50 direction=response epoch=3 ordinal=1 link_id=1 beat_index=12 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=939000 domain=link domain_cycle=51 direction=response epoch=3 ordinal=2 link_id=0 beat_index=0 wire_bytes=8
+G05_RAW event_type=link_rx sim_time_fs=939000 domain=link domain_cycle=51 direction=response epoch=3 ordinal=0 link_id=0 wire_bytes=112
+G05_RAW event_type=link_tx sim_time_fs=939000 domain=link domain_cycle=51 direction=response epoch=3 ordinal=1 link_id=1 beat_index=13 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=953000 domain=link domain_cycle=52 direction=response epoch=3 ordinal=2 link_id=0 beat_index=1 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=953000 domain=link domain_cycle=52 direction=response epoch=3 ordinal=1 link_id=1 beat_index=14 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=967000 domain=link domain_cycle=53 direction=response epoch=3 ordinal=2 link_id=0 beat_index=2 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=967000 domain=link domain_cycle=53 direction=response epoch=3 ordinal=1 link_id=1 beat_index=15 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=981000 domain=link domain_cycle=54 direction=response epoch=3 ordinal=2 link_id=0 beat_index=3 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=981000 domain=link domain_cycle=54 direction=response epoch=3 ordinal=1 link_id=1 beat_index=16 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=995000 domain=link domain_cycle=55 direction=response epoch=3 ordinal=2 link_id=0 beat_index=4 wire_bytes=8
+G05_RAW event_type=credit_return sim_time_fs=995000 domain=link domain_cycle=55 direction=response epoch=3 ordinal=0 link_id=0 credit_available=1
+G05_RAW event_type=link_tx sim_time_fs=995000 domain=link domain_cycle=55 direction=response epoch=3 ordinal=1 link_id=1 beat_index=17 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1009000 domain=link domain_cycle=56 direction=response epoch=3 ordinal=2 link_id=0 beat_index=5 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1009000 domain=link domain_cycle=56 direction=response epoch=3 ordinal=1 link_id=1 beat_index=18 wire_bytes=8
+G05_RAW event_type=reorder_insert sim_time_fs=1011000 domain=main domain_cycle=101 direction=response epoch=3 ordinal=0 occupancy=3
+G05_RAW event_type=reorder_release sim_time_fs=1021000 domain=main domain_cycle=102 direction=response epoch=3 ordinal=0 occupancy=2
+G05_RAW event_type=link_tx sim_time_fs=1023000 domain=link domain_cycle=57 direction=response epoch=3 ordinal=2 link_id=0 beat_index=6 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1023000 domain=link domain_cycle=57 direction=response epoch=3 ordinal=1 link_id=1 beat_index=19 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1037000 domain=link domain_cycle=58 direction=response epoch=3 ordinal=2 link_id=0 beat_index=7 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1037000 domain=link domain_cycle=58 direction=response epoch=3 ordinal=1 link_id=1 beat_index=20 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1051000 domain=link domain_cycle=59 direction=response epoch=3 ordinal=2 link_id=0 beat_index=8 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1051000 domain=link domain_cycle=59 direction=response epoch=3 ordinal=1 link_id=1 beat_index=21 wire_bytes=8
+G05_RAW event_type=link_tx sim_time_fs=1065000 domain=link domain_cycle=60 direction=response epoch=3 ordinal=2 link_id=0 beat_index=9 wire_bytes=8
+G05_RAW event_type=link_rx sim_time_fs=1079000 domain=link domain_cycle=61 direction=response epoch=3 ordinal=1 link_id=1 wire_bytes=176
+G05_RAW event_type=link_rx sim_time_fs=1093000 domain=link domain_cycle=62 direction=response epoch=3 ordinal=2 link_id=0 wire_bytes=80
+G05_RAW event_type=credit_return sim_time_fs=1135000 domain=link domain_cycle=65 direction=response epoch=3 ordinal=1 link_id=1 credit_available=2
+G05_RAW event_type=credit_return sim_time_fs=1149000 domain=link domain_cycle=66 direction=response epoch=3 ordinal=2 link_id=0 credit_available=2
+G05_RAW event_type=reorder_insert sim_time_fs=1151000 domain=main domain_cycle=115 direction=response epoch=3 ordinal=1 occupancy=2
+G05_RAW event_type=reorder_insert sim_time_fs=1161000 domain=main domain_cycle=116 direction=response epoch=3 ordinal=2 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=1161000 domain=main domain_cycle=116 direction=response epoch=3 ordinal=1 occupancy=1
+G05_RAW event_type=reorder_release sim_time_fs=1171000 domain=main domain_cycle=117 direction=response epoch=3 ordinal=2 occupancy=0
+G05_RAW event_type=consumed sim_time_fs=1191000 domain=main domain_cycle=119 epoch=3 ordinal=0 request_id=1 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1201000 domain=main domain_cycle=120 epoch=3 ordinal=0 request_id=1 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1211000 domain=main domain_cycle=121 epoch=3 ordinal=0 request_id=1 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1221000 domain=main domain_cycle=122 epoch=3 ordinal=0 request_id=1 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1231000 domain=main domain_cycle=123 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1241000 domain=main domain_cycle=124 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1251000 domain=main domain_cycle=125 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1261000 domain=main domain_cycle=126 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1271000 domain=main domain_cycle=127 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1281000 domain=main domain_cycle=128 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1291000 domain=main domain_cycle=129 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1301000 domain=main domain_cycle=130 epoch=3 ordinal=1 request_id=2 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1311000 domain=main domain_cycle=131 epoch=3 ordinal=2 request_id=3 wire_bytes=16
+G05_RAW event_type=consumed sim_time_fs=1321000 domain=main domain_cycle=132 epoch=3 ordinal=2 request_id=3 wire_bytes=16
+G05_INTEGRATION_COUNTERS link_cycles=78 measurement_cycles=115 consumer_active_cycles=14 accepted=3 terminal=3 buffered=0 delivered=224 consumed=224 token_peak=3 starvation=0 link_wait=0 main_reorder_wait=0 ingress_reorder_wait=0 request_wire=144 response_wire=368 request_busy=18 response_busy=46 request_credit_stall=0 response_credit_stall=0 rx_fifo_stall=0 ingress_duplicates=0 ingress_invalid=0 ingress_old_epoch=0 main_duplicates=0 main_invalid=0 main_old_epoch=0
+[Done] Simulation done in 13.839 ms
+[info] - integrated main-link-memory loop is lossless with a fixed-latency stub
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:42:07
+[Progress] at 38.934 : Elaborate components
+[Progress] at 38.942 : Checks and transforms
+[Progress] at 38.958 : Generate Verilog to ./simWorkspace/tmp/job_31
+[Warning] 274 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 38.973
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/G05LinkSystem
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1341.633 ms
+[Progress] Start G05LinkSystem test simulation with seed 1287
+[Done] Simulation done in 1.721 ms
+[info] - request CRC failure is terminal exactly once without memory issue
+[Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
+[Runtime] JVM max memory : 7800.0MiB
+[Runtime] Current date : 2026.07.30 03:42:08
+[Progress] at 40.319 : Elaborate components
+[Progress] at 40.326 : Checks and transforms
+[Progress] at 40.342 : Generate Verilog to ./simWorkspace/tmp/job_32
+[Warning] 274 signals were pruned. You can call printPruned on the backend report to get more informations.
+[Done] at 40.358
+[Info] Workspace 'G05LinkSystem' was reallocated as 'G05LinkSystem_1' to avoid collision
+[Progress] Simulation workspace in /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/./simWorkspace/G05LinkSystem_1
+[Progress] Verilator compilation started
+[Progress] Verilator compilation done in 1335.192 ms
+[Progress] Start G05LinkSystem test simulation with seed 1288
+G05_LINK_RTL PASS no_loss=1 backpressure=1 reorder=1 request_crc=1 response_crc=1 reset=1 multi_clock=1 ordinal_nonwrap=1 rational_consumer=1 measurement=1 sweep_cases=19
+[Done] Simulation done in 1.758 ms
+[info] - return CRC failure reconstructs identity from main outstanding state
+[info] Run completed in 42 seconds, 85 milliseconds.
+[info] Total number of tests run: 14
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 14, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 42 s, completed Jul 30, 2026, 3:42:10 AM
+===== schema_check =====
+{
+  "checks": {
+    "codegen_fresh": true,
+    "cpp_compiled": true,
+    "packed_bytes_equal": true,
+    "python_tests": true,
+    "scala_compiled": true
+  },
+  "contract_sha256": "7c9fcf3f32c210d8610d290f5121b7686378a8fe00ce66638f5081c46ebcdd05",
+  "contract_version": "2.0.0",
+  "diagnostics": {
+    "cmake_configured": true
+  },
+  "field_counts": {
+    "metrics": 44,
+    "request": 12,
+    "response": 10
+  },
+  "golden": {
+    "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+    "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+    "response_hex": "0100000002000000001000000000000080000000887766554433221103000000"
+  },
+  "languages": [
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "python",
+      "metric_fields": 44,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "7c9fcf3f32c210d8610d290f5121b7686378a8fe00ce66638f5081c46ebcdd05",
+      "version": "2.0.0"
+    },
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "cpp",
+      "metric_fields": 44,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "7c9fcf3f32c210d8610d290f5121b7686378a8fe00ce66638f5081c46ebcdd05",
+      "version": "2.0.0"
+    },
+    {
+      "boundary_request_hex": "0400000005000000e0ffffffffffffff20000000060000000700000001000000",
+      "language": "scala",
+      "metric_fields": 44,
+      "request_fields": 12,
+      "request_hex": "0100000002000000001000000000000080000000030000000400000001003000",
+      "response_fields": 10,
+      "response_hex": "0100000002000000001000000000000080000000887766554433221103000000",
+      "sha256": "7c9fcf3f32c210d8610d290f5121b7686378a8fe00ce66638f5081c46ebcdd05",
+      "version": "2.0.0"
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass"
+}
+===== full_python_regression =====
+===== g06_case_ch1 =====
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 rev-parse HEAD
+29817593b3389f1337235d63cac515024ab8fd6e
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 status --short
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake -S /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source -B /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch1 -G Ninja -DCMAKE_MAKE_PROGRAM=/home/monad/develop/workbench/varp-research-workbench/.venv/bin/ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 -DTHERMAL=OFF -DCMD_TRACE=ON -DADDR_TRACE=OFF -DG06_RTL_SOURCE=/home/monad/develop/workbench/varp-research-workbench/build/g06-canonical-rtl/ch1/G06CosimTop.v -DG06_CHANNELS=1
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test _faligned_new
+-- Performing Test _faligned_new - Success
+-- Performing Test _fbracket_depth_4096
+-- Performing Test _fbracket_depth_4096 - Failed
+-- Performing Test _fcf_protection_none
+-- Performing Test _fcf_protection_none - Success
+-- Performing Test _mno_cet
+-- Performing Test _mno_cet - Failed
+-- Performing Test _Qunused_arguments
+-- Performing Test _Qunused_arguments - Failed
+-- Performing Test _Wno_bool_operation
+-- Performing Test _Wno_bool_operation - Success
+-- Performing Test _Wno_c__11_narrowing
+-- Performing Test _Wno_c__11_narrowing - Success
+-- Performing Test _Wno_constant_logical_operand
+-- Performing Test _Wno_constant_logical_operand - Success
+-- Performing Test _Wno_non_pod_varargs
+-- Performing Test _Wno_non_pod_varargs - Success
+-- Performing Test _Wno_overloaded_virtual
+-- Performing Test _Wno_overloaded_virtual - Success
+-- Performing Test _Wno_parentheses_equality
+-- Performing Test _Wno_parentheses_equality - Success
+-- Performing Test _Wno_shadow
+-- Performing Test _Wno_shadow - Success
+-- Performing Test _Wno_sign_compare
+-- Performing Test _Wno_sign_compare - Success
+-- Performing Test _Wno_tautological_bitwise_compare
+-- Performing Test _Wno_tautological_bitwise_compare - Success
+-- Performing Test _Wno_uninitialized
+-- Performing Test _Wno_uninitialized - Success
+-- Performing Test _Wno_unused_but_set_parameter
+-- Performing Test _Wno_unused_but_set_parameter - Success
+-- Performing Test _Wno_unused_but_set_variable
+-- Performing Test _Wno_unused_but_set_variable - Success
+-- Performing Test _Wno_unused_parameter
+-- Performing Test _Wno_unused_parameter - Success
+-- Performing Test _Wno_unused_variable
+-- Performing Test _Wno_unused_variable - Success
+-- Performing Test _mt
+-- Performing Test _mt - Failed
+-- Performing Test _pthread
+-- Performing Test _pthread - Success
+-- Performing Test _lpthread
+-- Performing Test _lpthread - Success
+-- Performing Test _latomic
+-- Performing Test _latomic - Success
+-- Executing Verilator...
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch1
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake --build /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch1 --target varp_g06_cosim varp_g06_adapter_test
+[1/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/refresh.cc.o
+[2/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/bankstate.cc.o
+[3/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/timing.cc.o
+[4/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/memory_system.cc.o
+[5/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/channel_state.cc.o
+[6/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/command_queue.cc.o
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc: In member function ‘bool dramsim3::CommandQueue::QueueEmpty() const’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: warning: loop variable ‘q’ creates a copy from type ‘const std::vector<dramsim3::Command>’ [-Wrange-loop-construct]
+  118 |     for (const auto q : queues_) {
+      |                     ^
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: note: use reference type to prevent copying
+  118 |     for (const auto q : queues_) {
+      |                     ^
+      |                     &
+[7/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/dram_system.cc.o
+[8/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/controller.cc.o
+[9/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/hmc.cc.o
+[10/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/configuration.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.h:8,
+                 from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.cc:1:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h: In constructor ‘dramsim3::Config::Config(std::string, std::string)’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h:163:12: warning: ‘char* __builtin_strncpy(char*, const char*, long unsigned int)’ output may be truncated copying 49 bytes from a string of length 199 [-Wstringop-truncation]
+  163 |     strncpy(dest, src, size);
+      |            ^
+[11/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/common.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/common.cc:2:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[12/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/simple_stats.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/simple_stats.cc:3:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[13/16] Linking CXX shared library /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so
+[14/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cmake
+[15/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_copy.cmake
+[1/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp.o
+[2/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp.o
+[3/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp.o
+[4/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp.o
+[5/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp.o
+[6/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp.o
+[7/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp.o
+[8/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp.o
+[9/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp.o
+[10/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_adapter.cpp.o
+[11/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp.o
+[12/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter_test.cpp.o
+[13/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp.o
+[14/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp.o
+[15/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter.cpp.o
+[16/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp.o
+[17/42] Linking CXX executable varp_g06_adapter_test
+[18/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_threads.cpp.o
+[19/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp.o
+[20/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp.o
+[21/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp.o
+[22/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_cosim.cpp.o
+[23/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp.o
+[24/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated.cpp.o
+[25/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_fst_c.cpp.o
+[26/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp.o
+[27/42] Linking CXX executable varp_g06_cosim
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch1/varp_g06_adapter_test
+G06_ADAPTER_TEST PASS contract=2.0.0 checks=139
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch1/varp_g06_cosim --config /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch1/derived.ini --output-dir /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch1/dram --raw-events /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch1/raw_events.csv --summary /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch1/summary.json --requests 16
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch1/dram/dramsim3ch_0cmd.trace
+G06_CASE {"accepted_requests": 16, "channel_accepted": [28], "channel_callbacks": [28], "channels": 1, "commands": 16, "completed_payload_bytes": 1280, "completed_requests": 16, "completion_handshakes": 16, "consumed_payload_bytes": 1280, "consumer_active_main_cycles": 261, "contract_version": "2.0.0", "delivered_payload_bytes": 1280, "derived_ini_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25", "dram_accepted": 28, "dram_callbacks": 28, "dram_cycles": 2087, "dramsim_library": "/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so", "dramsim_library_sha256": "159946a6b7e6892b8557fbfd921a1ac6eaf7328145ad407827f495d9ba8d4cfb", "executable": "/home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch1/varp_g06_cosim", "fence_commands": 0, "internal_bursts_issued": 16, "link_busy_beats": 352, "link_credit_stall_cycles": 0, "link_cycles": 186, "link_rx_fifo_stall_cycles": 0, "link_total_cycles": 190, "link_wait_main_cycles": 46, "main_cycles": 261, "main_reorder_wait_main_cycles": 11, "main_total_cycles": 266, "measurement_accepted": 16, "measurement_start_dram_cycle": 34, "measurement_start_fs": 42000000, "measurement_terminal": 16, "memory_command_wait_cycles": 0, "memory_fpga_cycles": 237, "memory_ingress_reorder_wait_cycles": 0, "memory_queue_occupancy_area": 16, "memory_queue_peak_occupancy": 1, "native_created": 28, "overfetch_bytes": 512, "parent_requests_issued": 16, "raw_event_count": 248, "requested_payload_bytes": 1280, "requests": 16, "scheduled_bytes": 1792, "sim_time_fs": 2650000000, "starvation_main_cycles": 181, "terminal": 16, "token_peak_occupancy": 2, "useful_command_bytes": 1280, "wire_bytes": 2816}
+===== g06_case_ch2 =====
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 rev-parse HEAD
+29817593b3389f1337235d63cac515024ab8fd6e
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 status --short
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake -S /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source -B /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2 -G Ninja -DCMAKE_MAKE_PROGRAM=/home/monad/develop/workbench/varp-research-workbench/.venv/bin/ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 -DTHERMAL=OFF -DCMD_TRACE=ON -DADDR_TRACE=OFF -DG06_RTL_SOURCE=/home/monad/develop/workbench/varp-research-workbench/build/g06-canonical-rtl/ch2/G06CosimTop.v -DG06_CHANNELS=2
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test _faligned_new
+-- Performing Test _faligned_new - Success
+-- Performing Test _fbracket_depth_4096
+-- Performing Test _fbracket_depth_4096 - Failed
+-- Performing Test _fcf_protection_none
+-- Performing Test _fcf_protection_none - Success
+-- Performing Test _mno_cet
+-- Performing Test _mno_cet - Failed
+-- Performing Test _Qunused_arguments
+-- Performing Test _Qunused_arguments - Failed
+-- Performing Test _Wno_bool_operation
+-- Performing Test _Wno_bool_operation - Success
+-- Performing Test _Wno_c__11_narrowing
+-- Performing Test _Wno_c__11_narrowing - Success
+-- Performing Test _Wno_constant_logical_operand
+-- Performing Test _Wno_constant_logical_operand - Success
+-- Performing Test _Wno_non_pod_varargs
+-- Performing Test _Wno_non_pod_varargs - Success
+-- Performing Test _Wno_overloaded_virtual
+-- Performing Test _Wno_overloaded_virtual - Success
+-- Performing Test _Wno_parentheses_equality
+-- Performing Test _Wno_parentheses_equality - Success
+-- Performing Test _Wno_shadow
+-- Performing Test _Wno_shadow - Success
+-- Performing Test _Wno_sign_compare
+-- Performing Test _Wno_sign_compare - Success
+-- Performing Test _Wno_tautological_bitwise_compare
+-- Performing Test _Wno_tautological_bitwise_compare - Success
+-- Performing Test _Wno_uninitialized
+-- Performing Test _Wno_uninitialized - Success
+-- Performing Test _Wno_unused_but_set_parameter
+-- Performing Test _Wno_unused_but_set_parameter - Success
+-- Performing Test _Wno_unused_but_set_variable
+-- Performing Test _Wno_unused_but_set_variable - Success
+-- Performing Test _Wno_unused_parameter
+-- Performing Test _Wno_unused_parameter - Success
+-- Performing Test _Wno_unused_variable
+-- Performing Test _Wno_unused_variable - Success
+-- Performing Test _mt
+-- Performing Test _mt - Failed
+-- Performing Test _pthread
+-- Performing Test _pthread - Success
+-- Performing Test _lpthread
+-- Performing Test _lpthread - Success
+-- Performing Test _latomic
+-- Performing Test _latomic - Success
+-- Executing Verilator...
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake --build /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2 --target varp_g06_cosim varp_g06_adapter_test
+[1/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/refresh.cc.o
+[2/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/bankstate.cc.o
+[3/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/timing.cc.o
+[4/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/memory_system.cc.o
+[5/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/channel_state.cc.o
+[6/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/dram_system.cc.o
+[7/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/command_queue.cc.o
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc: In member function ‘bool dramsim3::CommandQueue::QueueEmpty() const’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: warning: loop variable ‘q’ creates a copy from type ‘const std::vector<dramsim3::Command>’ [-Wrange-loop-construct]
+  118 |     for (const auto q : queues_) {
+      |                     ^
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: note: use reference type to prevent copying
+  118 |     for (const auto q : queues_) {
+      |                     ^
+      |                     &
+[8/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/controller.cc.o
+[9/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/configuration.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.h:8,
+                 from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.cc:1:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h: In constructor ‘dramsim3::Config::Config(std::string, std::string)’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h:163:12: warning: ‘char* __builtin_strncpy(char*, const char*, long unsigned int)’ output may be truncated copying 49 bytes from a string of length 199 [-Wstringop-truncation]
+  163 |     strncpy(dest, src, size);
+      |            ^
+[10/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/hmc.cc.o
+[11/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/common.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/common.cc:2:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[12/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/simple_stats.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/simple_stats.cc:3:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[13/16] Linking CXX shared library /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so
+[14/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cmake
+[15/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_copy.cmake
+[1/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp.o
+[2/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp.o
+[3/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp.o
+[4/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp.o
+[5/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp.o
+[6/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp.o
+[7/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp.o
+[8/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp.o
+[9/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter.cpp.o
+[10/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter_test.cpp.o
+[11/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp.o
+[12/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp.o
+[13/42] Linking CXX executable varp_g06_adapter_test
+[14/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp.o
+[15/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_adapter.cpp.o
+[16/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp.o
+[17/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp.o
+[18/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_threads.cpp.o
+[19/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp.o
+[20/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp.o
+[21/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp.o
+[22/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_cosim.cpp.o
+[23/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp.o
+[24/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated.cpp.o
+[25/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_fst_c.cpp.o
+[26/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp.o
+[27/42] Linking CXX executable varp_g06_cosim
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_adapter_test
+G06_ADAPTER_TEST PASS contract=2.0.0 checks=139
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_cosim --config /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2/derived.ini --output-dir /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2/dram --raw-events /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2/raw_events.csv --summary /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2/summary.json --requests 16 --fst /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2/waveform.fst
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2/dram/dramsim3ch_0cmd.trace
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2/dram/dramsim3ch_1cmd.trace
+G06_CASE {"accepted_requests": 16, "channel_accepted": [13, 15], "channel_callbacks": [13, 15], "channels": 2, "commands": 16, "completed_payload_bytes": 1280, "completed_requests": 16, "completion_handshakes": 16, "consumed_payload_bytes": 1280, "consumer_active_main_cycles": 261, "contract_version": "2.0.0", "delivered_payload_bytes": 1280, "derived_ini_sha256": "efc7defe87e5b86d5971f0a04b51543b34842a10f51d96a2f7627f081f94a6ef", "dram_accepted": 28, "dram_callbacks": 28, "dram_cycles": 2087, "dramsim_library": "/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so", "dramsim_library_sha256": "159946a6b7e6892b8557fbfd921a1ac6eaf7328145ad407827f495d9ba8d4cfb", "executable": "/home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_cosim", "fence_commands": 0, "internal_bursts_issued": 16, "link_busy_beats": 352, "link_credit_stall_cycles": 0, "link_cycles": 186, "link_rx_fifo_stall_cycles": 0, "link_total_cycles": 190, "link_wait_main_cycles": 46, "main_cycles": 261, "main_reorder_wait_main_cycles": 11, "main_total_cycles": 266, "measurement_accepted": 16, "measurement_start_dram_cycle": 34, "measurement_start_fs": 42000000, "measurement_terminal": 16, "memory_command_wait_cycles": 0, "memory_fpga_cycles": 237, "memory_ingress_reorder_wait_cycles": 0, "memory_queue_occupancy_area": 16, "memory_queue_peak_occupancy": 1, "native_created": 28, "overfetch_bytes": 512, "parent_requests_issued": 16, "raw_event_count": 248, "requested_payload_bytes": 1280, "requests": 16, "scheduled_bytes": 1792, "sim_time_fs": 2650000000, "starvation_main_cycles": 181, "terminal": 16, "token_peak_occupancy": 2, "useful_command_bytes": 1280, "wire_bytes": 2816}
+===== g06_case_ch4 =====
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 rev-parse HEAD
+29817593b3389f1337235d63cac515024ab8fd6e
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 status --short
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake -S /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source -B /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch4 -G Ninja -DCMAKE_MAKE_PROGRAM=/home/monad/develop/workbench/varp-research-workbench/.venv/bin/ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 -DTHERMAL=OFF -DCMD_TRACE=ON -DADDR_TRACE=OFF -DG06_RTL_SOURCE=/home/monad/develop/workbench/varp-research-workbench/build/g06-canonical-rtl/ch4/G06CosimTop.v -DG06_CHANNELS=4
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test _faligned_new
+-- Performing Test _faligned_new - Success
+-- Performing Test _fbracket_depth_4096
+-- Performing Test _fbracket_depth_4096 - Failed
+-- Performing Test _fcf_protection_none
+-- Performing Test _fcf_protection_none - Success
+-- Performing Test _mno_cet
+-- Performing Test _mno_cet - Failed
+-- Performing Test _Qunused_arguments
+-- Performing Test _Qunused_arguments - Failed
+-- Performing Test _Wno_bool_operation
+-- Performing Test _Wno_bool_operation - Success
+-- Performing Test _Wno_c__11_narrowing
+-- Performing Test _Wno_c__11_narrowing - Success
+-- Performing Test _Wno_constant_logical_operand
+-- Performing Test _Wno_constant_logical_operand - Success
+-- Performing Test _Wno_non_pod_varargs
+-- Performing Test _Wno_non_pod_varargs - Success
+-- Performing Test _Wno_overloaded_virtual
+-- Performing Test _Wno_overloaded_virtual - Success
+-- Performing Test _Wno_parentheses_equality
+-- Performing Test _Wno_parentheses_equality - Success
+-- Performing Test _Wno_shadow
+-- Performing Test _Wno_shadow - Success
+-- Performing Test _Wno_sign_compare
+-- Performing Test _Wno_sign_compare - Success
+-- Performing Test _Wno_tautological_bitwise_compare
+-- Performing Test _Wno_tautological_bitwise_compare - Success
+-- Performing Test _Wno_uninitialized
+-- Performing Test _Wno_uninitialized - Success
+-- Performing Test _Wno_unused_but_set_parameter
+-- Performing Test _Wno_unused_but_set_parameter - Success
+-- Performing Test _Wno_unused_but_set_variable
+-- Performing Test _Wno_unused_but_set_variable - Success
+-- Performing Test _Wno_unused_parameter
+-- Performing Test _Wno_unused_parameter - Success
+-- Performing Test _Wno_unused_variable
+-- Performing Test _Wno_unused_variable - Success
+-- Performing Test _mt
+-- Performing Test _mt - Failed
+-- Performing Test _pthread
+-- Performing Test _pthread - Success
+-- Performing Test _lpthread
+-- Performing Test _lpthread - Success
+-- Performing Test _latomic
+-- Performing Test _latomic - Success
+-- Executing Verilator...
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch4
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake --build /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch4 --target varp_g06_cosim varp_g06_adapter_test
+[1/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/bankstate.cc.o
+[2/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/refresh.cc.o
+[3/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/timing.cc.o
+[4/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/channel_state.cc.o
+[5/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/memory_system.cc.o
+[6/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/command_queue.cc.o
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc: In member function ‘bool dramsim3::CommandQueue::QueueEmpty() const’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: warning: loop variable ‘q’ creates a copy from type ‘const std::vector<dramsim3::Command>’ [-Wrange-loop-construct]
+  118 |     for (const auto q : queues_) {
+      |                     ^
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: note: use reference type to prevent copying
+  118 |     for (const auto q : queues_) {
+      |                     ^
+      |                     &
+[7/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/dram_system.cc.o
+[8/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/configuration.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.h:8,
+                 from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.cc:1:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h: In constructor ‘dramsim3::Config::Config(std::string, std::string)’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h:163:12: warning: ‘char* __builtin_strncpy(char*, const char*, long unsigned int)’ output may be truncated copying 49 bytes from a string of length 199 [-Wstringop-truncation]
+  163 |     strncpy(dest, src, size);
+      |            ^
+[9/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/controller.cc.o
+[10/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/hmc.cc.o
+[11/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/common.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/common.cc:2:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[12/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/simple_stats.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/simple_stats.cc:3:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[13/16] Linking CXX shared library /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so
+[14/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cmake
+[15/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_copy.cmake
+[1/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp.o
+[2/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp.o
+[3/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp.o
+[4/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp.o
+[5/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp.o
+[6/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp.o
+[7/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp.o
+[8/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp.o
+[9/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp.o
+[10/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter.cpp.o
+[11/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp.o
+[12/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter_test.cpp.o
+[13/42] Linking CXX executable varp_g06_adapter_test
+[14/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_adapter.cpp.o
+[15/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp.o
+[16/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp.o
+[17/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp.o
+[18/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_threads.cpp.o
+[19/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp.o
+[20/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp.o
+[21/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp.o
+[22/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_cosim.cpp.o
+[23/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp.o
+[24/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated.cpp.o
+[25/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_fst_c.cpp.o
+[26/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp.o
+[27/42] Linking CXX executable varp_g06_cosim
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch4/varp_g06_adapter_test
+G06_ADAPTER_TEST PASS contract=2.0.0 checks=139
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch4/varp_g06_cosim --config /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch4/derived.ini --output-dir /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch4/dram --raw-events /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch4/raw_events.csv --summary /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch4/summary.json --requests 64
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch4/dram/dramsim3ch_0cmd.trace
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch4/dram/dramsim3ch_1cmd.trace
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch4/dram/dramsim3ch_2cmd.trace
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch4/dram/dramsim3ch_3cmd.trace
+G06_CASE {"accepted_requests": 64, "channel_accepted": [17, 15, 32, 48], "channel_callbacks": [17, 15, 32, 48], "channels": 4, "commands": 64, "completed_payload_bytes": 5120, "completed_requests": 64, "completion_handshakes": 64, "consumed_payload_bytes": 5120, "consumer_active_main_cycles": 832, "contract_version": "2.0.0", "delivered_payload_bytes": 5120, "derived_ini_sha256": "b7aabcff745a1c97b6979f1a4e5f3b25762a907cde3134c17571202a63a9a770", "dram_accepted": 112, "dram_callbacks": 112, "dram_cycles": 6655, "dramsim_library": "/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so", "dramsim_library_sha256": "159946a6b7e6892b8557fbfd921a1ac6eaf7328145ad407827f495d9ba8d4cfb", "executable": "/home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch4/varp_g06_cosim", "fence_commands": 0, "internal_bursts_issued": 64, "link_busy_beats": 1408, "link_credit_stall_cycles": 0, "link_cycles": 594, "link_rx_fifo_stall_cycles": 0, "link_total_cycles": 598, "link_wait_main_cycles": 570, "main_cycles": 832, "main_reorder_wait_main_cycles": 78, "main_total_cycles": 837, "measurement_accepted": 64, "measurement_start_dram_cycle": 34, "measurement_start_fs": 42000000, "measurement_terminal": 64, "memory_command_wait_cycles": 0, "memory_fpga_cycles": 757, "memory_ingress_reorder_wait_cycles": 0, "memory_queue_occupancy_area": 64, "memory_queue_peak_occupancy": 1, "native_created": 112, "overfetch_bytes": 2048, "parent_requests_issued": 64, "raw_event_count": 992, "requested_payload_bytes": 5120, "requests": 64, "scheduled_bytes": 7168, "sim_time_fs": 8360000000, "starvation_main_cycles": 512, "terminal": 64, "token_peak_occupancy": 2, "useful_command_bytes": 5120, "wire_bytes": 11264}
+===== g06_timeout_gate_ch1 =====
+G06_FAILURE_GATE {"dramsim_channels": ["0"], "expected_event": "timeout", "raw_rows": 5, "returncode": 1, "summary_event": "timeout"}
+===== g06_deadlock_gate_ch1 =====
+G06_FAILURE_GATE {"dramsim_channels": ["0"], "expected_event": "deadlock", "raw_rows": 1, "returncode": 1, "summary_event": "deadlock"}
+===== g06_fence_gate_ch2 =====
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 rev-parse HEAD
+29817593b3389f1337235d63cac515024ab8fd6e
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 status --short
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake -S /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source -B /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2 -G Ninja -DCMAKE_MAKE_PROGRAM=/home/monad/develop/workbench/varp-research-workbench/.venv/bin/ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 -DTHERMAL=OFF -DCMD_TRACE=ON -DADDR_TRACE=OFF -DG06_RTL_SOURCE=/home/monad/develop/workbench/varp-research-workbench/build/g06-canonical-rtl/ch2/G06CosimTop.v -DG06_CHANNELS=2
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test _faligned_new
+-- Performing Test _faligned_new - Success
+-- Performing Test _fbracket_depth_4096
+-- Performing Test _fbracket_depth_4096 - Failed
+-- Performing Test _fcf_protection_none
+-- Performing Test _fcf_protection_none - Success
+-- Performing Test _mno_cet
+-- Performing Test _mno_cet - Failed
+-- Performing Test _Qunused_arguments
+-- Performing Test _Qunused_arguments - Failed
+-- Performing Test _Wno_bool_operation
+-- Performing Test _Wno_bool_operation - Success
+-- Performing Test _Wno_c__11_narrowing
+-- Performing Test _Wno_c__11_narrowing - Success
+-- Performing Test _Wno_constant_logical_operand
+-- Performing Test _Wno_constant_logical_operand - Success
+-- Performing Test _Wno_non_pod_varargs
+-- Performing Test _Wno_non_pod_varargs - Success
+-- Performing Test _Wno_overloaded_virtual
+-- Performing Test _Wno_overloaded_virtual - Success
+-- Performing Test _Wno_parentheses_equality
+-- Performing Test _Wno_parentheses_equality - Success
+-- Performing Test _Wno_shadow
+-- Performing Test _Wno_shadow - Success
+-- Performing Test _Wno_sign_compare
+-- Performing Test _Wno_sign_compare - Success
+-- Performing Test _Wno_tautological_bitwise_compare
+-- Performing Test _Wno_tautological_bitwise_compare - Success
+-- Performing Test _Wno_uninitialized
+-- Performing Test _Wno_uninitialized - Success
+-- Performing Test _Wno_unused_but_set_parameter
+-- Performing Test _Wno_unused_but_set_parameter - Success
+-- Performing Test _Wno_unused_but_set_variable
+-- Performing Test _Wno_unused_but_set_variable - Success
+-- Performing Test _Wno_unused_parameter
+-- Performing Test _Wno_unused_parameter - Success
+-- Performing Test _Wno_unused_variable
+-- Performing Test _Wno_unused_variable - Success
+-- Performing Test _mt
+-- Performing Test _mt - Failed
+-- Performing Test _pthread
+-- Performing Test _pthread - Success
+-- Performing Test _lpthread
+-- Performing Test _lpthread - Success
+-- Performing Test _latomic
+-- Performing Test _latomic - Success
+-- Executing Verilator...
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake --build /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2 --target varp_g06_cosim varp_g06_adapter_test
+[1/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/bankstate.cc.o
+[2/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/refresh.cc.o
+[3/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/timing.cc.o
+[4/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/channel_state.cc.o
+[5/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/memory_system.cc.o
+[6/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/command_queue.cc.o
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc: In member function ‘bool dramsim3::CommandQueue::QueueEmpty() const’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: warning: loop variable ‘q’ creates a copy from type ‘const std::vector<dramsim3::Command>’ [-Wrange-loop-construct]
+  118 |     for (const auto q : queues_) {
+      |                     ^
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: note: use reference type to prevent copying
+  118 |     for (const auto q : queues_) {
+      |                     ^
+      |                     &
+[7/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/controller.cc.o
+[8/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/dram_system.cc.o
+[9/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/configuration.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.h:8,
+                 from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.cc:1:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h: In constructor ‘dramsim3::Config::Config(std::string, std::string)’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h:163:12: warning: ‘char* __builtin_strncpy(char*, const char*, long unsigned int)’ output may be truncated copying 49 bytes from a string of length 199 [-Wstringop-truncation]
+  163 |     strncpy(dest, src, size);
+      |            ^
+[10/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/hmc.cc.o
+[11/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/common.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/common.cc:2:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[12/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/simple_stats.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/simple_stats.cc:3:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[13/16] Linking CXX shared library /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so
+[14/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cmake
+[15/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_copy.cmake
+[1/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp.o
+[2/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp.o
+[3/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp.o
+[4/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp.o
+[5/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp.o
+[6/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp.o
+[7/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp.o
+[8/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp.o
+[9/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_adapter.cpp.o
+[10/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp.o
+[11/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp.o
+[12/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter.cpp.o
+[13/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter_test.cpp.o
+[14/42] Linking CXX executable varp_g06_adapter_test
+[15/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp.o
+[16/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp.o
+[17/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp.o
+[18/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_threads.cpp.o
+[19/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp.o
+[20/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp.o
+[21/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp.o
+[22/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_cosim.cpp.o
+[23/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp.o
+[24/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated.cpp.o
+[25/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_fst_c.cpp.o
+[26/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp.o
+[27/42] Linking CXX executable varp_g06_cosim
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_adapter_test
+G06_ADAPTER_TEST PASS contract=2.0.0 checks=139
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_cosim --config /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-fence/derived.ini --output-dir /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-fence/dram --raw-events /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-fence/raw_events.csv --summary /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-fence/summary.json --requests 8 --fence-every 3
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-fence/dram/dramsim3ch_0cmd.trace
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-fence/dram/dramsim3ch_1cmd.trace
+G06_CASE {"accepted_requests": 8, "channel_accepted": [5, 6], "channel_callbacks": [5, 6], "channels": 2, "commands": 8, "completed_payload_bytes": 480, "completed_requests": 8, "completion_handshakes": 8, "consumed_payload_bytes": 480, "consumer_active_main_cycles": 144, "contract_version": "2.0.0", "delivered_payload_bytes": 480, "derived_ini_sha256": "efc7defe87e5b86d5971f0a04b51543b34842a10f51d96a2f7627f081f94a6ef", "dram_accepted": 11, "dram_callbacks": 11, "dram_cycles": 1151, "dramsim_library": "/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so", "dramsim_library_sha256": "159946a6b7e6892b8557fbfd921a1ac6eaf7328145ad407827f495d9ba8d4cfb", "executable": "/home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_cosim", "fence_commands": 2, "internal_bursts_issued": 8, "link_busy_beats": 156, "link_credit_stall_cycles": 0, "link_cycles": 102, "link_rx_fifo_stall_cycles": 0, "link_total_cycles": 106, "link_wait_main_cycles": 14, "main_cycles": 144, "main_reorder_wait_main_cycles": 14, "main_total_cycles": 149, "measurement_accepted": 8, "measurement_start_dram_cycle": 34, "measurement_start_fs": 42000000, "measurement_terminal": 8, "memory_command_wait_cycles": 1, "memory_fpga_cycles": 131, "memory_ingress_reorder_wait_cycles": 0, "memory_queue_occupancy_area": 8, "memory_queue_peak_occupancy": 1, "native_created": 11, "overfetch_bytes": 224, "parent_requests_issued": 8, "raw_event_count": 108, "requested_payload_bytes": 544, "requests": 8, "scheduled_bytes": 704, "sim_time_fs": 1480000000, "starvation_main_cycles": 114, "terminal": 8, "token_peak_occupancy": 2, "useful_command_bytes": 480, "wire_bytes": 1248}
+===== g06_repeat_ch2 =====
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 rev-parse HEAD
+29817593b3389f1337235d63cac515024ab8fd6e
++ git -C /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 status --short
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake -S /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source -B /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2 -G Ninja -DCMAKE_MAKE_PROGRAM=/home/monad/develop/workbench/varp-research-workbench/.venv/bin/ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3 -DTHERMAL=OFF -DCMD_TRACE=ON -DADDR_TRACE=OFF -DG06_RTL_SOURCE=/home/monad/develop/workbench/varp-research-workbench/build/g06-canonical-rtl/ch2/G06CosimTop.v -DG06_CHANNELS=2
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test _faligned_new
+-- Performing Test _faligned_new - Success
+-- Performing Test _fbracket_depth_4096
+-- Performing Test _fbracket_depth_4096 - Failed
+-- Performing Test _fcf_protection_none
+-- Performing Test _fcf_protection_none - Success
+-- Performing Test _mno_cet
+-- Performing Test _mno_cet - Failed
+-- Performing Test _Qunused_arguments
+-- Performing Test _Qunused_arguments - Failed
+-- Performing Test _Wno_bool_operation
+-- Performing Test _Wno_bool_operation - Success
+-- Performing Test _Wno_c__11_narrowing
+-- Performing Test _Wno_c__11_narrowing - Success
+-- Performing Test _Wno_constant_logical_operand
+-- Performing Test _Wno_constant_logical_operand - Success
+-- Performing Test _Wno_non_pod_varargs
+-- Performing Test _Wno_non_pod_varargs - Success
+-- Performing Test _Wno_overloaded_virtual
+-- Performing Test _Wno_overloaded_virtual - Success
+-- Performing Test _Wno_parentheses_equality
+-- Performing Test _Wno_parentheses_equality - Success
+-- Performing Test _Wno_shadow
+-- Performing Test _Wno_shadow - Success
+-- Performing Test _Wno_sign_compare
+-- Performing Test _Wno_sign_compare - Success
+-- Performing Test _Wno_tautological_bitwise_compare
+-- Performing Test _Wno_tautological_bitwise_compare - Success
+-- Performing Test _Wno_uninitialized
+-- Performing Test _Wno_uninitialized - Success
+-- Performing Test _Wno_unused_but_set_parameter
+-- Performing Test _Wno_unused_but_set_parameter - Success
+-- Performing Test _Wno_unused_but_set_variable
+-- Performing Test _Wno_unused_but_set_variable - Success
+-- Performing Test _Wno_unused_parameter
+-- Performing Test _Wno_unused_parameter - Success
+-- Performing Test _Wno_unused_variable
+-- Performing Test _Wno_unused_variable - Success
+-- Performing Test _mt
+-- Performing Test _mt - Failed
+-- Performing Test _pthread
+-- Performing Test _pthread - Success
+-- Performing Test _lpthread
+-- Performing Test _lpthread - Success
+-- Performing Test _latomic
+-- Performing Test _latomic - Success
+-- Executing Verilator...
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2
++ /home/monad/develop/workbench/varp-research-workbench/.venv/bin/cmake --build /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2 --target varp_g06_cosim varp_g06_adapter_test
+[1/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/refresh.cc.o
+[2/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/bankstate.cc.o
+[3/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/timing.cc.o
+[4/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/channel_state.cc.o
+[5/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/memory_system.cc.o
+[6/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/command_queue.cc.o
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc: In member function ‘bool dramsim3::CommandQueue::QueueEmpty() const’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: warning: loop variable ‘q’ creates a copy from type ‘const std::vector<dramsim3::Command>’ [-Wrange-loop-construct]
+  118 |     for (const auto q : queues_) {
+      |                     ^
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/command_queue.cc:118:21: note: use reference type to prevent copying
+  118 |     for (const auto q : queues_) {
+      |                     ^
+      |                     &
+[7/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/dram_system.cc.o
+[8/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/controller.cc.o
+[9/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/configuration.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.h:8,
+                 from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/configuration.cc:1:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h: In constructor ‘dramsim3::Config::Config(std::string, std::string)’:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/headers/INIReader.h:163:12: warning: ‘char* __builtin_strncpy(char*, const char*, long unsigned int)’ output may be truncated copying 49 bytes from a string of length 199 [-Wstringop-truncation]
+  163 |     strncpy(dest, src, size);
+      |            ^
+[10/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/hmc.cc.o
+[11/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/common.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/common.cc:2:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[12/16] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/simple_stats.cc.o
+In file included from /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/src/simple_stats.cc:3:
+/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/ext/fmt/include/fmt/format.h:404:6: warning: identifier ‘char8_t’ is a keyword in C++20 [-Wc++20-compat]
+  404 | enum char8_t: unsigned char {};
+      |      ^~~~~~~
+[13/16] Linking CXX shared library /home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so
+[14/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp, CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cmake
+[15/16] Generating CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_copy.cmake
+[1/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__Slow.cpp.o
+[2/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0__Slow.cpp.o
+[3/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__ConstPool_0.cpp.o
+[4/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0__Slow.cpp.o
+[5/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0.cpp.o
+[6/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h988f74a8__0.cpp.o
+[7/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__Slow.cpp.o
+[8/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop_PacketCreditLink__DepSet_h76ebd87c__0.cpp.o
+[9/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter.cpp.o
+[10/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_adapter.cpp.o
+[11/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop.cpp.o
+[12/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__2.cpp.o
+[13/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0__Slow.cpp.o
+[14/42] Building CXX object CMakeFiles/varp_g06_adapter_test.dir/native/g06_adapter_test.cpp.o
+[15/42] Linking CXX executable varp_g06_adapter_test
+[16/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Syms.cpp.o
+[17/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__TraceDecls__0__Slow.cpp.o
+[18/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_threads.cpp.o
+[19/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__0.cpp.o
+[20/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h68987dbf__1.cpp.o
+[21/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop___024root__DepSet_h0ef97403__0__Slow.cpp.o
+[22/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/native/g06_cosim.cpp.o
+[23/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0.cpp.o
+[24/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated.cpp.o
+[25/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/usr/share/verilator/include/verilated_fst_c.cpp.o
+[26/42] Building CXX object CMakeFiles/varp_g06_cosim.dir/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir/VG06CosimTop__Trace__0__Slow.cpp.o
+[27/42] Linking CXX executable varp_g06_cosim
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_adapter_test
+G06_ADAPTER_TEST PASS contract=2.0.0 checks=139
++ /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_cosim --config /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-repeat/derived.ini --output-dir /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-repeat/dram --raw-events /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-repeat/raw_events.csv --summary /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-repeat/summary.json --requests 16
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-repeat/dram/dramsim3ch_0cmd.trace
+Command Trace write to /home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-cases/ch2-repeat/dram/dramsim3ch_1cmd.trace
+G06_CASE {"accepted_requests": 16, "channel_accepted": [13, 15], "channel_callbacks": [13, 15], "channels": 2, "commands": 16, "completed_payload_bytes": 1280, "completed_requests": 16, "completion_handshakes": 16, "consumed_payload_bytes": 1280, "consumer_active_main_cycles": 261, "contract_version": "2.0.0", "delivered_payload_bytes": 1280, "derived_ini_sha256": "efc7defe87e5b86d5971f0a04b51543b34842a10f51d96a2f7627f081f94a6ef", "dram_accepted": 28, "dram_callbacks": 28, "dram_cycles": 2087, "dramsim_library": "/home/monad/develop/workbench/varp-research-workbench/build/deps/DRAMsim3/libdramsim3.so", "dramsim_library_sha256": "159946a6b7e6892b8557fbfd921a1ac6eaf7328145ad407827f495d9ba8d4cfb", "executable": "/home/monad/develop/workbench/varp-research-workbench/build/g06-clean-room/source/build/g06-native-ch2/varp_g06_cosim", "fence_commands": 0, "internal_bursts_issued": 16, "link_busy_beats": 352, "link_credit_stall_cycles": 0, "link_cycles": 186, "link_rx_fifo_stall_cycles": 0, "link_total_cycles": 190, "link_wait_main_cycles": 46, "main_cycles": 261, "main_reorder_wait_main_cycles": 11, "main_total_cycles": 266, "measurement_accepted": 16, "measurement_start_dram_cycle": 34, "measurement_start_fs": 42000000, "measurement_terminal": 16, "memory_command_wait_cycles": 0, "memory_fpga_cycles": 237, "memory_ingress_reorder_wait_cycles": 0, "memory_queue_occupancy_area": 16, "memory_queue_peak_occupancy": 1, "native_created": 28, "overfetch_bytes": 512, "parent_requests_issued": 16, "raw_event_count": 248, "requested_payload_bytes": 1280, "requests": 16, "scheduled_bytes": 1792, "sim_time_fs": 2650000000, "starvation_main_cycles": 181, "terminal": 16, "token_peak_occupancy": 2, "useful_command_bytes": 1280, "wire_bytes": 2816}

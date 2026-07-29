@@ -1,0 +1,4 @@
+channels,requests,native_transactions,useful_bytes,scheduled_bytes,overfetch_bytes,dram_cycles,row_hits,row_misses,row_hit_ratio,mean_channel_busy_ratio,evidence_type
+1,16,28,1280,1792,512,2087,26,1,0.9629629629629629,0.05174892189746047,cosim_derived
+2,16,28,1280,1792,512,2087,25,2,0.9259259259259259,0.025874460948730235,cosim_derived
+4,64,112,5120,7168,2048,6655,103,8,0.9279279279279279,0.016679188580015027,cosim_derived

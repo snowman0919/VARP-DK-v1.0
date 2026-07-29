@@ -1,0 +1,39 @@
+{
+  "byte_identical": true,
+  "channels": 2,
+  "files": [
+    {
+      "path": "summary.json",
+      "sha256": "f87d60618bb59c8774fc0be01a281ebac14f22c396f09194fde4967115dc6c4a"
+    },
+    {
+      "path": "raw_events.csv",
+      "sha256": "404536d6a422dc2d559a3d2f05b71b5e9fe8f069328b6e68a700fd8d1627e459"
+    },
+    {
+      "path": "derived.ini",
+      "sha256": "efc7defe87e5b86d5971f0a04b51543b34842a10f51d96a2f7627f081f94a6ef"
+    },
+    {
+      "path": "ini_provenance.json",
+      "sha256": "2822c1ff5f21b0e850e62fd038e561adec1e55f4fa6e89396a4208aa98308a30"
+    },
+    {
+      "path": "dram/dramsim3.json",
+      "sha256": "8a80ded4c99a3e569c136883addf55cca70fd7dcb253ba0b2b9d652ab6f717f6"
+    },
+    {
+      "path": "dram/dramsim3.txt",
+      "sha256": "461dee980eb416a967b7a9887f53b81cb5ceb578ca59633e79762a1cfc70f787"
+    },
+    {
+      "path": "dram/dramsim3ch_0cmd.trace",
+      "sha256": "5c3452fe5c07ceaac7efde5bcde4543619cb7341e62ee023449b64ee6d354602"
+    },
+    {
+      "path": "dram/dramsim3ch_1cmd.trace",
+      "sha256": "733e361baf3d8088c47d408d2210a8d3c993dcc8cab7708659c76ed106d45ca7"
+    }
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,68 @@
+{
+  "adapter_compile_flags": [
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror"
+  ],
+  "canonical_rtl_path": "$PROJECT_ROOT/build/g06-canonical-rtl/ch4/G06CosimTop.v",
+  "cmake_build_type": "Release",
+  "cmake_version": "cmake version 4.4.0",
+  "compiler_path": "/usr/bin/c++",
+  "compiler_version": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "cosim_compile_command": [
+    "/usr/bin/c++",
+    "-DVARP_G06_CHANNELS=4",
+    "-DVM_COVERAGE=0",
+    "-DVM_SC=0",
+    "-DVM_TRACE=1",
+    "-DVM_TRACE_FST=1",
+    "-DVM_TRACE_VCD=0",
+    "-I$CLEAN_SOURCE/native",
+    "-I$PROJECT_ROOT/build/deps/DRAMsim3/src",
+    "-I$PROJECT_ROOT/build/deps/DRAMsim3/ext/headers",
+    "-I$PROJECT_ROOT/build/deps/DRAMsim3/ext/fmt/include",
+    "-I$CLEAN_SOURCE/build/g06-native-ch4/CMakeFiles/varp_g06_cosim.dir/VG06CosimTop.dir",
+    "-I/usr/share/verilator/include",
+    "-I/usr/share/verilator/include/vltstd",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++17",
+    "-ffile-prefix-map=$CLEAN_SOURCE=/varp/source",
+    "-ffile-prefix-map=$CLEAN_SOURCE/build/g06-native-ch4=/varp/build",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-o",
+    "CMakeFiles/varp_g06_cosim.dir/native/g06_cosim.cpp.o",
+    "-c",
+    "$CLEAN_SOURCE/native/g06_cosim.cpp"
+  ],
+  "cxx_standard": 17,
+  "dramsim3_commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+  "dramsim3_tracked_status": "",
+  "dramsim_cmake": {
+    "ADDR_TRACE": false,
+    "CMD_TRACE": true,
+    "THERMAL": false
+  },
+  "executable_sha256": "7811d4102ca1ca05cbd6bd677d033e848ecfeabe1cd2fb9c6f575f00775bf74e",
+  "generated_rtl_sha256": {
+    "1": "5a0711857452ea07149a7ce80094d288441c814d1fd9640f9cc27c2922459c42",
+    "2": "3c603b2f63c3c03f3f523991f6804b637c06467a0946d96c12466c3a48210ef4",
+    "4": "3a46d964e9f84875899348bb9663cd90d2ef51eb47453abf916e400a15c5d667"
+  },
+  "library_elf_build_id": "d496b0635449c74ff75fa9e896ee12557e433980",
+  "library_realpath": "$PROJECT_ROOT/build/deps/DRAMsim3/libdramsim3.so",
+  "library_sha256": "159946a6b7e6892b8557fbfd921a1ac6eaf7328145ad407827f495d9ba8d4cfb",
+  "loaded_library_realpath": "$PROJECT_ROOT/build/deps/DRAMsim3/libdramsim3.so",
+  "schema_version": 1,
+  "verilator_args": [
+    "--threads",
+    "1",
+    "-Wno-fatal",
+    "--trace-fst"
+  ],
+  "verilator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)"
+}

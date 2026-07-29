@@ -1,0 +1,48 @@
+{
+  "build_validation_checks": [
+    {
+      "check": "The producer was exported with git archive and linked against the recorded clean pinned DRAMsim3 library.",
+      "evidence": [
+        "build_provenance.json",
+        "environment.json",
+        "git_state.json"
+      ],
+      "id": "G06-B01",
+      "status": "supported_build_claim"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "The recorded generated RTL and pinned DRAMsim3 model operated in a bounded callback-level closed loop for the 1/2/4-channel cases.",
+      "evidence": [
+        "raw_events_ch1.csv",
+        "raw_events_ch2.csv",
+        "raw_events_ch4.csv",
+        "fence_raw_events.csv",
+        "timeout_raw_events.csv",
+        "deadlock_raw_events.csv",
+        "cases.csv"
+      ],
+      "id": "G06-C01",
+      "status": "supported_cosim_claim"
+    },
+    {
+      "claim": "Final DRAM JSON and command traces replay the recorded command-level row and data-bus interval metrics.",
+      "evidence": [
+        "channel_metrics.csv",
+        "channel_metrics.svg",
+        "dramsim_stats_ch4.json"
+      ],
+      "id": "G06-C02",
+      "status": "supported_dram_sim_claim"
+    }
+  ],
+  "prohibited_claims": [
+    "FPGA synthesis, timing closure, resource, power, or thermal results",
+    "PHY, signal-integrity, board, or physical DDR bandwidth",
+    "payload-data correctness or physical write completion",
+    "general deadlock freedom outside the recorded finite runs",
+    "end-to-end NPU, model, application, or product performance"
+  ],
+  "schema_version": 1
+}

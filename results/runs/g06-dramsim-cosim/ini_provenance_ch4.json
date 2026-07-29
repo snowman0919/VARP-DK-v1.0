@@ -1,0 +1,12 @@
+{
+  "base_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25",
+  "channels": 4,
+  "derived_sha256": "b7aabcff745a1c97b6979f1a4e5f3b25762a907cde3134c17571202a63a9a770",
+  "differences": [
+    {
+      "base": "channels = 1",
+      "derived": "channels = 4",
+      "line": 55
+    }
+  ]
+}

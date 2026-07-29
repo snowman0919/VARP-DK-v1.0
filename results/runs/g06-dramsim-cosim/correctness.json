@@ -1,0 +1,28 @@
+{
+  "adapter_tests_passed": true,
+  "all": true,
+  "all_channels_exercised": true,
+  "callback_fifo_identity": true,
+  "clean_git_archive": true,
+  "closed_loop_channels": [
+    1,
+    2,
+    4
+  ],
+  "deadlock_failure_preserved": true,
+  "deterministic_repeat_ch2": true,
+  "dram_json_trace_replay": true,
+  "final_queues_drained": true,
+  "full_python_regression_passed": true,
+  "g04_memory_regression_passed": true,
+  "g05_regression_passed": true,
+  "multiple_fence_ordering": true,
+  "native_transaction_conservation": true,
+  "pinned_clean_dramsim3": true,
+  "representative_fst": true,
+  "request_conservation": true,
+  "scala_rtl_tests_passed": true,
+  "schema_regression_passed": true,
+  "strict_later_clock_visibility": true,
+  "timeout_failure_preserved": true
+}

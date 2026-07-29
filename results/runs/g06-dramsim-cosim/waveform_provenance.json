@@ -1,0 +1,10 @@
+{
+  "channels": 2,
+  "format": "FST",
+  "producer_commit": "d050523409e29fb9497ef34bcc2feea402f77df1",
+  "requests": 16,
+  "schema_version": 1,
+  "sha256": "6dffdb346b96477324b1b4a087fba16a449941a3bb334cb35f497823967e6c88",
+  "simulator": "Verilator",
+  "waveform": "waveform.fst"
+}

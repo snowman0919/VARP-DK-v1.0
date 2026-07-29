@@ -1,0 +1,6 @@
+schema_version,event_index,sim_time_fs,domain,domain_cycle,event_type,direction,epoch,transport_ordinal,request_id,sequence_id,tile_id,address_bytes,length_bytes,internal_burst_index,native_transaction_index,native_transaction_count,dram_address_bytes,transaction_bytes,operation,is_write,issue_serial,callback_serial,channel_id,link_id,queue_id,occupancy,credit_available,beat_index,wire_bytes,status,error_code,reason
+1.0.0,0,50000000,main,6,accepted,request,6,0,1,24576,0,0,32,,,,,,,,,,,,,,,,,,,
+1.0.0,1,60000000,main,7,accepted,request,6,1,2,24577,1,0,64,,,,,,,,,,,,,,,,,,,
+1.0.0,2,70000000,main,8,accepted,request,6,2,3,24578,2,256,96,,,,,,,,,,,,,,,,,,,
+1.0.0,3,80000000,main,9,accepted,request,6,3,4,24579,3,416,128,,,,,,,,,,,,,,,,,,,
+1.0.0,4,101250000,harness,,timeout,,,,,,,,,,,,,,,,,,,,,,,,,,,maximum simulation time exceeded

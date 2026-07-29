@@ -1,0 +1,16 @@
+362                activate               1   0   0   0      0x0      0x2
+373                read                   1   0   0   0      0x0      0x2
+377                read                   1   0   0   0      0x0      0x3
+381                read                   1   0   0   0      0x0      0x4
+442                read                   1   0   0   0      0x0      0x4
+521                read                   1   0   0   0      0x0      0x6
+525                read                   1   0   0   0      0x0      0x7
+529                read                   1   0   0   0      0x0      0x8
+600                read                   1   0   0   0      0x0      0x8
+679                read                   1   0   0   0      0x0      0xa
+683                read                   1   0   0   0      0x0      0xb
+687                read                   1   0   0   0      0x0      0xc
+750                read                   1   0   0   0      0x0      0xc
+829                read                   1   0   0   0      0x0      0xe
+833                read                   1   0   0   0      0x0      0xf
+837                read                   1   0   0   0      0x0     0x10

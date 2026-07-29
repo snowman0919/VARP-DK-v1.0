@@ -1,0 +1,2 @@
+schema_version,event_index,sim_time_fs,domain,domain_cycle,event_type,direction,epoch,transport_ordinal,request_id,sequence_id,tile_id,address_bytes,length_bytes,internal_burst_index,native_transaction_index,native_transaction_count,dram_address_bytes,transaction_bytes,operation,is_write,issue_serial,callback_serial,channel_id,link_id,queue_id,occupancy,credit_available,beat_index,wire_bytes,status,error_code,reason
+1.0.0,0,42500000,harness,,deadlock,,,,,,,,,,,,,,,,,,,,,,,,,,,no committed progress inside deadlock window
