@@ -1,0 +1,23 @@
+{
+  "experiment_id": "g08_cli_sweep",
+  "hypothesis": "The workbench preserves valid and invalid reference configurations without losing attempts.",
+  "falsification_criteria": [
+    "Any valid case fails direct/replay agreement.",
+    "Any unsupported geometry is reported as a successful run."
+  ],
+  "base_config": "configs/examples/g08_reference.json",
+  "factors": [
+    {"json_pointer": "/links/crc_bytes", "values": [0, 4]},
+    {"json_pointer": "/workload/n", "values": [1152, 1153]}
+  ],
+  "constraints": [
+    "structure_compatibility_v1",
+    "dram_tck_rate_match_v1",
+    "plugin_params_v1"
+  ],
+  "seeds": [7],
+  "aggregation": ["mean", "min", "max"],
+  "expected_case_count": 4,
+  "max_concurrency": 1,
+  "stop_policy": "continue_on_failure"
+}

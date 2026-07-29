@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 import struct
+from typing import Callable
 
 
 def _signed_int8(value: int) -> int:
@@ -17,6 +18,24 @@ def _projection_cached(
     tile_n: int,
     request_bytes: int,
     effective_seed: int,
+) -> tuple[int, ...]:
+    return _projection_impl(
+        k_size,
+        n_size,
+        tile_n,
+        request_bytes,
+        effective_seed,
+        None,
+    )
+
+
+def _projection_impl(
+    k_size: int,
+    n_size: int,
+    tile_n: int,
+    request_bytes: int,
+    effective_seed: int,
+    poll: Callable[[], None] | None,
 ) -> tuple[int, ...]:
     if min(k_size, n_size, tile_n, request_bytes) <= 0:
         raise ValueError("projection dimensions must be positive")
@@ -35,6 +54,8 @@ def _projection_cached(
     )
     result: list[int] = []
     for output in range(n_size):
+        if poll is not None:
+            poll()
         tile = output // tile_n
         column = output % tile_n
         column_base = column * k_size
@@ -67,6 +88,7 @@ def projection(
     tile_n: int,
     request_bytes: int,
     seed: int,
+    poll: Callable[[], None] | None = None,
 ) -> tuple[int, ...]:
     if not isinstance(workload, str) or not workload:
         raise ValueError("workload must be a nonempty string")
@@ -76,8 +98,12 @@ def projection(
         or not 0 <= seed < 1 << 53
     ):
         raise ValueError("seed must be an exact JSON integer")
-    return _projection_cached(
-        k, n, tile_n, request_bytes, seed & 0xFF
+    if poll is None:
+        return _projection_cached(
+            k, n, tile_n, request_bytes, seed & 0xFF
+        )
+    return _projection_impl(
+        k, n, tile_n, request_bytes, seed & 0xFF, poll
     )
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import struct
+from typing import Callable
 
 
 _MASK64 = (1 << 64) - 1
@@ -103,6 +104,7 @@ def replay(
     tile_n: int,
     request_bytes: int,
     seed: int,
+    poll: Callable[[], None] | None = None,
 ) -> ReplayResult:
     if not isinstance(workload, str) or not workload:
         raise ValueError("workload must be a nonempty string")
@@ -135,6 +137,8 @@ def replay(
     contributed = 0
     tagged = 0
     for start in range(0, len(trace), 40):
+        if poll is not None and (start // 40) % 1024 == 0:
+            poll()
         fields = _decode(trace[start : start + 32])
         request_id = fields["request_id"]
         if request_id >= len(expected):

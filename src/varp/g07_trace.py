@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
-from typing import Any
+from typing import Any, Callable
 
 from varp.generated_contract import CONTRACT_SHA256, SCHEMA_VERSION
 from varp.plugins.workload import (
@@ -99,6 +99,7 @@ def build_trace(
     order: str,
     seed: int,
     contract_sha256: str,
+    poll: Callable[[], None] | None = None,
 ) -> TraceArtifact:
     if workload not in GEOMETRIES or order not in ORDERS:
         raise ValueError("unknown G07 workload or order")
@@ -110,7 +111,17 @@ def build_trace(
         raise ValueError("seed must be an exact JSON integer")
     k_size, n_size, constructor = GEOMETRIES[workload]
     plugin = constructor(seed=seed)
-    requests = plugin.generate()
+    if poll is None:
+        requests = plugin.generate()
+    else:
+        generated = []
+        plugin.reset()
+        for position in range(plugin.request_count):
+            if position % 1024 == 0:
+                poll()
+            generated.append(plugin.next_request())
+        plugin.reset()
+        requests = tuple(generated)
     indices = (
         tuple(range(len(requests)))
         if order == "sequential"
@@ -119,7 +130,9 @@ def build_trace(
     parts: list[bytes] = []
     ids: list[int] = []
     addresses: list[int] = []
-    for index in indices:
+    for position, index in enumerate(indices):
+        if poll is not None and position % 1024 == 0:
+            poll()
         request = requests[index]
         parts.append(request.pack())
         parts.append(

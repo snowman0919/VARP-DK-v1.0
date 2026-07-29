@@ -17,3 +17,4 @@ simWorkspace/
 
 # Evidence is intentionally versioned. Only transient run work is ignored.
 results/runs/.tmp-*/
+results/workbench/

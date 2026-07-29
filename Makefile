@@ -9,12 +9,16 @@ G04_RUN_ID ?= g04-memory-fpga
 G05_RUN_ID ?= g05-chip-link
 G06_RUN_ID ?= g06-dramsim-cosim
 G07_RUN_ID ?= g07-workload-reference
+CONFIG ?= configs/examples/g08_reference.json
+PLAN ?= configs/experiments/g08_cli_sweep.json
+WORKBENCH_RUN_ID ?= g08-reference
+EVIDENCE_OUTPUT ?= results/workbench/exports/$(WORKBENCH_RUN_ID)
 CMAKE ?= $(CURDIR)/.venv/bin/cmake
 CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
 DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 g07 validate-g07 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
+.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate-g00 g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 g07 validate-g07 g08 run sweep validate evidence reproduce-g08 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
 
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
@@ -47,7 +51,7 @@ test-all: smoke dramsim3
 g00:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g00 run --run-id $(G00_RUN_ID) --seed $(G00_SEED)
 
-validate:
+validate-g00:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g00 validate --run-id $(G00_RUN_ID)
 
 g01:
@@ -106,6 +110,23 @@ g07:
 validate-g07:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g07 validate --run-id $(G07_RUN_ID)
 
+run:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.cli run $(CONFIG) --run-id $(WORKBENCH_RUN_ID) --json
+
+sweep:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.cli sweep $(PLAN) --json
+
+validate:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.cli validate $(WORKBENCH_RUN_ID) --json
+
+evidence:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.cli evidence $(WORKBENCH_RUN_ID) --output $(EVIDENCE_OUTPUT) --json
+
+reproduce-g08:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.cli reproduce $(WORKBENCH_RUN_ID) --json
+
+g08: run sweep validate evidence reproduce-g08
+
 contract-python:
 	$(PYTHON) scripts/generate_contract.py --check
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest tests.test_contract -v
@@ -136,4 +157,4 @@ plugin-check:
 	$(PYTHON) scripts/generate_plugin_inventory.py --check
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.plugin_check
 
-reproduce: bootstrap test g00 validate g01 validate-g01 g02 validate-g02 g03 validate-g03 g04 validate-g04 g05 validate-g05 g06 validate-g06 g07 validate-g07
+reproduce: bootstrap test g00 validate-g00 g01 validate-g01 g02 validate-g02 g03 validate-g03 g04 validate-g04 g05 validate-g05 g06 validate-g06 g07 validate-g07 g08
