@@ -8,6 +8,7 @@ import importlib.util
 from importlib import metadata
 import json
 from pathlib import Path
+import platform
 import re
 import shutil
 import subprocess
@@ -70,10 +71,11 @@ def doctor_payload(gui: bool = False) -> dict[str, Any]:
             build_sbt, r'"org\.scalatest" %% "scalatest" % "([0-9.]+)"'
         ),
     }
-    try:
-        configured["wheel"] = metadata.version("wheel")
-    except metadata.PackageNotFoundError:
-        configured["wheel"] = None
+    for package in ("pip", "setuptools", "wheel"):
+        try:
+            configured[package] = metadata.version(package)
+        except metadata.PackageNotFoundError:
+            configured[package] = None
     tools = {
         "python": {
             "available": True,
@@ -132,6 +134,14 @@ def doctor_payload(gui: bool = False) -> dict[str, Any]:
     )
     payload: dict[str, Any] = {
         "schema_version": 1,
+        "host": {
+            "system": platform.system(),
+            "machine": platform.machine(),
+            "platform": platform.platform(),
+            "lock_key": (
+                f"{platform.machine()}-{platform.system().lower()}"
+            ),
+        },
         "lock": LOCK,
         "tools": tools,
         "dramsim3": {
@@ -179,6 +189,11 @@ def strict_failures(payload: dict[str, Any]) -> list[str]:
         for name, version in observed.items()
         if version != LOCK[name]
     ]
+    if payload["host"]["lock_key"] != LOCK["platform"]:
+        failures.append(
+            "platform: expected="
+            f"{LOCK['platform']}, observed={payload['host']['lock_key']}"
+        )
     if payload["dramsim3"]["commit"] != LOCK["dramsim3"]["commit"]:
         failures.append(
             "dramsim3: expected="

@@ -313,12 +313,12 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
         run_dir / "claim_audit.json",
         {
             "schema_version": 1,
-            "claims": [
+            "claims": [],
+            "build_validation_checks": [
                 {
-                    "id": "G01-C01",
-                    "label": "proposed",
+                    "id": "G01-B01",
                     "status": "supported_build_claim",
-                    "claim": (
+                    "check": (
                         "The pinned G01 environment bootstraps from a git "
                         "archive and passes Python, C++, SpinalHDL, and "
                         "DRAMsim3 build smoke tests on this recorded host."
@@ -433,6 +433,10 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     )
     if environment.get("strict_failures"):
         raise ValueError("stored strict doctor has failures")
+    if environment.get("host", {}).get("lock_key") != environment["lock"][
+        "platform"
+    ]:
+        raise ValueError("stored host platform does not match the lock")
     gui_environment = json.loads(
         (run_dir / "gui_environment.json").read_text(encoding="utf-8")
     )
@@ -452,17 +456,14 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     for source in manifest["inputs"]:
         if sha256(ROOT / source["path"]) != source["sha256"]:
             raise ValueError(f"G01 input hash mismatch: {source['path']}")
-    claim = json.loads(
+    audit = json.loads(
         (run_dir / "claim_audit.json").read_text(encoding="utf-8")
-    )["claims"][0]
-    if claim["label"] not in {
-        "physical_measured",
-        "rtl_simulated",
-        "dram_simulated",
-        "modeled",
-        "proposed",
-    }:
-        raise ValueError("G01 claim taxonomy mismatch")
+    )
+    if audit.get("claims") != []:
+        raise ValueError("G01 must not make a scientific result claim")
+    checks = audit.get("build_validation_checks", [])
+    if len(checks) != 1 or checks[0].get("status") != "supported_build_claim":
+        raise ValueError("G01 build-validation audit is incomplete")
     return {
         "goal": "G01",
         "run_id": run_id,
