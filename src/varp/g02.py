@@ -13,7 +13,14 @@ import sys
 from typing import Any
 
 from varp.doctor import doctor_payload, strict_failures
-from varp.g01 import extract_clean_source, git, run_stage, sha256, write_json
+from varp.g01 import (
+    extract_clean_source,
+    git,
+    git_blob_sha256,
+    run_stage,
+    sha256,
+    write_json,
+)
 from varp.generated_contract import CONTRACT_SHA256, SCHEMA_VERSION
 
 
@@ -366,8 +373,15 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     )
     if manifest.get("contract_sha256") != CONTRACT_SHA256:
         raise ValueError("G02 manifest fingerprint mismatch")
+    git_state = json.loads(
+        (run_dir / "git_state.json").read_text(encoding="utf-8")
+    )
+    producer_commit = git_state["producer_commit"]
     for source in manifest["inputs"]:
-        if sha256(ROOT / source["path"]) != source["sha256"]:
+        if (
+            git_blob_sha256(producer_commit, source["path"])
+            != source["sha256"]
+        ):
             raise ValueError(f"G02 input hash mismatch: {source['path']}")
     audit = json.loads(
         (run_dir / "claim_audit.json").read_text(encoding="utf-8")
@@ -377,9 +391,12 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
     checks = audit.get("build_validation_checks", [])
     if len(checks) != 1 or checks[0].get("status") != "supported_build_claim":
         raise ValueError("G02 build-validation audit is incomplete")
-    if sha256(run_dir / "architecture.svg") != sha256(
-        ROOT / "docs/figures/G02_architecture.svg"
-    ):
+    visual_source = next(
+        source
+        for source in manifest["inputs"]
+        if source["path"] == "docs/figures/G02_architecture.svg"
+    )
+    if sha256(run_dir / "architecture.svg") != visual_source["sha256"]:
         raise ValueError("G02 architecture visualization mismatch")
     return {
         "goal": "G02",

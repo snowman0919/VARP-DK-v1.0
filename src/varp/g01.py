@@ -70,6 +70,16 @@ def git(*arguments: str) -> str:
     return completed.stdout.strip()
 
 
+def git_blob_sha256(commit: str, path: str) -> str:
+    completed = subprocess.run(
+        ["git", "show", f"{commit}:{path}"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+    )
+    return hashlib.sha256(completed.stdout).hexdigest()
+
+
 def extract_clean_source(commit: str, destination: Path) -> None:
     archive = subprocess.run(
         ["git", "archive", "--format=tar", commit],
@@ -457,8 +467,15 @@ def validate(run_id: str = DEFAULT_RUN_ID) -> dict[str, Any]:
         != environment["lock"]["dramsim3"]["commit"]
     ):
         raise ValueError("DRAMsim3 evidence/lock mismatch")
+    git_state = json.loads(
+        (run_dir / "git_state.json").read_text(encoding="utf-8")
+    )
+    producer_commit = git_state["producer_commit"]
     for source in manifest["inputs"]:
-        if sha256(ROOT / source["path"]) != source["sha256"]:
+        if (
+            git_blob_sha256(producer_commit, source["path"])
+            != source["sha256"]
+        ):
             raise ValueError(f"G01 input hash mismatch: {source['path']}")
     audit = json.loads(
         (run_dir / "claim_audit.json").read_text(encoding="utf-8")
