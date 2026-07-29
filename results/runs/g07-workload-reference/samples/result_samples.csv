@@ -1,0 +1,16 @@
+workload,index,value
+attention,0,582656
+attention,1,582656
+attention,576,582656
+attention,1150,582656
+attention,1151,582656
+lm_head,0,598400
+lm_head,1,-881792
+lm_head,2048,598400
+lm_head,4094,598400
+lm_head,4095,-881792
+mlp,0,598400
+mlp,1,-881792
+mlp,3456,598400
+mlp,6910,598400
+mlp,6911,-881792
