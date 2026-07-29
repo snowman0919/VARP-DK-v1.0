@@ -129,6 +129,12 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
         raise RuntimeError("cross-language parity did not pass")
     if parity.get("contract_sha256") != CONTRACT_SHA256:
         raise RuntimeError("parity fingerprint differs from generated binding")
+    test_count_match = re.search(
+        r"Ran (\d+) tests?", stages[1]["stdout"] + stages[1]["stderr"]
+    )
+    if test_count_match is None:
+        raise RuntimeError("could not parse clean-room Python test count")
+    python_tests = int(test_count_match.group(1))
 
     run_dir = ROOT / "results/runs" / run_id
     if run_dir.exists():
@@ -223,7 +229,7 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
         {
             "canonical_schemas": 8,
             "languages_compared": 3,
-            "python_tests": 20,
+            "python_tests": python_tests,
             "request_bits": 256,
             "response_bits": 256,
             "request_fields": parity["field_counts"]["request"],
@@ -288,7 +294,7 @@ def generate(run_id: str = DEFAULT_RUN_ID) -> Path:
     report = f"""# G02 architecture and schema lock
 
 Producer commit `{commit}` was exported with `git archive`. The clean source
-passed generated-file freshness, 20 Python tests, compiled C++ validation,
+passed generated-file freshness, {python_tests} Python tests, compiled C++ validation,
 compiled Scala validation, and byte-for-byte parity across all three bindings.
 
 Contract version: `{SCHEMA_VERSION}`  
