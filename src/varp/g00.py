@@ -43,6 +43,9 @@ REQUIRED_RUN_FILES = {
     "checksums.sha256",
     "legacy_hdl_manifest.json",
     "legacy_data_manifest.json",
+    "waveform_provenance.json",
+    "known_differences.md",
+    "claim_audit.json",
 }
 
 
@@ -194,7 +197,8 @@ def run_rtl_baseline(
     build_root = project_root / "build"
     build_root.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="g00-", dir=build_root) as temporary:
-        work = Path(temporary)
+        work = Path(temporary) / "hw/spinal"
+        work.mkdir(parents=True)
         copy_legacy_project(hdl_root, work)
         completed = subprocess.run(
             [
@@ -304,6 +308,10 @@ def generate_evidence(run_id: str) -> Path:
 
     before_hdl = file_manifest(hdl_root)
     before_data = file_manifest(data_root)
+    legacy_repo = hdl_root
+    while legacy_repo.parent != legacy_repo and not (legacy_repo / ".git").exists():
+        legacy_repo = legacy_repo.parent
+    initial_git_payload = git_payload(project_root, legacy_repo)
     board_rows = load_board_rows(data_root)
     reference = cpu_reference()
     if reference != EXPECTED_OUTPUTS:
@@ -335,10 +343,7 @@ def generate_evidence(run_id: str) -> Path:
     write_json(run_dir / "legacy_data_manifest.json", before_data)
     write_json(run_dir / "environment.json", environment_payload())
 
-    legacy_repo = hdl_root
-    while legacy_repo.parent != legacy_repo and not (legacy_repo / ".git").exists():
-        legacy_repo = legacy_repo.parent
-    write_json(run_dir / "git_state.json", git_payload(project_root, legacy_repo))
+    write_json(run_dir / "git_state.json", initial_git_payload)
     config_text = (
         "goal: G00\n"
         f"run_id: {run_id}\n"
@@ -488,10 +493,138 @@ def generate_evidence(run_id: str) -> Path:
             "simulator_seed": simulator_seed,
             "expected_outputs": list(reference),
             "expected_cycles": EXPECTED_CYCLES,
+            "inputs": [
+                {
+                    "role": "rtl_source",
+                    "path": SOURCE_FILE.as_posix(),
+                    "sha256": sha256(hdl_root / SOURCE_FILE),
+                },
+                {
+                    "role": "rtl_test",
+                    "path": TEST_FILE.as_posix(),
+                    "sha256": sha256(hdl_root / TEST_FILE),
+                },
+                {
+                    "role": "historical_board_csv",
+                    "path": BOARD_CSV.as_posix(),
+                    "sha256": sha256(data_root / BOARD_CSV),
+                },
+            ],
             "license_status": (
                 "legacy repository has no root license; no legacy source is "
                 "imported into the implementation tree"
             ),
+        },
+    )
+    write_json(
+        run_dir / "waveform_provenance.json",
+        {
+            "schema_version": 1,
+            "run_id": run_id,
+            "backend": "verilator",
+            "evidence_type": "rtl_simulated",
+            "format": "VCD",
+            "top": "DecodeMatVecInt8",
+            "source_path": SOURCE_FILE.as_posix(),
+            "source_sha256": sha256(hdl_root / SOURCE_FILE),
+            "test_path": TEST_FILE.as_posix(),
+            "test_sha256": sha256(hdl_root / TEST_FILE),
+            "simulator_seed": simulator_seed,
+            "capture_command": (
+                "sbt testOnly qk.DecodeMatVecInt8Sim -- "
+                '-t "DecodeMatVecInt8 matches deterministic software reference"'
+            ),
+            "latency_definition": (
+                "waitSampling polls after start deassertion until done is high"
+            ),
+            "waveform": "waveform.vcd",
+            "waveform_sha256": sha256(run_dir / "waveform.vcd"),
+        },
+    )
+    known_differences = """# G00 known differences
+
+1. The current Linux run is a Verilator simulation, not a new DE10-Lite run.
+2. The historical board CSV records SOF SHA-256 `d3e07b8b...`, while another
+   checked legacy Quartus output is `40a4f841...`; the available records do not
+   close the source → compiled SOF → programmed-board chain.
+3. The board manifest names source revision `70953945`; the inspected legacy
+   repository is at a later commit. The fixed tileDim=1 behavior agrees, but
+   artifact identity is not inferred from that agreement.
+4. The legacy repository has no root LICENSE/COPYING/NOTICE/SPDX declaration.
+   No legacy HDL, Quartus IP, or SOF is imported or redistributed here.
+5. `65 cycles` is an internal counter/polling-boundary observation. The board
+   record's 1.3 µs value is a derived `65 / 50 MHz` conversion, not an external
+   latency measurement. JTAG wall time is host-tool overhead.
+6. The legacy directories are owner-writable on this host. G00 proves that
+   their complete pre/post SHA-256 manifests are equal; it does not claim an
+   OS-enforced read-only mount.
+"""
+    (run_dir / "known_differences.md").write_text(
+        known_differences, encoding="utf-8"
+    )
+    write_json(
+        run_dir / "claim_audit.json",
+        {
+            "schema_version": 1,
+            "claims": [
+                {
+                    "id": "G00-C01",
+                    "label": "rtl_simulated",
+                    "status": "supported",
+                    "claim": (
+                        "The fresh fixed 16x4 INT8 MatVec simulation is "
+                        "bit-exact with the integer reference."
+                    ),
+                    "evidence": ["stdout.log", "correctness.json", "waveform.vcd"],
+                },
+                {
+                    "id": "G00-C02",
+                    "label": "rtl_simulated",
+                    "status": "supported",
+                    "claim": (
+                        "The defined completion polling interval is 65 cycles."
+                    ),
+                    "evidence": ["stdout.log", "counters.json", "waveform.vcd"],
+                },
+                {
+                    "id": "G00-C03",
+                    "label": "physical_measured",
+                    "status": "historical_provenance_incomplete",
+                    "claim": (
+                        "The preserved legacy DE10-Lite records report 20/20 "
+                        "exact runs and an on-board internal counter of 65."
+                    ),
+                    "evidence": [
+                        "raw_events.csv",
+                        "legacy_data_manifest.json",
+                        "known_differences.md",
+                    ],
+                },
+                {
+                    "id": "G00-C04",
+                    "label": "modeled",
+                    "status": "supported_but_not_used_as_measured_latency",
+                    "claim": "65 cycles / assumed 50 MHz equals 1.3 microseconds.",
+                    "evidence": ["raw_events.csv", "known_differences.md"],
+                },
+                {
+                    "id": "G00-C05",
+                    "label": "provenance",
+                    "status": "supported",
+                    "claim": "Legacy pre/post file manifests are identical.",
+                    "evidence": [
+                        "correctness.json",
+                        "legacy_hdl_manifest.json",
+                        "legacy_data_manifest.json",
+                    ],
+                },
+            ],
+            "prohibited_claims": [
+                "actual DDR3 effective bandwidth",
+                "projection-scale latency",
+                "end-to-end ONNX or LLM speedup",
+                "physical power or product performance",
+            ],
         },
     )
     report = f"""# G00 16×4 INT8 MatVec baseline
@@ -537,6 +670,12 @@ make reproduce
         "\n".join(checksum_lines) + "\n",
         encoding="utf-8",
     )
+    tables_dir = project_root / "results/tables"
+    reports_dir = project_root / "results/reports"
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(run_dir / "baseline.csv", tables_dir / "G00_baseline.csv")
+    shutil.copy2(run_dir / "report.md", reports_dir / "G00_baseline_report.md")
     return run_dir
 
 
