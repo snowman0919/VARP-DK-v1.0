@@ -839,6 +839,7 @@ class Workbench:
         run_id: str,
         config_sha256: str,
         invocation_sha256: str,
+        rerun: list[str],
     ) -> None:
         path = self.result_root / "bindings" / f"{run_id}.json"
         expected = {
@@ -854,12 +855,13 @@ class Workbench:
                         "run",
                         "RUN_ID_COLLISION",
                         f"run ID {run_id} is bound to another invocation",
+                        rerun=rerun,
                     )
             except WorkbenchError:
                 raise
             except Exception as error:
                 raise WorkbenchError(
-                    "run", "RUN_ID_COLLISION", str(error)
+                    "run", "RUN_ID_COLLISION", str(error), rerun=rerun
                 ) from None
         else:
             write_canonical(path, expected)
@@ -1521,7 +1523,9 @@ class Workbench:
             run_lock, failure_lock, destination = self._run_paths(run_id)
             try:
                 with lock_paths([run_lock, failure_lock]):
-                    self._binding(run_id, config_sha, invocation_sha)
+                    self._binding(
+                        run_id, config_sha, invocation_sha, rerun
+                    )
                     self._recover_standalone_staging(
                         run_id, invocation_sha, rerun
                     )
@@ -3454,7 +3458,9 @@ class Workbench:
             with lock_paths(
                 [run_lock, failure_lock], deadline=lock_deadline
             ):
-                self._binding(run_id, config_sha, invocation_sha)
+                self._binding(
+                    run_id, config_sha, invocation_sha, rerun
+                )
                 if destination.exists():
                     self._validate_run(destination)
                     manifest = strict_json_bytes(
