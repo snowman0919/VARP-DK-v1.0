@@ -90,8 +90,9 @@ def validate_instance(
             }
         ) != len(value):
             raise ContractError(f"{path}: duplicate items are not allowed")
-        for index, item in enumerate(value):
-            validate_instance(schema["items"], item, f"{path}[{index}]")
+        if "items" in schema:
+            for index, item in enumerate(value):
+                validate_instance(schema["items"], item, f"{path}[{index}]")
     elif expected == "integer":
         if not _is_integer(value):
             raise ContractError(f"{path}: expected integer")
@@ -108,7 +109,7 @@ def validate_instance(
     elif expected == "string":
         if not isinstance(value, str):
             raise ContractError(f"{path}: expected string")
-        if "pattern" in schema and re.fullmatch(schema["pattern"], value) is None:
+        if "pattern" in schema and re.search(schema["pattern"], value) is None:
             raise ContractError(f"{path}: string does not match pattern")
     elif expected == "null":
         if value is not None:

@@ -12,6 +12,7 @@ import tempfile
 import threading
 import unittest
 
+from varp.contracts import load_schema, validate_instance
 from varp.workbench import (
     CancellationToken,
     ProducerContext,
@@ -584,6 +585,23 @@ class ServiceTests(unittest.TestCase):
     def test_plan_expansion_has_four_stable_cases(self) -> None:
         plan = strict_json_bytes(
             (ROOT / "configs/experiments/g08_cli_sweep.json").read_bytes()
+        )
+        loaded, loaded_bytes, loaded_path, _ = (
+            self.workbench._load_json_input(
+                "sweep",
+                Path("configs/experiments/g08_cli_sweep.json"),
+                tracked=True,
+                commit=producer_commit(ROOT),
+                kind="PLAN",
+            )
+        )
+        validate_instance(
+            load_schema("experiment_plan.schema.json"), loaded
+        )
+        self.assertEqual(loaded, plan)
+        self.assertEqual(loaded_bytes, canonical_json(plan))
+        self.assertEqual(
+            loaded_path, "configs/experiments/g08_cli_sweep.json"
         )
         expanded = self.workbench._expand_plan(plan, self.raw)
         self.assertEqual(len(expanded), 4)
