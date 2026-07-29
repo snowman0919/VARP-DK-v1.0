@@ -2,7 +2,7 @@
 
 ## Result
 
-All five clean-directory stages passed from Git commit `45f32ffe5c038efbafc91671cb8fdcfd9485fa58`:
+All five clean-directory stages passed from Git commit `3d90e8a4d4d4849b1913597d491ca137c0a4b41d`:
 
 1. project-local Python environment and pinned dependency checkout
 2. strict tool/version doctor

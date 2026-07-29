@@ -1,5 +1,5 @@
 {
-  "commit": "45f32ffe5c038efbafc91671cb8fdcfd9485fa58",
+  "commit": "3d90e8a4d4d4849b1913597d491ca137c0a4b41d",
   "dramsim3": {
     "commit": "29817593b3389f1337235d63cac515024ab8fd6e",
     "license": "MIT",
@@ -10,11 +10,11 @@
   "inputs": [
     {
       "path": "configs/toolchains/versions.json",
-      "sha256": "557942f931ea3b25a17cc5bcd0042f96ce9b70ddc5a156378c6884849b4bb6d4"
+      "sha256": "e531c0bc7e224a6fbd52d1a17e1f523faf048c6adcfcf2d93768335d7d7d6ca7"
     },
     {
       "path": "configs/toolchains/requirements-bootstrap.txt",
-      "sha256": "0520bc4cb3ddcd3a5fd0f8b0b9e2c3523989135e9a4d49b0b99ceb2fb6289144"
+      "sha256": "43e8e773e800bfebe43cc4107232f2ec54631dc7986e137a50cd10b7e2b9f05b"
     },
     {
       "path": "build.sbt",

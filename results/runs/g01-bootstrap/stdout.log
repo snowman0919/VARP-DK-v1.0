@@ -1,10 +1,12 @@
 ===== bootstrap =====
 + /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/.venv/bin/python -m pip install --disable-pip-version-check --no-input --only-binary=:all: --require-hashes -r configs/toolchains/requirements-bootstrap.txt
-Collecting cmake==4.4.0 (from -r configs/toolchains/requirements-bootstrap.txt (line 1))
+Requirement already satisfied: pip==24.0 in ./.venv/lib/python3.11/site-packages (from -r configs/toolchains/requirements-bootstrap.txt (line 1)) (24.0)
+Requirement already satisfied: setuptools==65.5.0 in ./.venv/lib/python3.11/site-packages (from -r configs/toolchains/requirements-bootstrap.txt (line 3)) (65.5.0)
+Collecting cmake==4.4.0 (from -r configs/toolchains/requirements-bootstrap.txt (line 5))
   Using cached cmake-4.4.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (30.2 MB)
-Collecting ninja==1.13.0 (from -r configs/toolchains/requirements-bootstrap.txt (line 3))
+Collecting ninja==1.13.0 (from -r configs/toolchains/requirements-bootstrap.txt (line 7))
   Using cached ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (180 kB)
-Collecting wheel==0.45.1 (from -r configs/toolchains/requirements-bootstrap.txt (line 5))
+Collecting wheel==0.45.1 (from -r configs/toolchains/requirements-bootstrap.txt (line 9))
   Using cached wheel-0.45.1-py3-none-any.whl (72 kB)
 Installing collected packages: wheel, ninja, cmake
 Successfully installed cmake-4.4.0 ninja-1.13.0 wheel-0.45.1
@@ -17,8 +19,8 @@ Obtaining file:///home/monad/develop/workbench/varp-research-workbench/build/g01
 Building wheels for collected packages: varp-workbench
   Building editable for varp-workbench (pyproject.toml): started
   Building editable for varp-workbench (pyproject.toml): finished with status 'done'
-  Created wheel for varp-workbench: filename=varp_workbench-0.0.1-0.editable-py3-none-any.whl size=1328 sha256=fe91fac818725967245d631b05b69f053db3de69b71774e8701b4a381dd1ddd0
-  Stored in directory: /tmp/pip-ephem-wheel-cache-uxnrcqys/wheels/51/6d/2f/5ffeea023420f4d0db25925924d9c6ca1cefd27ac586e32da9
+  Created wheel for varp-workbench: filename=varp_workbench-0.0.1-0.editable-py3-none-any.whl size=1328 sha256=4a3d91ce7fd604649e8a5552954a9e13ac99a2a041386be98ae5047c4914eb7f
+  Stored in directory: /tmp/pip-ephem-wheel-cache-4r6qumxm/wheels/51/6d/2f/5ffeea023420f4d0db25925924d9c6ca1cefd27ac586e32da9
 Successfully built varp-workbench
 Installing collected packages: varp-workbench
 Successfully installed varp-workbench-0.0.1
@@ -30,7 +32,7 @@ Successfully installed varp-workbench-0.0.1
 [info] loading project definition from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/project
 [info] loading settings for project source from build.sbt ...
 [info] set current project to source (in build file:/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/)
-[success] Total time: 0 s, completed Jul 29, 2026, 9:27:43 PM
+[success] Total time: 0 s, completed Jul 29, 2026, 9:32:58 PM
 G01_BOOTSTRAP PASS
 
 ===== doctor_strict =====
@@ -47,6 +49,12 @@ G01_BOOTSTRAP PASS
     "remote": "https://github.com/umd-memsys/DRAMsim3.git",
     "tracked_status": ""
   },
+  "host": {
+    "lock_key": "x86_64-linux",
+    "machine": "x86_64",
+    "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+    "system": "Linux"
+  },
   "lock": {
     "cmake": "4.4.0",
     "dramsim3": {
@@ -60,12 +68,14 @@ G01_BOOTSTRAP PASS
     },
     "java": "21.0.11",
     "ninja": "1.13.0",
+    "pip": "24.0",
     "platform": "x86_64-linux",
     "python": "3.11.9",
     "sbt_build": "1.10.1",
     "scala": "2.12.18",
     "scalatest": "3.2.19",
     "schema_version": 1,
+    "setuptools": "65.5.0",
     "spinalhdl": "1.14.2",
     "verilator": "5.020",
     "wheel": "0.45.1"
@@ -79,9 +89,11 @@ G01_BOOTSTRAP PASS
       "version": "cmake version 4.4.0"
     },
     "configured": {
+      "pip": "24.0",
       "sbt_build": "1.10.1",
       "scala": "2.12.18",
       "scalatest": "3.2.19",
+      "setuptools": "65.5.0",
       "spinalhdl": "1.14.2",
       "wheel": "0.45.1"
     },
@@ -133,6 +145,12 @@ G01_BOOTSTRAP PASS
     "matplotlib": false,
     "status": "diagnostic_only_until_G09"
   },
+  "host": {
+    "lock_key": "x86_64-linux",
+    "machine": "x86_64",
+    "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+    "system": "Linux"
+  },
   "lock": {
     "cmake": "4.4.0",
     "dramsim3": {
@@ -146,12 +164,14 @@ G01_BOOTSTRAP PASS
     },
     "java": "21.0.11",
     "ninja": "1.13.0",
+    "pip": "24.0",
     "platform": "x86_64-linux",
     "python": "3.11.9",
     "sbt_build": "1.10.1",
     "scala": "2.12.18",
     "scalatest": "3.2.19",
     "schema_version": 1,
+    "setuptools": "65.5.0",
     "spinalhdl": "1.14.2",
     "verilator": "5.020",
     "wheel": "0.45.1"
@@ -165,9 +185,11 @@ G01_BOOTSTRAP PASS
       "version": "cmake version 4.4.0"
     },
     "configured": {
+      "pip": "24.0",
       "sbt_build": "1.10.1",
       "scala": "2.12.18",
       "scalatest": "3.2.19",
+      "setuptools": "65.5.0",
       "spinalhdl": "1.14.2",
       "wheel": "0.45.1"
     },
@@ -256,18 +278,18 @@ sbt "testOnly varp.BootstrapProbeSpec"
 [info] BootstrapProbeSpec:
 [Runtime] SpinalHDL v1.14.2    git head : 78f29dc66110fc099a777992b6daa2f803ab445e
 [Runtime] JVM max memory : 7800.0MiB
-[Runtime] Current date : 2026.07.29 21:27:47
+[Runtime] Current date : 2026.07.29 21:33:03
 [Progress] at 0.000 : Elaborate components
-[Progress] at 0.082 : Checks and transforms
-[Progress] at 0.106 : Generate Verilog to /tmp/varp-bootstrap-probe2310686845728883092
-[Done] at 0.121
+[Progress] at 0.081 : Checks and transforms
+[Progress] at 0.105 : Generate Verilog to /tmp/varp-bootstrap-probe10732052209060778083
+[Done] at 0.120
 [info] - SpinalHDL elaborates the bootstrap probe
-[info] Run completed in 447 milliseconds.
+[info] Run completed in 455 milliseconds.
 [info] Total number of tests run: 1
 [info] Suites: completed 1, aborted 0
 [info] Tests: succeeded 1, failed 0, canceled 0, ignored 0, pending 0
 [info] All tests passed.
-[success] Total time: 2 s, completed Jul 29, 2026, 9:27:47 PM
+[success] Total time: 2 s, completed Jul 29, 2026, 9:33:03 PM
 make[1]: Leaving directory '/home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source'
 
 ===== dramsim3_build =====
@@ -291,8 +313,8 @@ make[1]: Entering directory '/home/monad/develop/workbench/varp-research-workben
   118 |     for (const auto q : queues_) {
       |                     ^
       |                     &
-[7/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/dram_system.cc.o
-[8/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/controller.cc.o
+[7/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/controller.cc.o
+[8/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/dram_system.cc.o
 [9/13] Building CXX object dramsim3/CMakeFiles/dramsim3.dir/src/configuration.cc.o
 In file included from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/configuration.h:8,
                  from /home/monad/develop/workbench/varp-research-workbench/build/g01-clean-room/source/build/deps/DRAMsim3/src/configuration.cc:1:

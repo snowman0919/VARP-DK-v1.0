@@ -1,6 +1,6 @@
 goal: G01
 run_id: g01-bootstrap
-commit: 45f32ffe5c038efbafc91671cb8fdcfd9485fa58
+commit: 3d90e8a4d4d4849b1913597d491ca137c0a4b41d
 source: git_archive
 network_policy: pinned_dependencies_only
 seed: not_applicable_build_validation

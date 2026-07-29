@@ -1,6 +1,6 @@
 stage,duration_ms,status
-bootstrap,7336.967,pass
-doctor_strict,115.138,pass
-gui_doctor,111.668,pass
-smoke,4357.517,pass
-dramsim3_build,3157.754,pass
+bootstrap,7364.502,pass
+doctor_strict,116.766,pass
+gui_doctor,111.697,pass
+smoke,4300.2,pass
+dramsim3_build,3125.256,pass
