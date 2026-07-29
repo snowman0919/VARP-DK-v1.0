@@ -30,3 +30,16 @@ make validate
 `physical measured` denotes the preserved DE10-Lite board CSV. The fresh local
 rerun is labeled `RTL simulated`; it is not a new physical-board measurement
 or an end-to-end LLM acceleration result.
+
+## Architecture contract
+
+G02 locks the cross-language contract in `schemas/` and generates Python, C++,
+and Scala bindings with one fingerprint:
+
+```bash
+make schema-generate
+make schema-check
+```
+
+`schema-check` compiles the C++ and Scala bindings and compares their 256-bit
+request/response golden encodings with Python.

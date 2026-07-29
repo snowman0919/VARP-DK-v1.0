@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "contract_name": "VARP cross-language contract",
+  "canonical_order": [
+    "request.schema.json",
+    "response.schema.json",
+    "experiment.schema.json",
+    "experiment_plan.schema.json",
+    "raw_event.schema.json",
+    "metrics.schema.json",
+    "clock.schema.json",
+    "plugins.schema.json"
+  ],
+  "compatibility": {
+    "major": "breaking",
+    "minor": "backward-compatible additions",
+    "patch": "documentation or constraint clarification"
+  }
+}

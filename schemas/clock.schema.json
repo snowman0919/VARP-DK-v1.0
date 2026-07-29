@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/clock.schema.json",
+  "title": "VARP four-domain integer-femtosecond clock model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["main", "link", "memory_fpga", "dram"],
+  "properties": {
+    "main": {"type": "object"},
+    "link": {"type": "object"},
+    "memory_fpga": {"type": "object"},
+    "dram": {"type": "object"}
+  },
+  "x-varp-clock-spec": {
+    "fields": ["name", "active", "period_fs", "phase_fs", "source"],
+    "integer_only": true,
+    "dram_source": "exact tCK from pinned DRAMsim3 config"
+  },
+  "x-varp-scheduler": {
+    "advance": "minimum next edge time",
+    "coincident_edges": "evaluate from one pre-edge snapshot and commit simultaneously",
+    "cdc_visibility": "receive-domain handshake only",
+    "counter_rule": "domain counter increments only on that domain edge",
+    "disabled_domains": "A and B disable link and memory_fpga"
+  }
+}

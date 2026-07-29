@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">VARP pre-silicon architecture contract</title>
+  <desc id="desc">Experiment configuration flows through Python management, main and memory FPGA models, a C++ multi-clock harness, DRAMsim3, and evidence generation.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#355070"/>
+    </marker>
+    <style>
+      .box { fill: #f7f9fc; stroke: #355070; stroke-width: 2; rx: 12; }
+      .rtl { fill: #e7f4ee; stroke: #2a6f62; }
+      .sim { fill: #fff1df; stroke: #b5651d; }
+      .evidence { fill: #f2eafa; stroke: #6d4c91; }
+      .title { font: 700 20px sans-serif; fill: #17233c; }
+      .text { font: 15px sans-serif; fill: #24324a; }
+      .small { font: 13px sans-serif; fill: #4d5d73; }
+      .line { stroke: #355070; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+      .clock { stroke: #b5651d; stroke-width: 2; stroke-dasharray: 7 5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="30" y="30" width="220" height="105" class="box"/>
+  <text x="140" y="62" text-anchor="middle" class="title">Experiment</text>
+  <text x="140" y="88" text-anchor="middle" class="text">resolved config + seed</text>
+  <text x="140" y="112" text-anchor="middle" class="small">workload · policies · clocks</text>
+
+  <rect x="330" y="30" width="240" height="105" class="box"/>
+  <text x="450" y="62" text-anchor="middle" class="title">Python manager</text>
+  <text x="450" y="88" text-anchor="middle" class="text">validate · elaborate · run</text>
+  <text x="450" y="112" text-anchor="middle" class="small">CLI and GUI share this API</text>
+
+  <rect x="70" y="225" width="255" height="190" class="box rtl"/>
+  <text x="197" y="258" text-anchor="middle" class="title">Main FPGA model</text>
+  <text x="92" y="292" class="text">• workload/request source</text>
+  <text x="92" y="321" class="text">• multi-link requester</text>
+  <text x="92" y="350" class="text">• weight FIFO + consumer</text>
+  <text x="92" y="379" class="text">• starvation/completion</text>
+
+  <rect x="445" y="195" width="315" height="250" class="box rtl"/>
+  <text x="602" y="228" text-anchor="middle" class="title">Memory FPGA model</text>
+  <text x="470" y="266" class="text">RequestQueue → ChannelMapper</text>
+  <text x="470" y="299" class="text">→ BurstGenerator → Prefetch</text>
+  <text x="470" y="332" class="text">→ ResponseReorder</text>
+  <text x="470" y="375" class="small">queue / mapping / prefetch plugins</text>
+  <text x="470" y="402" class="small">ready-valid, credits, no loss/duplicate</text>
+
+  <rect x="850" y="225" width="270" height="190" class="box sim"/>
+  <text x="985" y="258" text-anchor="middle" class="title">C++ + DRAMsim3</text>
+  <text x="875" y="292" class="text">• integer-fs scheduler</text>
+  <text x="875" y="321" class="text">• DDR timing + completion</text>
+  <text x="875" y="350" class="text">• row/channel counters</text>
+  <text x="875" y="379" class="small">pre-silicon model only</text>
+
+  <rect x="330" y="510" width="540" height="80" class="box evidence"/>
+  <text x="600" y="540" text-anchor="middle" class="title">Evidence pipeline</text>
+  <text x="600" y="567" text-anchor="middle" class="text">raw events → counters → validated metrics → CSV / reports / figures</text>
+
+  <path d="M250 82 L330 82" class="line"/>
+  <path d="M410 135 L240 225" class="line"/>
+  <path d="M495 135 L575 195" class="line"/>
+  <path d="M325 300 L445 300" class="line"/>
+  <path d="M445 350 L325 350" class="line"/>
+  <path d="M760 290 L850 290" class="line"/>
+  <path d="M850 350 L760 350" class="line"/>
+  <path d="M197 415 L440 510" class="line"/>
+  <path d="M602 445 L602 510" class="line"/>
+  <path d="M985 415 L760 510" class="line"/>
+  <path d="M570 105 C760 120, 790 170, 870 225" class="clock"/>
+  <text x="695" y="128" class="small">four integer-fs clock domains</text>
+</svg>

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/experiment_plan.schema.json",
+  "title": "VARP sweep experiment plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["experiment_id", "hypothesis", "falsification_criteria", "base_config", "factors", "constraints", "seeds", "aggregation", "expected_case_count", "max_concurrency", "stop_policy"],
+  "properties": {
+    "experiment_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+    "hypothesis": {"type": "string"},
+    "falsification_criteria": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "base_config": {"type": "string", "pattern": "^[A-Za-z0-9_./-]+$"},
+    "factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["json_pointer", "values"],
+        "properties": {
+          "json_pointer": {"type": "string", "pattern": "^/(memory|links|consumer|policies|workload|architecture|clocks)/"},
+          "values": {"type": "array", "minItems": 1}
+        }
+      }
+    },
+    "constraints": {"type": "array", "items": {"type": "string", "enum": ["structure_compatibility_v1", "dram_tck_rate_match_v1", "plugin_params_v1"]}},
+    "seeds": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}},
+    "aggregation": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": ["mean", "p50", "p95", "min", "max", "range"]}},
+    "expected_case_count": {"type": "integer", "minimum": 1},
+    "max_concurrency": {"type": "integer", "minimum": 1},
+    "stop_policy": {"type": "string", "enum": ["continue_on_failure", "stop_on_first_failure"]}
+  },
+  "x-varp-case-id": "SHA-256(canonical resolved config + seed + repetition + schema fingerprint)",
+  "x-varp-attempt-status": ["pending", "running", "pass", "fail", "timeout", "deadlock", "config_error", "tool_error", "canceled", "skipped"],
+  "x-varp-resume": "attempts are append-only; a later pass never overwrites an earlier failure"
+}

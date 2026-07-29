@@ -1,0 +1,78 @@
+{
+  "contract_version": "1.0.0",
+  "schema_fingerprint": "4eec549a891283781fee458a4a4b5c3eb0796cbb7fd8634be46a4b3df18703c1",
+  "experiment_id": "g02_reference",
+  "run": {
+    "seed": 1,
+    "warmup_requests": 1,
+    "repetitions": 5,
+    "max_cycles": 100000000,
+    "max_requests": 1000000,
+    "deadlock_no_progress_cycles": 100000,
+    "waveform": "none",
+    "trace_level": "requests"
+  },
+  "workload": {
+    "name": "attention",
+    "api_version": "1.0.0",
+    "implementation_version": "1.0.0",
+    "k": 1024,
+    "n": 1152,
+    "batch": 1,
+    "dtype": "int8",
+    "element_bytes": 1,
+    "tile_k": 16,
+    "tile_n": 4,
+    "request_bytes": 128,
+    "params": {}
+  },
+  "architecture": {
+    "structure": "D",
+    "double_buffer_depth": 0
+  },
+  "clocks": {
+    "main": {"active": true, "period_fs": 10000000, "phase_fs": 0, "source": "modeled 100 MHz"},
+    "link": {"active": true, "period_fs": 10000000, "phase_fs": 0, "source": "modeled 100 MHz"},
+    "memory_fpga": {"active": true, "period_fs": 10000000, "phase_fs": 0, "source": "modeled 100 MHz"},
+    "dram": {"active": true, "period_fs": 1250000, "phase_fs": 0, "source": "DRAMsim3 DDR3_4Gb_x8_1600.ini tCK"}
+  },
+  "consumer": {
+    "bytes_per_main_cycle_numerator": 16,
+    "bytes_per_main_cycle_denominator": 1,
+    "fifo_depth": 16
+  },
+  "memory": {
+    "protocol": "DDR3",
+    "channels": 4,
+    "data_rate_mtps": 1600,
+    "bus_width_bits": 64,
+    "queue_depth": 8,
+    "config_path": "configs/DDR3_4Gb_x8_1600.ini",
+    "config_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25",
+    "dramsim_commit": "29817593b3389f1337235d63cac515024ab8fd6e",
+    "geometry": {"ranks": 1, "banks": 8, "rows": 65536, "columns": 1024}
+  },
+  "links": {
+    "count": 2,
+    "width_bits": 128,
+    "fixed_latency_cycles": 2,
+    "fifo_depth": 16,
+    "credit_depth": 16,
+    "credit_return_cycles": 2,
+    "header_bytes": 8,
+    "crc_bytes": 0,
+    "error_rate_ppm": 0,
+    "error_seed": 1
+  },
+  "policies": {
+    "queue": {"name": "fifo", "api_version": "1.0.0", "implementation_version": "1.0.0", "params": {}},
+    "mapping": {"name": "burst_interleaved", "api_version": "1.0.0", "implementation_version": "1.0.0", "params": {}},
+    "prefetch": {"name": "none", "api_version": "1.0.0", "implementation_version": "1.0.0", "params": {}}
+  },
+  "evidence": {
+    "raw_events": true,
+    "generate_figures": true,
+    "generate_report": true,
+    "preserve_failures": true
+  }
+}

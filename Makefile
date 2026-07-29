@@ -8,7 +8,7 @@ CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
 DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 rtl native dramsim3 reproduce
+.PHONY: doctor gui-doctor bootstrap smoke test test-all g00 validate g01 validate-g01 g02 validate-g02 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check reproduce
 
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
@@ -23,11 +23,11 @@ test:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest discover -s tests -v
 
 rtl:
-	sbt "testOnly varp.BootstrapProbeSpec"
+	sbt "testOnly varp.BootstrapProbeSpec varp.ContractParitySpec"
 
 native:
 	$(CMAKE) -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT) -DTHERMAL=OFF -DCMD_TRACE=OFF -DADDR_TRACE=OFF
-	$(CMAKE) --build build/cmake --target varp_native_probe
+	$(CMAKE) --build build/cmake --target varp_native_probe varp_contract_probe
 	$(CTEST) --test-dir build/cmake --verbose
 
 dramsim3:
@@ -49,5 +49,25 @@ g01:
 
 validate-g01:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g01 validate
+
+contract-python:
+	$(PYTHON) scripts/generate_contract.py --check
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m unittest tests.test_contract -v
+
+contract-native:
+	$(CMAKE) -S . -B build/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT) -DTHERMAL=OFF -DCMD_TRACE=OFF -DADDR_TRACE=OFF
+	$(CMAKE) --build build/cmake --target varp_contract_probe
+	build/cmake/varp_contract_probe
+
+contract-scala:
+	sbt "testOnly varp.ContractParitySpec"
+
+contract-check: contract-python contract-native contract-scala
+
+schema-generate:
+	$(PYTHON) scripts/generate_contract.py
+
+schema-check:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.schema_check
 
 reproduce: bootstrap test g00 validate g01 validate-g01

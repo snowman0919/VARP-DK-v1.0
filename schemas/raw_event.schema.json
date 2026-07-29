@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/raw_event.schema.json",
+  "title": "VARP RawEventV1 row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_index", "sim_time_fs", "domain", "domain_cycle", "event_type", "request_id", "sequence_id", "tile_id", "address_bytes", "length_bytes", "channel_id", "link_id", "queue_id", "occupancy", "reason"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "event_index": {"type": "integer", "minimum": 0},
+    "sim_time_fs": {"type": "integer", "minimum": 0},
+    "domain": {"type": "string", "enum": ["main", "link", "memory_fpga", "dram", "harness"]},
+    "domain_cycle": {"type": ["integer", "null"]},
+    "event_type": {"type": "string", "enum": ["offered", "accepted", "enqueued", "dequeued", "mapped", "burst_issued", "dram_accepted", "dram_completed", "link_tx", "link_rx", "reorder_insert", "reorder_release", "consumed", "canceled", "reset", "deadlock", "timeout"]},
+    "request_id": {"type": ["integer", "null"]},
+    "sequence_id": {"type": ["integer", "null"]},
+    "tile_id": {"type": ["integer", "null"]},
+    "address_bytes": {"type": ["integer", "null"]},
+    "length_bytes": {"type": ["integer", "null"]},
+    "channel_id": {"type": ["integer", "null"]},
+    "link_id": {"type": ["integer", "null"]},
+    "queue_id": {"type": ["integer", "null"]},
+    "occupancy": {"type": ["integer", "null"]},
+    "reason": {"type": ["string", "null"]}
+  },
+  "x-varp-csv-null": "empty field, never a numeric sentinel",
+  "x-varp-order": "event_index strictly increases and sim_time_fs never decreases"
+}

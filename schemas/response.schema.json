@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/response.schema.json",
+  "title": "VARP ResponseV1 256-bit semantic record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "sequence_id",
+    "address_bytes",
+    "length_bytes",
+    "data_tag",
+    "channel_id",
+    "status",
+    "flags",
+    "error_code",
+    "reserved"
+  ],
+  "properties": {
+    "request_id": {"type": "integer", "minimum": 0, "maximum": 4294967295, "x-varp-type": "u32", "x-varp-bit-offset": 0, "x-varp-bit-width": 32},
+    "sequence_id": {"type": "integer", "minimum": 0, "maximum": 4294967295, "x-varp-type": "u32", "x-varp-bit-offset": 32, "x-varp-bit-width": 32},
+    "address_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615, "multipleOf": 32, "x-varp-type": "u64", "x-varp-bit-offset": 64, "x-varp-bit-width": 64},
+    "length_bytes": {"type": "integer", "minimum": 0, "maximum": 4096, "multipleOf": 32, "x-varp-type": "u32", "x-varp-bit-offset": 128, "x-varp-bit-width": 32},
+    "data_tag": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615, "x-varp-type": "u64", "x-varp-bit-offset": 160, "x-varp-bit-width": 64},
+    "channel_id": {"type": "integer", "minimum": 0, "maximum": 255, "x-varp-type": "u8", "x-varp-bit-offset": 224, "x-varp-bit-width": 8},
+    "status": {"type": "integer", "enum": [0, 1, 2, 3], "x-varp-enum": {"ok": 0, "canceled_reset": 1, "error": 2, "crc_error": 3}, "x-varp-type": "u4", "x-varp-bit-offset": 232, "x-varp-bit-width": 4},
+    "flags": {"type": "integer", "minimum": 0, "maximum": 7, "x-varp-type": "u4", "x-varp-bit-offset": 236, "x-varp-bit-width": 4},
+    "error_code": {"type": "integer", "minimum": 0, "maximum": 255, "x-varp-type": "u8", "x-varp-bit-offset": 240, "x-varp-bit-width": 8},
+    "reserved": {"type": "integer", "const": 0, "x-varp-type": "u8", "x-varp-bit-offset": 248, "x-varp-bit-width": 8}
+  },
+  "x-varp-encoding": {
+    "packed_bits": 256,
+    "bit_numbering": "least-significant bit first",
+    "byte_order": "little-endian",
+    "data_tag": "FNV-1a 64 over logical payload bytes; request-level identity, not full payload transport"
+  },
+  "x-varp-invariants": [
+    "identity, address, and length echo the accepted request",
+    "channel_id is less than resolved memory channel count",
+    "status ok has error_code zero",
+    "reserved field and reserved flag bit are zero",
+    "timeout and deadlock are harness terminal states, not response statuses"
+  ]
+}

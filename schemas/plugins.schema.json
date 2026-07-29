@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/plugins.schema.json",
+  "title": "VARP versioned plugin manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "name", "api_version", "implementation_version", "contract_major", "deterministic", "capabilities", "parameter_schema", "defaults", "python_entrypoint", "scala_key"],
+  "properties": {
+    "kind": {"type": "string", "enum": ["queue", "mapping", "prefetch", "workload"]},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "api_version": {"const": "1.0.0"},
+    "implementation_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "contract_major": {"const": 1},
+    "deterministic": {"const": true},
+    "capabilities": {"type": "array", "items": {"type": "string", "enum": ["python_reference", "scala_synthesizable", "scala_simulation", "golden_trace"]}},
+    "parameter_schema": {"type": "object"},
+    "defaults": {"type": "object"},
+    "python_entrypoint": {"type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$"},
+    "scala_key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+  },
+  "x-varp-apis": {
+    "queue": {
+      "methods": ["canAccept", "push", "select", "pop", "occupancy", "ageMetadata"],
+      "semantics": "state changes only on accepted push/pop; equal-priority ties use request_id"
+    },
+    "mapping": {
+      "methods": ["map"],
+      "semantics": "pure request plus geometry to channel/rank/bank/row/column mapping"
+    },
+    "prefetch": {
+      "methods": ["observe", "candidates", "reset"],
+      "semantics": "bounded candidates; demand order/result unchanged; duplicate suppression explicit"
+    },
+    "workload": {
+      "methods": ["configure", "reset", "hasNext", "nextRequest", "expectedDataTag"],
+      "semantics": "seeded local RNG only; no environment, wall clock, or global RNG"
+    }
+  },
+  "x-varp-registration": [
+    "duplicate kind/name/implementation version is rejected",
+    "unknown parameters are rejected by parameter_schema",
+    "new policies require Python reference, Scala implementation, and golden trace parity"
+  ]
+}

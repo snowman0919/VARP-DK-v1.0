@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/request.schema.json",
+  "title": "VARP RequestV1 256-bit semantic record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "sequence_id",
+    "address_bytes",
+    "length_bytes",
+    "tile_id",
+    "stream_id",
+    "burst_index",
+    "burst_count",
+    "operation",
+    "traffic_class",
+    "flags",
+    "reserved"
+  ],
+  "properties": {
+    "request_id": {"type": "integer", "minimum": 0, "maximum": 4294967295, "x-varp-type": "u32", "x-varp-bit-offset": 0, "x-varp-bit-width": 32},
+    "sequence_id": {"type": "integer", "minimum": 0, "maximum": 4294967295, "x-varp-type": "u32", "x-varp-bit-offset": 32, "x-varp-bit-width": 32},
+    "address_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615, "multipleOf": 32, "x-varp-type": "u64", "x-varp-bit-offset": 64, "x-varp-bit-width": 64},
+    "length_bytes": {"type": "integer", "minimum": 32, "maximum": 4096, "multipleOf": 32, "x-varp-type": "u32", "x-varp-bit-offset": 128, "x-varp-bit-width": 32},
+    "tile_id": {"type": "integer", "minimum": 0, "maximum": 4294967295, "x-varp-type": "u32", "x-varp-bit-offset": 160, "x-varp-bit-width": 32},
+    "stream_id": {"type": "integer", "minimum": 0, "maximum": 65535, "x-varp-type": "u16", "x-varp-bit-offset": 192, "x-varp-bit-width": 16},
+    "burst_index": {"type": "integer", "minimum": 0, "maximum": 65535, "x-varp-type": "u16", "x-varp-bit-offset": 208, "x-varp-bit-width": 16},
+    "burst_count": {"type": "integer", "minimum": 1, "maximum": 65535, "x-varp-type": "u16", "x-varp-bit-offset": 224, "x-varp-bit-width": 16},
+    "operation": {"type": "integer", "enum": [0, 1, 2], "x-varp-enum": {"read": 0, "write": 1, "fence": 2}, "x-varp-type": "u2", "x-varp-bit-offset": 240, "x-varp-bit-width": 2},
+    "traffic_class": {"type": "integer", "enum": [0, 1, 2], "x-varp-enum": {"demand": 0, "prefetch": 1, "writeback": 2}, "x-varp-type": "u2", "x-varp-bit-offset": 242, "x-varp-bit-width": 2},
+    "flags": {"type": "integer", "minimum": 0, "maximum": 7, "x-varp-bits": {"last_in_tile": 0, "allow_reorder": 1, "inject_error": 2, "reserved": 3}, "x-varp-type": "u4", "x-varp-bit-offset": 244, "x-varp-bit-width": 4},
+    "reserved": {"type": "integer", "const": 0, "x-varp-type": "u8", "x-varp-bit-offset": 248, "x-varp-bit-width": 8}
+  },
+  "x-varp-encoding": {
+    "packed_bits": 256,
+    "bit_numbering": "least-significant bit first",
+    "byte_order": "little-endian",
+    "json_u64": "integer; values above 2^53-1 must not pass through an IEEE-754-only parser"
+  },
+  "x-varp-invariants": [
+    "request_id is unique and does not wrap within a run",
+    "address_bytes plus length_bytes does not overflow u64",
+    "burst_count is positive and burst_index is less than burst_count",
+    "reserved field and reserved flag bit are zero"
+  ]
+}

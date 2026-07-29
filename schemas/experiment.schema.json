@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/experiment.schema.json",
+  "title": "VARP immutable resolved single-run configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "schema_fingerprint", "experiment_id", "run", "workload", "architecture", "clocks", "consumer", "memory", "links", "policies", "evidence"],
+  "properties": {
+    "contract_version": {"const": "1.0.0"},
+    "schema_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "experiment_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seed", "warmup_requests", "repetitions", "max_cycles", "max_requests", "deadlock_no_progress_cycles", "waveform", "trace_level"],
+      "properties": {
+        "seed": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "warmup_requests": {"type": "integer", "minimum": 0},
+        "repetitions": {"type": "integer", "minimum": 1},
+        "max_cycles": {"type": "integer", "minimum": 1},
+        "max_requests": {"type": "integer", "minimum": 1},
+        "deadlock_no_progress_cycles": {"type": "integer", "minimum": 1},
+        "waveform": {"type": "string", "enum": ["none", "representative", "all"]},
+        "trace_level": {"type": "string", "enum": ["minimal", "requests", "full"]}
+      }
+    },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "api_version", "implementation_version", "k", "n", "batch", "dtype", "element_bytes", "tile_k", "tile_n", "request_bytes", "params"],
+      "properties": {
+        "name": {"type": "string", "enum": ["sequential", "random", "attention", "lm_head", "mlp"]},
+        "api_version": {"const": "1.0.0"},
+        "implementation_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "k": {"type": "integer", "minimum": 1},
+        "n": {"type": "integer", "minimum": 1},
+        "batch": {"type": "integer", "minimum": 1},
+        "dtype": {"type": "string", "enum": ["int8"]},
+        "element_bytes": {"const": 1},
+        "tile_k": {"type": "integer", "minimum": 1},
+        "tile_n": {"type": "integer", "minimum": 1},
+        "request_bytes": {"type": "integer", "minimum": 32, "maximum": 4096, "multipleOf": 32},
+        "params": {"type": "object"}
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["structure", "double_buffer_depth"],
+      "properties": {
+        "structure": {"type": "string", "enum": ["A", "B", "C", "D", "E"]},
+        "double_buffer_depth": {"type": "integer", "minimum": 0}
+      }
+    },
+    "clocks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["main", "link", "memory_fpga", "dram"],
+      "properties": {
+        "main": {"type": "object", "additionalProperties": false, "required": ["active", "period_fs", "phase_fs", "source"], "properties": {"active": {"const": true}, "period_fs": {"type": "integer", "minimum": 1}, "phase_fs": {"type": "integer", "minimum": 0}, "source": {"type": "string"}}},
+        "link": {"type": "object", "additionalProperties": false, "required": ["active", "period_fs", "phase_fs", "source"], "properties": {"active": {"type": "boolean"}, "period_fs": {"type": "integer", "minimum": 1}, "phase_fs": {"type": "integer", "minimum": 0}, "source": {"type": "string"}}},
+        "memory_fpga": {"type": "object", "additionalProperties": false, "required": ["active", "period_fs", "phase_fs", "source"], "properties": {"active": {"type": "boolean"}, "period_fs": {"type": "integer", "minimum": 1}, "phase_fs": {"type": "integer", "minimum": 0}, "source": {"type": "string"}}},
+        "dram": {"type": "object", "additionalProperties": false, "required": ["active", "period_fs", "phase_fs", "source"], "properties": {"active": {"const": true}, "period_fs": {"type": "integer", "minimum": 1}, "phase_fs": {"type": "integer", "minimum": 0}, "source": {"type": "string"}}}
+      }
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bytes_per_main_cycle_numerator", "bytes_per_main_cycle_denominator", "fifo_depth"],
+      "properties": {
+        "bytes_per_main_cycle_numerator": {"type": "integer", "minimum": 1},
+        "bytes_per_main_cycle_denominator": {"type": "integer", "minimum": 1},
+        "fifo_depth": {"type": "integer", "minimum": 1}
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "channels", "data_rate_mtps", "bus_width_bits", "queue_depth", "config_path", "config_sha256", "dramsim_commit", "geometry"],
+      "properties": {
+        "protocol": {"const": "DDR3"},
+        "channels": {"type": "integer", "enum": [1, 2, 4]},
+        "data_rate_mtps": {"type": "integer", "enum": [800, 1066, 1333, 1600]},
+        "bus_width_bits": {"type": "integer", "enum": [32, 64, 128, 256]},
+        "queue_depth": {"type": "integer", "enum": [4, 8, 16, 32]},
+        "config_path": {"type": "string", "pattern": "^[A-Za-z0-9_./-]+$"},
+        "config_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "dramsim_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "geometry": {"type": "object", "additionalProperties": false, "required": ["ranks", "banks", "rows", "columns"], "properties": {"ranks": {"type": "integer", "minimum": 1}, "banks": {"type": "integer", "minimum": 1}, "rows": {"type": "integer", "minimum": 1}, "columns": {"type": "integer", "minimum": 1}}}
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "width_bits", "fixed_latency_cycles", "fifo_depth", "credit_depth", "credit_return_cycles", "header_bytes", "crc_bytes", "error_rate_ppm", "error_seed"],
+      "properties": {
+        "count": {"type": "integer", "enum": [0, 1, 2, 4]},
+        "width_bits": {"type": "integer", "enum": [32, 64, 128, 256]},
+        "fixed_latency_cycles": {"type": "integer", "minimum": 0},
+        "fifo_depth": {"type": "integer", "minimum": 1},
+        "credit_depth": {"type": "integer", "minimum": 1},
+        "credit_return_cycles": {"type": "integer", "minimum": 0},
+        "header_bytes": {"type": "integer", "minimum": 0},
+        "crc_bytes": {"type": "integer", "minimum": 0},
+        "error_rate_ppm": {"type": "integer", "minimum": 0, "maximum": 1000000},
+        "error_seed": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+      }
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["queue", "mapping", "prefetch"],
+      "properties": {
+        "queue": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "enum": ["fifo", "age_aware_fifo", "priority", "fr_fcfs_approx"]}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}},
+        "mapping": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "enum": ["linear", "burst_interleaved", "output_channel_partition", "lane_affine", "bank_aware"]}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}},
+        "prefetch": {"type": "object", "additionalProperties": false, "required": ["name", "api_version", "implementation_version", "params"], "properties": {"name": {"type": "string", "enum": ["none", "sequential_next_tile", "fixed_distance", "adaptive_threshold"]}, "api_version": {"const": "1.0.0"}, "implementation_version": {"type": "string"}, "params": {"type": "object"}}}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_events", "generate_figures", "generate_report", "preserve_failures"],
+      "properties": {
+        "raw_events": {"type": "boolean"},
+        "generate_figures": {"type": "boolean"},
+        "generate_report": {"type": "boolean"},
+        "preserve_failures": {"const": true}
+      }
+    }
+  },
+  "x-varp-resolution-precedence": ["built_in_defaults", "base_config", "case_override", "explicit_cli_override"],
+  "x-varp-structure-constraints": {
+    "A": "one channel, zero links, memory FPGA inactive, prefetch none",
+    "B": "two or four channels, zero links, memory FPGA inactive, prefetch none",
+    "C": "two or four channels, exactly one link, memory FPGA active, prefetch none",
+    "D": "two or four channels, two or four links, memory FPGA active, prefetch none",
+    "E": "D plus non-none prefetch and double_buffer_depth at least two"
+  }
+}
