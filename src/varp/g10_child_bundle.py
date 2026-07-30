@@ -194,13 +194,18 @@ def _derived_json(
 ) -> dict[str, bytes]:
     factor = report.get("factor_proof")
     g07 = report.get("g07_replay")
+    route = report.get("route_proof")
     if (
         not isinstance(factor, dict)
         or factor.get("valid") is not True
         or not isinstance(g07, dict)
         or g07.get("valid") is not True
+        or not isinstance(route, dict)
+        or route.get("valid") is not True
     ):
-        raise ValueError("G10 full child lacks valid factor or G07 proof")
+        raise ValueError(
+            "G10 full child lacks valid factor, route, or G07 proof"
+        )
     by_role = {
         role: [entry for entry in simulator_entries if entry["role"] == role]
         for role in ALLOWED_ROLES
@@ -213,6 +218,7 @@ def _derived_json(
                 "status": "succeeded_full",
                 "raw_evidence_valid": True,
                 "factor_proof": factor,
+                "route_proof": route,
                 "g07_replay": g07,
                 "valid": True,
             }

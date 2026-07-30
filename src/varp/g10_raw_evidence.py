@@ -11,6 +11,7 @@ from typing import Any, Iterable, Iterator
 
 from varp.g10_g07_evidence import validate_g07_evidence
 from varp.g10_profiles import EXPECTED_RATES, load_and_validate
+from varp.g10_route_proof import derive_route_proof
 from varp.workbench_support import canonical_json, strict_json_bytes
 
 
@@ -2749,4 +2750,9 @@ def validate_raw_evidence_for_case(
         factor_proof = validate_lr_factor(report, int(level))
     else:
         raise ValueError("unknown G10 successor factor family")
-    return {**report, "factor_proof": factor_proof}
+    route_proof = derive_route_proof(evidence_root, execution_case)
+    return {
+        **report,
+        "factor_proof": factor_proof,
+        "route_proof": route_proof,
+    }

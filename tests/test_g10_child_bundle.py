@@ -103,6 +103,7 @@ class G10ChildBundleTests(unittest.TestCase):
             "normalized_profile_sha256": "d" * 64,
             "metric_counters": {"measurement_main_cycles": 4},
             "factor_proof": {"family": "S", "valid": True},
+            "route_proof": {"request_count": 1, "valid": True},
             "g07_replay": {"records": 1, "valid": True},
         }
 
