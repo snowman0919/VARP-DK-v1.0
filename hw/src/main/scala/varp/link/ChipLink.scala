@@ -209,7 +209,8 @@ class PacketCreditLink(
     fixedLatencyCycles: Int,
     fifoDepth: Int,
     creditDepth: Int,
-    creditReturnCycles: Int
+    creditReturnCycles: Int,
+    laneFromOrdinal: Boolean = false
 ) extends Component {
   require(Set(1, 2, 4).contains(linkCount))
   require(Set(32, 64, 128, 256).contains(widthBits))
@@ -288,15 +289,29 @@ class PacketCreditLink(
 
   val selectedOH = Bits(linkCount bits)
   selectedOH := 0
-  for (start <- 0 until linkCount) {
-    when(roundRobin === start) {
-      var earlierAvailable: Bool = False
-      for (offset <- 0 until linkCount) {
-        val lane = (start + offset) % linkCount
-        when(!earlierAvailable && available(lane)) {
+  if (laneFromOrdinal) {
+    if (linkCount == 1) {
+      selectedOH(0) := available(0)
+    } else {
+      val ordinalLane =
+        io.packetIn.payload.transportOrdinal(linkWidth - 1 downto 0)
+      for (lane <- 0 until linkCount) {
+        when(ordinalLane === lane && available(lane)) {
           selectedOH(lane) := True
         }
-        earlierAvailable = earlierAvailable || available(lane)
+      }
+    }
+  } else {
+    for (start <- 0 until linkCount) {
+      when(roundRobin === start) {
+        var earlierAvailable: Bool = False
+        for (offset <- 0 until linkCount) {
+          val lane = (start + offset) % linkCount
+          when(!earlierAvailable && available(lane)) {
+            selectedOH(lane) := True
+          }
+          earlierAvailable = earlierAvailable || available(lane)
+        }
       }
     }
   }
@@ -444,7 +459,8 @@ class G05CdcTransport(
     cdcDepth: Int,
     mainClock: ClockDomain,
     linkClock: ClockDomain,
-    memoryClock: ClockDomain
+    memoryClock: ClockDomain,
+    laneFromOrdinal: Boolean = false
 ) extends Component {
   require(cdcDepth >= 2 && isPow2(cdcDepth))
   private val creditWidth = log2Up(creditDepth + 1)
@@ -520,7 +536,8 @@ class G05CdcTransport(
       fixedLatencyCycles,
       fifoDepth,
       creditDepth,
-      creditReturnCycles
+      creditReturnCycles,
+      laneFromOrdinal
     )
     val response = new PacketCreditLink(
       linkCount,
@@ -528,7 +545,8 @@ class G05CdcTransport(
       fixedLatencyCycles,
       fifoDepth,
       creditDepth,
-      creditReturnCycles
+      creditReturnCycles,
+      laneFromOrdinal
     )
 
     request.io.packetIn << mainToLink.io.pop
@@ -1632,7 +1650,8 @@ class G05AsyncLinkSystem(
     cdcDepth,
     mainClock,
     linkClock,
-    memoryClock
+    memoryClock,
+    laneFromOrdinal = g10EpochContract
   )
 
   val mainArea = new ClockingArea(mainClock) {

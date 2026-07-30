@@ -64,8 +64,34 @@ BACKEND_KEYS = {
     "scheduler_measured_transactions",
     "measured_bank_conflicts",
     "scheduler_trace_validated",
+    "dram_final_stats_validated",
     "warmup_boundary_dram_cycle",
     "final_dram_cycle",
+    "measurement_start_fs",
+    "measurement_end_fs",
+    "measurement_main_cycles",
+    "measurement_link_cycles",
+    "measurement_memory_fpga_cycles",
+    "rtl_requests_accepted",
+    "rtl_requests_issued",
+    "rtl_internal_bursts_issued",
+    "rtl_requests_completed",
+    "rtl_delivered_payload_bytes",
+    "rtl_consumed_payload_bytes",
+    "consumer_active_main_cycles",
+    "rtl_npu_starvation_main_cycles",
+    "rtl_link_wait_main_cycles",
+    "rtl_main_reorder_wait_main_cycles",
+    "rtl_memory_ingress_reorder_wait_cycles",
+    "rtl_wire_bytes",
+    "rtl_link_busy_beats",
+    "rtl_link_credit_stall_cycles",
+    "rtl_link_rx_fifo_stall_cycles",
+    "rtl_memory_command_wait_cycles",
+    "rtl_memory_queue_occupancy_area",
+    "dram_channel_busy_cycles",
+    "dram_channel_row_hits",
+    "dram_channel_row_misses",
     "main_cycles",
     "link_cycles",
     "memory_cycles",
@@ -177,6 +203,10 @@ def _load_backend(root: Path) -> dict[str, Any]:
         "normalized_profile_sha256",
         "workload",
         "scheduler_trace_validated",
+        "dram_final_stats_validated",
+        "dram_channel_busy_cycles",
+        "dram_channel_row_hits",
+        "dram_channel_row_misses",
     }
     if any(
         isinstance(backend[key], bool)
@@ -187,6 +217,11 @@ def _load_backend(root: Path) -> dict[str, Any]:
     ):
         raise ValueError("G10 backend integer field mismatch")
     digest = re.compile(r"^[0-9a-f]{64}$")
+    channel_vectors = (
+        backend["dram_channel_busy_cycles"],
+        backend["dram_channel_row_hits"],
+        backend["dram_channel_row_misses"],
+    )
     if (
         backend["status"] != "succeeded_component"
         or any(
@@ -202,6 +237,18 @@ def _load_backend(root: Path) -> dict[str, Any]:
         or backend["repetition"] not in range(5)
         or backend["topology"] not in ("direct", "linked")
         or backend["channels"] <= 0
+        or any(
+            not isinstance(vector, list)
+            or len(vector) != backend["channels"]
+            or any(
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value < 0
+                or value > UINT64_MAX
+                for value in vector
+            )
+            for vector in channel_vectors
+        )
         or backend["profile_rate_mtps"] not in (800, 1066, 1333, 1600)
         or backend["workload"] not in ("attention", "lm_head", "mlp")
         or backend["seed"] not in (7, 19, 43)
@@ -256,6 +303,50 @@ def _load_backend(root: Path) -> dict[str, Any]:
         or backend["measured_payload_bytes"] <= 0
         or backend["scheduler_warmup_transactions"] <= 0
         or backend["scheduler_measured_transactions"] <= 0
+        or backend["measurement_end_fs"]
+        <= backend["measurement_start_fs"]
+        or backend["measurement_main_cycles"] <= 0
+        or backend["measurement_memory_fpga_cycles"] <= 0
+        or backend["rtl_requests_accepted"]
+        != backend["measured_requests"]
+        or backend["rtl_requests_completed"]
+        != backend["measured_requests"]
+        or backend["rtl_delivered_payload_bytes"]
+        != backend["measured_payload_bytes"]
+        or backend["rtl_consumed_payload_bytes"]
+        != backend["measured_payload_bytes"]
+        or backend["consumer_active_main_cycles"] <= 0
+        or backend["rtl_npu_starvation_main_cycles"]
+        > backend["consumer_active_main_cycles"]
+        or any(
+            value
+            > backend["final_dram_cycle"]
+            - backend["warmup_boundary_dram_cycle"]
+            for value in backend["dram_channel_busy_cycles"]
+        )
+        or (
+            backend["topology"] == "direct"
+            and any(
+                backend[name] != 0
+                for name in (
+                    "measurement_link_cycles",
+                    "rtl_link_wait_main_cycles",
+                    "rtl_main_reorder_wait_main_cycles",
+                    "rtl_memory_ingress_reorder_wait_cycles",
+                    "rtl_wire_bytes",
+                    "rtl_link_busy_beats",
+                    "rtl_link_credit_stall_cycles",
+                    "rtl_link_rx_fifo_stall_cycles",
+                )
+            )
+        )
+        or (
+            backend["topology"] == "linked"
+            and (
+                backend["measurement_link_cycles"] <= 0
+                or backend["rtl_wire_bytes"] <= 0
+            )
+        )
         or backend["main_period_fs"] <= 0
         or backend["link_period_fs"] <= 0
         or backend["memory_period_fs"] <= 0
@@ -265,8 +356,15 @@ def _load_backend(root: Path) -> dict[str, Any]:
         or backend["memory_phase_fs"] >= backend["memory_period_fs"]
         or backend["dram_phase_fs"] >= backend["dram_period_fs"]
         or backend["scheduler_trace_validated"] is not True
+        or backend["dram_final_stats_validated"] is not True
     ):
         raise ValueError("invalid G10 backend summary")
+    if (
+        sum(backend["dram_channel_row_hits"])
+        + sum(backend["dram_channel_row_misses"])
+        != backend["scheduler_measured_transactions"]
+    ):
+        raise ValueError("G10 scheduler summary differs from DRAM metrics")
     return backend
 
 
@@ -2458,6 +2556,38 @@ def validate_raw_evidence(
         "measured_link_event_counts": link_counts,
         "measured_clock_edges": clock_counts,
         "warmup_event_counts": warmup_counts,
+        "metric_counters": {
+            name: backend[name]
+            for name in (
+                "measurement_start_fs",
+                "measurement_end_fs",
+                "warmup_boundary_dram_cycle",
+                "final_dram_cycle",
+                "measurement_main_cycles",
+                "measurement_link_cycles",
+                "measurement_memory_fpga_cycles",
+                "rtl_requests_accepted",
+                "rtl_requests_issued",
+                "rtl_internal_bursts_issued",
+                "rtl_requests_completed",
+                "rtl_delivered_payload_bytes",
+                "rtl_consumed_payload_bytes",
+                "consumer_active_main_cycles",
+                "rtl_npu_starvation_main_cycles",
+                "rtl_link_wait_main_cycles",
+                "rtl_main_reorder_wait_main_cycles",
+                "rtl_memory_ingress_reorder_wait_cycles",
+                "rtl_wire_bytes",
+                "rtl_link_busy_beats",
+                "rtl_link_credit_stall_cycles",
+                "rtl_link_rx_fifo_stall_cycles",
+                "rtl_memory_command_wait_cycles",
+                "rtl_memory_queue_occupancy_area",
+                "dram_channel_busy_cycles",
+                "dram_channel_row_hits",
+                "dram_channel_row_misses",
+            )
+        },
         "g07_replay": g07_report,
         "valid": True,
     }
@@ -2562,8 +2692,16 @@ def validate_raw_evidence_for_case(
         ],
         "memory_queue_depth": experiment["memory"]["queue_depth"],
     }
-    if any(report[name] != value for name, value in expected.items()):
-        raise ValueError("G10 raw evidence config consumption mismatch")
+    config_mismatches = [
+        name
+        for name, value in expected.items()
+        if report[name] != value
+    ]
+    if config_mismatches:
+        raise ValueError(
+            "G10 raw evidence config consumption mismatch: "
+            + ",".join(config_mismatches)
+        )
     if runtime["original_case_id"] != report["original_case_id"]:
         raise ValueError("G10 raw evidence runtime binding mismatch")
     family = config["original"]["family"]

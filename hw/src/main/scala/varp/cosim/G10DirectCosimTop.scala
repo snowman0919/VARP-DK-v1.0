@@ -115,6 +115,9 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val deliveredPayloadBytes = out UInt (64 bits)
     val consumedPayloadBytes = out UInt (64 bits)
     val starvationMainCycles = out UInt (64 bits)
+    val linkWaitMainCycles = out UInt (64 bits)
+    val mainReorderWaitMainCycles = out UInt (64 bits)
+    val memoryIngressReorderWaitCycles = out UInt (64 bits)
     val outstandingOccupancy = out UInt (reorderOccupancyWidth bits)
     val memoryReorderOccupancy =
       out UInt (reorderOccupancyWidth bits)
@@ -128,6 +131,9 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val measurementConsumerActiveMainCycles = out UInt (64 bits)
     val memoryQueueOccupancy = out UInt (queueOccupancyWidth bits)
     val memoryQueuePeakOccupancy = out UInt (queueOccupancyWidth bits)
+    val memoryFpgaCycles = out UInt (64 bits)
+    val memoryCommandWaitCycles = out UInt (64 bits)
+    val memoryQueueOccupancyArea = out UInt (68 bits)
     val queueCycle = out UInt (32 bits)
     val queueAcceptFire = out Bool ()
     val queueAcceptRequest = out Bits (256 bits)
@@ -184,6 +190,18 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val creditsBalanced = out Bool ()
     val transportEmpty = out Bool ()
     val linkCycles = out UInt (64 bits)
+    val requestWireBytes = out UInt (65 bits)
+    val responseWireBytes = out UInt (65 bits)
+    val totalWireBytes = out UInt (66 bits)
+    val requestBusyBeats = out UInt (65 bits)
+    val responseBusyBeats = out UInt (65 bits)
+    val totalBusyBeats = out UInt (66 bits)
+    val requestCreditStallCycles = out UInt (65 bits)
+    val responseCreditStallCycles = out UInt (65 bits)
+    val totalCreditStallCycles = out UInt (66 bits)
+    val requestRxFifoStallCycles = out UInt (65 bits)
+    val responseRxFifoStallCycles = out UInt (65 bits)
+    val totalRxFifoStallCycles = out UInt (66 bits)
     val requestTxBeatValid = out Vec (Bool(), maxLinks)
     val requestTxBeatPacket = out Vec (LinkPacket(), maxLinks)
     val requestTxBeatIndex = out Vec (UInt(32 bits), maxLinks)
@@ -348,6 +366,18 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
       io.currentEpoch === 1 && io.consumerEnable
 
     val accepted = Reg(UInt(32 bits)) init (0)
+    val measuredMemoryCycles = Reg(UInt(64 bits)) init (0)
+    val measuredCommandWaitCycles = Reg(UInt(64 bits)) init (0)
+    val measuredQueueOccupancyArea = Reg(UInt(68 bits)) init (0)
+    when(io.measurementEnable) {
+      measuredMemoryCycles := measuredMemoryCycles + 1
+      when(memory.io.command.valid && !memory.io.command.ready) {
+        measuredCommandWaitCycles := measuredCommandWaitCycles + 1
+      }
+      measuredQueueOccupancyArea :=
+        measuredQueueOccupancyArea +
+          memory.io.queueOccupancy.resize(68)
+    }
     when(io.request.fire) {
       accepted := accepted + 1
     }
@@ -382,6 +412,18 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.creditsBalanced := True
   io.transportEmpty := True
   io.linkCycles := 0
+  io.requestWireBytes := 0
+  io.responseWireBytes := 0
+  io.totalWireBytes := 0
+  io.requestBusyBeats := 0
+  io.responseBusyBeats := 0
+  io.totalBusyBeats := 0
+  io.requestCreditStallCycles := 0
+  io.responseCreditStallCycles := 0
+  io.totalCreditStallCycles := 0
+  io.requestRxFifoStallCycles := 0
+  io.responseRxFifoStallCycles := 0
+  io.totalRxFifoStallCycles := 0
   for (lane <- 0 until maxLinks) {
     io.requestTxBeatValid(lane) := False
     io.requestTxBeatPacket(lane) := LinkPacket().getZero
@@ -420,6 +462,9 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.deliveredPayloadBytes := mainArea.consumer.io.deliveredPayloadBytes
   io.consumedPayloadBytes := mainArea.consumer.io.consumedPayloadBytes
   io.starvationMainCycles := mainArea.consumer.io.starvationMainCycles
+  io.linkWaitMainCycles := 0
+  io.mainReorderWaitMainCycles := 0
+  io.memoryIngressReorderWaitCycles := 0
   io.outstandingOccupancy := mainArea.memory.io.reorderOccupancy
   io.tokenOccupancy := mainArea.consumer.io.tokenOccupancy
   io.tokenPeakOccupancy := mainArea.consumer.io.tokenPeakOccupancy
@@ -435,6 +480,10 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.memoryQueueOccupancy := mainArea.memory.io.queueOccupancy
   io.memoryQueuePeakOccupancy :=
     mainArea.memory.io.queuePeakOccupancy
+  io.memoryFpgaCycles := mainArea.measuredMemoryCycles
+  io.memoryCommandWaitCycles := mainArea.measuredCommandWaitCycles
+  io.memoryQueueOccupancyArea :=
+    mainArea.measuredQueueOccupancyArea
   io.queueCycle := mainArea.memory.io.queueCycle
   io.queueAcceptFire := mainArea.memory.io.queueAcceptFire
   io.queueAcceptRequest := mainArea.memory.io.queueAcceptRequest

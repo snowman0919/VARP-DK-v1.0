@@ -85,8 +85,34 @@ class RawEvidenceFixture:
             "scheduler_measured_transactions": 2,
             "measured_bank_conflicts": 0,
             "scheduler_trace_validated": True,
+            "dram_final_stats_validated": True,
             "warmup_boundary_dram_cycle": 8,
             "final_dram_cycle": 12,
+            "measurement_start_fs": 8,
+            "measurement_end_fs": 12,
+            "measurement_main_cycles": 4,
+            "measurement_link_cycles": 0,
+            "measurement_memory_fpga_cycles": 4,
+            "rtl_requests_accepted": 1,
+            "rtl_requests_issued": 1,
+            "rtl_internal_bursts_issued": 1,
+            "rtl_requests_completed": 1,
+            "rtl_delivered_payload_bytes": 128,
+            "rtl_consumed_payload_bytes": 128,
+            "consumer_active_main_cycles": 4,
+            "rtl_npu_starvation_main_cycles": 0,
+            "rtl_link_wait_main_cycles": 0,
+            "rtl_main_reorder_wait_main_cycles": 0,
+            "rtl_memory_ingress_reorder_wait_cycles": 0,
+            "rtl_wire_bytes": 0,
+            "rtl_link_busy_beats": 0,
+            "rtl_link_credit_stall_cycles": 0,
+            "rtl_link_rx_fifo_stall_cycles": 0,
+            "rtl_memory_command_wait_cycles": 0,
+            "rtl_memory_queue_occupancy_area": 1,
+            "dram_channel_busy_cycles": [2],
+            "dram_channel_row_hits": [0],
+            "dram_channel_row_misses": [2],
             "main_cycles": 12,
             "link_cycles": 12,
             "memory_cycles": 12,
@@ -416,6 +442,38 @@ class G10RawEvidenceTests(unittest.TestCase):
             report["measured_clock_edges"],
             {"main": 4, "link": 4, "memory": 4, "dram": 4},
         )
+
+    def test_backend_metric_counter_mutations_fail_closed(self) -> None:
+        for name, mutate, message in (
+            (
+                "window",
+                lambda backend: backend.update(
+                    measurement_end_fs=backend["measurement_start_fs"]
+                ),
+                "backend summary",
+            ),
+            (
+                "direct_wire",
+                lambda backend: backend.update(rtl_wire_bytes=1),
+                "backend summary",
+            ),
+            (
+                "row_total",
+                lambda backend: backend[
+                    "dram_channel_row_hits"
+                ].__setitem__(0, 1),
+                "scheduler summary",
+            ),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as d:
+                fixture = RawEvidenceFixture(Path(d))
+                backend = json.loads(
+                    (Path(d) / "backend.json").read_text(encoding="utf-8")
+                )
+                mutate(backend)
+                fixture.write_backend(backend)
+                with self.assertRaisesRegex(ValueError, message):
+                    validate_raw_evidence(ROOT, Path(d))
 
     def test_mapping_factor_uniquely_classifies_all_providers(self) -> None:
         registry = PluginRegistry.discover()
@@ -1010,6 +1068,8 @@ class G10RawEvidenceTests(unittest.TestCase):
                     backend["topology"] = "linked"
                     backend["link_header_bytes"] = 8
                     backend["link_error_seed"] = 1
+                    backend["measurement_link_cycles"] = 4
+                    backend["rtl_wire_bytes"] = 272
                     fixture.write_backend(backend)
                     rows = fixture.read("burst_events.csv")
                     rows[1][3] = str(1 << 31)

@@ -9,6 +9,7 @@
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 #endif
 #include "VG10CosimTop.h"
+#include "json.hpp"
 #include "memory_system.h"
 #include <openssl/evp.h>
 #include "verilated.h"
@@ -109,21 +110,31 @@ struct Options {
 struct LockedProfile {
   std::uint32_t rate_mtps{};
   std::uint64_t tck_fs{};
+  std::uint32_t read_latency{};
+  std::uint32_t write_latency{};
   const char* base_sha256{};
 };
 
 constexpr std::array<LockedProfile, 4> kLockedProfiles{{
     {800u,
      2'500'000u,
+     6u,
+     5u,
      "fb12bf95ca2d38bc4361d38ef019924d463f15550c62d9162a84ecf9a8af8383"},
     {1066u,
      1'875'000u,
+     8u,
+     6u,
      "2b50496998305abbb422d40d845e6385087384807087f9308bb8208ee838d729"},
     {1333u,
      1'500'000u,
+     10u,
+     7u,
      "b948e1530e62b663333896bc8cccb31ea2ee85b3bf8abfc73b1b64872eebaa94"},
     {1600u,
      1'250'000u,
+     11u,
+     8u,
      "aa322d3b2ec00df7afeb8a574c235b3978bb3f9094bd3dfbe2658fe80a19c370"},
 }};
 
@@ -367,6 +378,15 @@ varp::contract::PackedRecord get_wide(const Wide& source) {
   return result;
 }
 
+template <typename Wide>
+std::uint64_t get_small_wide(const Wide& source) {
+  if (source[2] != 0u) {
+    throw std::overflow_error("G10 wide metric exceeds uint64");
+  }
+  return static_cast<std::uint64_t>(source[0]) |
+         (static_cast<std::uint64_t>(source[1]) << 32u);
+}
+
 struct Clock {
   std::uint64_t half_period_fs{};
   std::uint64_t next_edge_fs{};
@@ -435,6 +455,24 @@ enum class LinkEventKind {
   kRxEnqueue,
   kRxDequeue,
   kCreditReturn,
+};
+
+struct RtlMetricSnapshot {
+  std::uint64_t accepted_requests{};
+  std::uint64_t parent_requests_issued{};
+  std::uint64_t internal_bursts_issued{};
+  std::uint64_t completed_requests{};
+  std::uint64_t delivered_payload_bytes{};
+  std::uint64_t consumed_payload_bytes{};
+  std::uint64_t starvation_main_cycles{};
+  std::uint64_t link_wait_main_cycles{};
+  std::uint64_t main_reorder_wait_main_cycles{};
+  std::uint64_t memory_ingress_reorder_wait_cycles{};
+  std::uint64_t link_cycles{};
+  std::uint64_t wire_bytes{};
+  std::uint64_t link_busy_beats{};
+  std::uint64_t link_credit_stall_cycles{};
+  std::uint64_t link_rx_fifo_stall_cycles{};
 };
 
 class Simulation {
@@ -944,6 +982,7 @@ class Simulation {
     evidence_->require_conserved(manager_.measured_terminal());
     require_rtl_clean();
     memory_->PrintStats();
+    validate_final_dram_stats();
     model_->final();
     write_summary(main.rising_cycles, link.rising_cycles, memory.rising_cycles);
     return 0;
@@ -1411,6 +1450,7 @@ class Simulation {
     } else if (expected.identity.epoch == 1u) {
       ledger = &scheduler_measured_;
       ++scheduler_measured_count_;
+      scheduler_measured_audit_events_.push_back(event);
       if (event.first_conflict) {
         ++measured_bank_conflicts_;
       }
@@ -1505,6 +1545,13 @@ class Simulation {
     using BankKey = std::tuple<int, int, int>;
     std::uint64_t traced_transactions = 0u;
     std::uint64_t audited_events = 0u;
+    measured_channel_busy_cycles_.assign(kChannels, 0u);
+    measured_channel_row_hits_.assign(kChannels, 0u);
+    measured_channel_row_misses_.assign(kChannels, 0u);
+    const auto measurement_end = dram_cycles_;
+    if (measurement_end <= warmup_boundary_dram_cycle_) {
+      throw std::logic_error("G10 DRAM measurement window is empty");
+    }
     for (std::uint32_t channel = 0u; channel < kChannels; ++channel) {
       const auto trace = read_command_trace(channel);
       std::map<BankKey, int> open_rows;
@@ -1570,13 +1617,103 @@ class Simulation {
         ++trace_index;
       }
       traced_transactions += channel_transactions;
+
+      std::vector<std::pair<std::uint64_t, std::uint64_t>>
+          data_intervals;
+      for (const auto& row : trace) {
+        const bool read =
+            row.command == "read" || row.command == "read_p";
+        const bool write =
+            row.command == "write" || row.command == "write_p";
+        if (!read && !write) {
+          continue;
+        }
+        const auto start =
+            row.cycle +
+            (read ? locked_profile().read_latency
+                  : locked_profile().write_latency);
+        const auto end = start + 4u;
+        const auto clipped_start =
+            std::max(start, warmup_boundary_dram_cycle_);
+        const auto clipped_end = std::min(end, measurement_end);
+        if (clipped_start < clipped_end) {
+          data_intervals.emplace_back(clipped_start, clipped_end);
+        }
+      }
+      std::sort(data_intervals.begin(), data_intervals.end());
+      std::uint64_t previous_end = warmup_boundary_dram_cycle_;
+      for (const auto& interval : data_intervals) {
+        if (interval.first < previous_end) {
+          throw std::logic_error(
+              "G10 DRAM data-bus intervals overlap");
+        }
+        measured_channel_busy_cycles_[channel] +=
+            interval.second - interval.first;
+        previous_end = interval.second;
+      }
     }
     if (audited_events != scheduler_event_count_ ||
-        traced_transactions != scheduler_event_count_) {
+        traced_transactions != scheduler_event_count_ ||
+        scheduler_measured_audit_events_.size() !=
+            scheduler_measured_count_) {
       throw std::logic_error(
           "G10 command traces do not conserve scheduler transactions");
     }
     scheduler_trace_validated_ = true;
+  }
+
+  void validate_final_dram_stats() {
+    std::ifstream stream(options_.output_dir / "dramsim3.json");
+    if (!stream) {
+      throw std::runtime_error("missing G10 DRAM final statistics");
+    }
+    nlohmann::json stats;
+    stream >> stats;
+    const auto measured_cycles =
+        dram_cycles_ - warmup_boundary_dram_cycle_;
+    if (!stats.is_object() || stats.size() != kChannels) {
+      throw std::logic_error(
+          "G10 DRAM final-stat channel inventory differs");
+    }
+    const auto counter = [](const nlohmann::json& channel_stats,
+                            const char* name) -> std::uint64_t {
+      if (!channel_stats.contains(name) ||
+          !channel_stats.at(name).is_number_unsigned()) {
+        throw std::logic_error(
+            std::string("G10 DRAM final-stat counter differs: ") +
+            name);
+      }
+      return channel_stats.at(name).get<std::uint64_t>();
+    };
+    for (std::size_t channel = 0u; channel < kChannels; ++channel) {
+      const auto key = std::to_string(channel);
+      if (!stats.contains(key) || !stats.at(key).is_object()) {
+        throw std::logic_error(
+            "G10 DRAM final-stat channel key differs");
+      }
+      const auto& item = stats.at(key);
+      const auto reads = counter(item, "num_read_cmds");
+      const auto writes = counter(item, "num_write_cmds");
+      const auto hits =
+          counter(item, "num_read_row_hits") +
+          counter(item, "num_write_row_hits");
+      const auto scheduled = static_cast<std::uint64_t>(
+          std::count_if(
+              scheduler_measured_audit_events_.begin(),
+              scheduler_measured_audit_events_.end(),
+              [channel](const dramsim3::SchedulerEvent& event) {
+                return event.channel == static_cast<int>(channel);
+              }));
+      if (counter(item, "channel") != channel ||
+          counter(item, "num_cycles") != measured_cycles ||
+          reads + writes != scheduled || hits > reads + writes) {
+        throw std::logic_error(
+            "G10 DRAM final statistics differ from raw metrics");
+      }
+      measured_channel_row_hits_[channel] = hits;
+      measured_channel_row_misses_[channel] = reads + writes - hits;
+    }
+    dram_final_stats_validated_ = true;
   }
 
   void drive_inputs() {
@@ -1808,10 +1945,43 @@ class Simulation {
     };
   }
 
+  RtlMetricSnapshot rtl_metric_snapshot() const {
+    return RtlMetricSnapshot{
+        model_->io_acceptedRequests,
+        model_->io_parentRequestsIssued,
+        model_->io_internalBurstsIssued,
+        model_->io_completedRequests,
+        model_->io_deliveredPayloadBytes,
+        model_->io_consumedPayloadBytes,
+        model_->io_starvationMainCycles,
+        model_->io_linkWaitMainCycles,
+        model_->io_mainReorderWaitMainCycles,
+        model_->io_memoryIngressReorderWaitCycles,
+        model_->io_linkCycles,
+        get_small_wide(model_->io_totalWireBytes),
+        get_small_wide(model_->io_totalBusyBeats),
+        get_small_wide(model_->io_totalCreditStallCycles),
+        get_small_wide(model_->io_totalRxFifoStallCycles)};
+  }
+
+  static std::uint64_t metric_delta(
+      std::uint64_t final_value,
+      std::uint64_t baseline,
+      const char* name) {
+    if (final_value < baseline) {
+      throw std::logic_error(
+          std::string("G10 RTL metric counter regressed: ") + name);
+    }
+    return final_value - baseline;
+  }
+
   bool advance_phase() {
     const auto state = drain_state();
     if (manager_.phase() == RunPhase::kWarmupBoundary &&
         state.fully_drained()) {
+      rtl_metric_baseline_ = rtl_metric_snapshot();
+      measurement_start_fs_ = time_fs_;
+      memory_->ResetStats();
       manager_.confirm_warmup_boundary(
           state,
           varp::g10::DramBaseline{
@@ -1903,6 +2073,11 @@ class Simulation {
       std::uint64_t main_cycles,
       std::uint64_t link_cycles,
       std::uint64_t memory_cycles) const {
+    if (!rtl_metric_baseline_) {
+      throw std::logic_error("G10 RTL metric baseline was not captured");
+    }
+    const auto final_metrics = rtl_metric_snapshot();
+    const auto& baseline = *rtl_metric_baseline_;
     std::ofstream stream(options_.summary);
     if (!stream) {
       throw std::runtime_error("cannot create G10 summary");
@@ -1995,9 +2170,131 @@ class Simulation {
            << measured_bank_conflicts_ << ",\n"
            << "  \"scheduler_trace_validated\": "
            << (scheduler_trace_validated_ ? "true" : "false") << ",\n"
+           << "  \"dram_final_stats_validated\": "
+           << (dram_final_stats_validated_ ? "true" : "false")
+           << ",\n"
            << "  \"warmup_boundary_dram_cycle\": "
            << warmup_boundary_dram_cycle_ << ",\n"
            << "  \"final_dram_cycle\": " << dram_cycles_ << ",\n"
+           << "  \"measurement_start_fs\": "
+           << measurement_start_fs_ << ",\n"
+           << "  \"measurement_end_fs\": " << time_fs_ << ",\n"
+           << "  \"measurement_main_cycles\": "
+           << model_->io_measurementIntervalMainCycles << ",\n"
+           << "  \"measurement_link_cycles\": "
+           << metric_delta(
+                  final_metrics.link_cycles,
+                  baseline.link_cycles,
+                  "link_cycles")
+           << ",\n"
+           << "  \"measurement_memory_fpga_cycles\": "
+           << model_->io_memoryFpgaCycles << ",\n"
+           << "  \"rtl_requests_accepted\": "
+           << metric_delta(
+                  final_metrics.accepted_requests,
+                  baseline.accepted_requests,
+                  "accepted_requests")
+           << ",\n"
+           << "  \"rtl_requests_issued\": "
+           << metric_delta(
+                  final_metrics.parent_requests_issued,
+                  baseline.parent_requests_issued,
+                  "parent_requests_issued")
+           << ",\n"
+           << "  \"rtl_internal_bursts_issued\": "
+           << metric_delta(
+                  final_metrics.internal_bursts_issued,
+                  baseline.internal_bursts_issued,
+                  "internal_bursts_issued")
+           << ",\n"
+           << "  \"rtl_requests_completed\": "
+           << metric_delta(
+                  final_metrics.completed_requests,
+                  baseline.completed_requests,
+                  "completed_requests")
+           << ",\n"
+           << "  \"rtl_delivered_payload_bytes\": "
+           << metric_delta(
+                  final_metrics.delivered_payload_bytes,
+                  baseline.delivered_payload_bytes,
+                  "delivered_payload_bytes")
+           << ",\n"
+           << "  \"rtl_consumed_payload_bytes\": "
+           << metric_delta(
+                  final_metrics.consumed_payload_bytes,
+                  baseline.consumed_payload_bytes,
+                  "consumed_payload_bytes")
+           << ",\n"
+           << "  \"consumer_active_main_cycles\": "
+           << model_->io_measurementConsumerActiveMainCycles << ",\n"
+           << "  \"rtl_npu_starvation_main_cycles\": "
+           << metric_delta(
+                  final_metrics.starvation_main_cycles,
+                  baseline.starvation_main_cycles,
+                  "starvation_main_cycles")
+           << ",\n"
+           << "  \"rtl_link_wait_main_cycles\": "
+           << metric_delta(
+                  final_metrics.link_wait_main_cycles,
+                  baseline.link_wait_main_cycles,
+                  "link_wait_main_cycles")
+           << ",\n"
+           << "  \"rtl_main_reorder_wait_main_cycles\": "
+           << metric_delta(
+                  final_metrics.main_reorder_wait_main_cycles,
+                  baseline.main_reorder_wait_main_cycles,
+                  "main_reorder_wait_main_cycles")
+           << ",\n"
+           << "  \"rtl_memory_ingress_reorder_wait_cycles\": "
+           << metric_delta(
+                  final_metrics.memory_ingress_reorder_wait_cycles,
+                  baseline.memory_ingress_reorder_wait_cycles,
+                  "memory_ingress_reorder_wait_cycles")
+           << ",\n"
+           << "  \"rtl_wire_bytes\": "
+           << metric_delta(
+                  final_metrics.wire_bytes,
+                  baseline.wire_bytes,
+                  "wire_bytes")
+           << ",\n"
+           << "  \"rtl_link_busy_beats\": "
+           << metric_delta(
+                  final_metrics.link_busy_beats,
+                  baseline.link_busy_beats,
+                  "link_busy_beats")
+           << ",\n"
+           << "  \"rtl_link_credit_stall_cycles\": "
+           << metric_delta(
+                  final_metrics.link_credit_stall_cycles,
+                  baseline.link_credit_stall_cycles,
+                  "link_credit_stall_cycles")
+           << ",\n"
+           << "  \"rtl_link_rx_fifo_stall_cycles\": "
+           << metric_delta(
+                  final_metrics.link_rx_fifo_stall_cycles,
+                  baseline.link_rx_fifo_stall_cycles,
+                  "link_rx_fifo_stall_cycles")
+           << ",\n"
+           << "  \"rtl_memory_command_wait_cycles\": "
+           << model_->io_memoryCommandWaitCycles << ",\n"
+           << "  \"rtl_memory_queue_occupancy_area\": "
+           << get_small_wide(model_->io_memoryQueueOccupancyArea)
+           << ",\n  \"dram_channel_busy_cycles\": [";
+    for (std::size_t channel = 0u; channel < kChannels; ++channel) {
+      stream << (channel == 0u ? "" : ", ")
+             << measured_channel_busy_cycles_.at(channel);
+    }
+    stream << "],\n  \"dram_channel_row_hits\": [";
+    for (std::size_t channel = 0u; channel < kChannels; ++channel) {
+      stream << (channel == 0u ? "" : ", ")
+             << measured_channel_row_hits_.at(channel);
+    }
+    stream << "],\n  \"dram_channel_row_misses\": [";
+    for (std::size_t channel = 0u; channel < kChannels; ++channel) {
+      stream << (channel == 0u ? "" : ", ")
+             << measured_channel_row_misses_.at(channel);
+    }
+    stream << "],\n"
            << "  \"main_cycles\": " << main_cycles << ",\n"
            << "  \"link_cycles\": " << link_cycles << ",\n"
            << "  \"memory_cycles\": " << memory_cycles << "\n"
@@ -2031,13 +2328,21 @@ class Simulation {
   std::uint64_t memory_reset_baseline_{};
   std::uint64_t dram_reset_baseline_{};
   std::uint64_t warmup_boundary_dram_cycle_{};
+  std::uint64_t measurement_start_fs_{};
+  std::optional<RtlMetricSnapshot> rtl_metric_baseline_;
   std::uint64_t scheduler_event_count_{};
   std::uint64_t scheduler_warmup_count_{};
   std::uint64_t scheduler_measured_count_{};
   std::uint64_t measured_bank_conflicts_{};
+  std::vector<dramsim3::SchedulerEvent>
+      scheduler_measured_audit_events_;
+  std::vector<std::uint64_t> measured_channel_busy_cycles_;
+  std::vector<std::uint64_t> measured_channel_row_hits_;
+  std::vector<std::uint64_t> measured_channel_row_misses_;
   std::ofstream scheduler_warmup_;
   std::ofstream scheduler_measured_;
   bool scheduler_trace_validated_{};
+  bool dram_final_stats_validated_{};
   std::string actual_config_sha256_;
   std::string normalized_config_sha256_;
   bool reset_released_{};

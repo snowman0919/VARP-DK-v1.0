@@ -292,7 +292,7 @@ class ChipLinkSpec extends AnyFunSuite {
     packet.wireBytes #= wireBytes
   }
 
-  test("packet credits, whole-packet lanes, latency, and return are exact") {
+  test("ordinal lanes, packet credits, latency, and return are exact") {
     SimConfig.withVerilator
       .compile(
         new PacketCreditLink(
@@ -301,7 +301,8 @@ class ChipLinkSpec extends AnyFunSuite {
           fixedLatencyCycles = 2,
           fifoDepth = 2,
           creditDepth = 1,
-          creditReturnCycles = 1
+          creditReturnCycles = 1,
+          laneFromOrdinal = true
         )
       )
       .doSim(seed = 0x501) { dut =>
