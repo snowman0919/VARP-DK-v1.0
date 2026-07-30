@@ -94,6 +94,10 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val elaboratedCreditDepth = out UInt (6 bits)
     val elaboratedCreditReturnCycles = out UInt (16 bits)
     val elaboratedMemoryQueueDepth = out UInt (6 bits)
+    val elaboratedConsumerNumerator = out UInt (32 bits)
+    val elaboratedConsumerDenominator = out UInt (32 bits)
+    val elaboratedConsumerFifoDepth = out UInt (6 bits)
+    val elaboratedReorderDepth = out UInt (6 bits)
     val measurementComplete = out Bool ()
     val ordinalExhausted = out Bool ()
     val acceptedRequests = out UInt (32 bits)
@@ -349,6 +353,10 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.elaboratedCreditDepth := 0
   io.elaboratedCreditReturnCycles := 0
   io.elaboratedMemoryQueueDepth := config.memoryQueueDepth
+  io.elaboratedConsumerNumerator := config.consumerNumerator
+  io.elaboratedConsumerDenominator := config.consumerDenominator
+  io.elaboratedConsumerFifoDepth := config.consumerFifoDepth
+  io.elaboratedReorderDepth := config.reorderDepth
   io.prefetchDrainDone := io.prefetchDrain
   io.prefetchActiveTiles := 0
   io.prefetchInFlightLines := 0

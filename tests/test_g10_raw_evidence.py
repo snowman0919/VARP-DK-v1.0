@@ -15,6 +15,7 @@ from varp.g10_raw_evidence import (
     _validate_queue,
     validate_mapping_factor,
     validate_c_factor,
+    validate_cr_factor,
     validate_l_factor,
     validate_lf_factor,
     validate_ll_factor,
@@ -57,6 +58,10 @@ class RawEvidenceFixture:
             "max_in_flight": 64,
             "native_bridge_capacity": 2,
             "memory_queue_depth": 8,
+            "consumer_numerator": 16,
+            "consumer_denominator": 1,
+            "consumer_fifo_depth": 16,
+            "reorder_depth": 16,
             "warmup_requests": 1,
             "measured_requests": 1,
             "measured_payload_bytes": 128,
@@ -369,6 +374,7 @@ class G10RawEvidenceTests(unittest.TestCase):
         self.assertEqual(report["measured_native_transactions"], 2)
         self.assertEqual(report["measured_channel_transactions"], [2])
         self.assertTrue(validate_c_factor(report, 1)["valid"])
+        self.assertTrue(validate_cr_factor(report, 16, 1)["valid"])
         with self.assertRaisesRegex(ValueError, "identity"):
             validate_c_factor(report, 2)
         self.assertEqual(report["measured_dram_events"], 6)
@@ -545,6 +551,29 @@ class G10RawEvidenceTests(unittest.TestCase):
                         channels,
                     )
 
+    def test_consumer_factor_accepts_only_registered_rates(self) -> None:
+        for numerator, denominator in ((3, 2), (16, 1), (48, 1)):
+            with self.subTest(rate=(numerator, denominator)):
+                report = {
+                    "consumer_numerator": numerator,
+                    "consumer_denominator": denominator,
+                    "consumer_fifo_depth": 16,
+                    "reorder_depth": 16,
+                    "measured_requests": 12,
+                    "measured_consumer_events": 12,
+                }
+                self.assertTrue(
+                    validate_cr_factor(
+                        report, numerator, denominator
+                    )["valid"]
+                )
+                with self.assertRaisesRegex(ValueError, "lifecycle"):
+                    validate_cr_factor(
+                        {**report, "measured_consumer_events": 11},
+                        numerator,
+                        denominator,
+                    )
+
     def test_registry_digest_is_pinned(self) -> None:
         temporary, _fixture = self.fixture()
         self.addCleanup(temporary.cleanup)
@@ -597,6 +626,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("inflight_window", "invalid G10 backend summary"),
             ("bridge_capacity", "invalid G10 backend summary"),
             ("queue_depth_summary", "invalid G10 backend summary"),
+            ("consumer_config", "invalid G10 backend summary"),
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
             ("burst_coordinate_range", "invalid G10 burst evidence"),
@@ -662,6 +692,7 @@ class G10RawEvidenceTests(unittest.TestCase):
                     "inflight_window",
                     "bridge_capacity",
                     "queue_depth_summary",
+                    "consumer_config",
                 ):
                     backend = json.loads(
                         (Path(temporary.name) / "backend.json").read_text(
@@ -678,8 +709,10 @@ class G10RawEvidenceTests(unittest.TestCase):
                         backend["max_in_flight"] = 0
                     elif mutation == "bridge_capacity":
                         backend["native_bridge_capacity"] = 3
-                    else:
+                    elif mutation == "queue_depth_summary":
                         backend["memory_queue_depth"] = 3
+                    else:
+                        backend["consumer_numerator"] = 4
                     fixture.write_backend(backend)
                 elif mutation == "relabel_direct":
                     rows = fixture.read("burst_events.csv")

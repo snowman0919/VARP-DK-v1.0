@@ -39,6 +39,10 @@ BACKEND_KEYS = {
     "max_in_flight",
     "native_bridge_capacity",
     "memory_queue_depth",
+    "consumer_numerator",
+    "consumer_denominator",
+    "consumer_fifo_depth",
+    "reorder_depth",
     "warmup_requests",
     "measured_requests",
     "measured_payload_bytes",
@@ -174,6 +178,13 @@ def _load_backend(root: Path) -> dict[str, Any]:
         or not 0 < backend["max_in_flight"] <= 1_000_000
         or backend["native_bridge_capacity"] != 2
         or backend["memory_queue_depth"] not in (4, 8, 16, 32)
+        or (
+            backend["consumer_numerator"],
+            backend["consumer_denominator"],
+        )
+        not in ((3, 2), (16, 1), (48, 1))
+        or backend["consumer_fifo_depth"] != 16
+        or backend["reorder_depth"] != 16
         or not digest.fullmatch(backend["config_sha256"])
         or not digest.fullmatch(backend["normalized_profile_sha256"])
         or backend["warmup_requests"] != 1
@@ -1694,6 +1705,41 @@ def validate_c_factor(
     }
 
 
+def validate_cr_factor(
+    raw_report: dict[str, Any],
+    expected_numerator: int,
+    expected_denominator: int,
+) -> dict[str, Any]:
+    """Validate one rational consumer-rate CR cell."""
+
+    if (
+        isinstance(expected_numerator, bool)
+        or isinstance(expected_denominator, bool)
+        or (expected_numerator, expected_denominator)
+        not in ((3, 2), (16, 1), (48, 1))
+    ):
+        raise ValueError("unknown G10 CR level")
+    if (
+        raw_report.get("consumer_numerator") != expected_numerator
+        or raw_report.get("consumer_denominator") != expected_denominator
+        or raw_report.get("consumer_fifo_depth") != 16
+        or raw_report.get("reorder_depth") != 16
+    ):
+        raise ValueError("G10 CR elaborated configuration mismatch")
+    if raw_report.get("measured_consumer_events") != raw_report.get(
+        "measured_requests"
+    ):
+        raise ValueError("G10 CR lacks complete consumer lifecycle evidence")
+    return {
+        "schema_version": "varp.g10.cr-factor-validation.v1",
+        "consumer_numerator": expected_numerator,
+        "consumer_denominator": expected_denominator,
+        "consumer_fifo_depth": 16,
+        "measured_consumer_events": raw_report["measured_consumer_events"],
+        "valid": True,
+    }
+
+
 def _require_link_configuration(
     raw_report: dict[str, Any],
 ) -> dict[str, int]:
@@ -2097,6 +2143,11 @@ def validate_raw_evidence(
         "schema_version": "varp.g10.raw-evidence-validation.v1",
         "topology": backend["topology"],
         "channels": backend["channels"],
+        "consumer_numerator": backend["consumer_numerator"],
+        "consumer_denominator": backend["consumer_denominator"],
+        "consumer_fifo_depth": backend["consumer_fifo_depth"],
+        "reorder_depth": backend["reorder_depth"],
+        "measured_consumer_events": len(consumer_rows),
         "measured_channel_transactions": channel_transactions,
         "measured_channel_schedules": channel_schedules,
         "profile_rate_mtps": backend["profile_rate_mtps"],

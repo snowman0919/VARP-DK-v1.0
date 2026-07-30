@@ -1284,6 +1284,13 @@ class Simulation {
       throw std::runtime_error(
           "G10 generated RTL memory queue depth mismatch");
     }
+    if (model_->io_elaboratedConsumerNumerator == 0u ||
+        model_->io_elaboratedConsumerDenominator == 0u ||
+        model_->io_elaboratedConsumerFifoDepth == 0u ||
+        model_->io_elaboratedReorderDepth < 16u) {
+      throw std::runtime_error(
+          "G10 generated RTL consumer configuration mismatch");
+    }
     const bool rtl_link_bypass = model_->io_structuralLinkBypass != 0u;
     if (rtl_link_bypass != !kLinked) {
       throw std::runtime_error(
@@ -1862,6 +1869,17 @@ class Simulation {
            << "  \"memory_queue_depth\": "
            << static_cast<unsigned>(
                   model_->io_elaboratedMemoryQueueDepth)
+           << ",\n"
+           << "  \"consumer_numerator\": "
+           << model_->io_elaboratedConsumerNumerator << ",\n"
+           << "  \"consumer_denominator\": "
+           << model_->io_elaboratedConsumerDenominator << ",\n"
+           << "  \"consumer_fifo_depth\": "
+           << static_cast<unsigned>(
+                  model_->io_elaboratedConsumerFifoDepth)
+           << ",\n"
+           << "  \"reorder_depth\": "
+           << static_cast<unsigned>(model_->io_elaboratedReorderDepth)
            << ",\n"
            << "  \"warmup_requests\": 1,\n"
            << "  \"measured_requests\": "
