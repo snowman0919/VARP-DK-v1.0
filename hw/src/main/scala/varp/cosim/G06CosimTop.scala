@@ -185,6 +185,40 @@ class G06CosimTop(
     val queueOccupancyAfter =
       out UInt (memoryQueueOccupancyWidth bits)
     val queuePolicyId = out UInt (2 bits)
+    val prefetchCommandFire = out Bool ()
+    val prefetchCommandOperation = out UInt (2 bits)
+    val prefetchCommandStreamId = out UInt (16 bits)
+    val prefetchCommandTileId = out UInt (32 bits)
+    val prefetchCommandAddressBytes = out UInt (64 bits)
+    val prefetchCommandLengthBytes = out UInt (32 bits)
+    val prefetchCommandLineIndex = out UInt (6 bits)
+    val prefetchCommandSlotId = out UInt (1 bits)
+    val prefetchCommandGeneration = out UInt (32 bits)
+    val prefetchCommandMemoryEdge = out UInt (32 bits)
+    val prefetchCommandDemandRequest = out Bits (256 bits)
+    val prefetchCommandEpoch = out UInt (32 bits)
+    val prefetchCommandDataTag = out Bits (64 bits)
+    val prefetchCommandIdExhausted = out Bool ()
+    val prefetchCommandExternalDeduplicate = out Bool ()
+    val prefetchCommandRequestId = out UInt (32 bits)
+    val prefetchResultValid = out Bool ()
+    val prefetchResultOperation = out UInt (2 bits)
+    val prefetchResultAccepted = out Bool ()
+    val prefetchResultDeduplicated = out Bool ()
+    val prefetchResultNoSlot = out Bool ()
+    val prefetchResultInvalid = out Bool ()
+    val prefetchResultHit = out Bool ()
+    val prefetchResultJoined = out Bool ()
+    val prefetchResultMiss = out Bool ()
+    val prefetchResultUseful = out Bool ()
+    val prefetchResultIdExhausted = out Bool ()
+    val prefetchResultDrainViolation = out Bool ()
+    val prefetchResultWastedLines = out UInt (7 bits)
+    val prefetchResultSlotId = out UInt (1 bits)
+    val prefetchResultGeneration = out UInt (32 bits)
+    val prefetchResultDemandRequest = out Bits (256 bits)
+    val prefetchResultEpoch = out UInt (32 bits)
+    val prefetchResultDataTag = out Bits (64 bits)
 
     val parentRequestFire = out Bool ()
     val parentRequestRecord = out Bits (256 bits)
@@ -399,6 +433,10 @@ class G06CosimTop(
     system.memoryArea.memory.io.queueOccupancyAfter.pull()
   val observedQueuePolicyId =
     system.memoryArea.memory.io.queuePolicyId.pull()
+  val observedPrefetchCommand =
+    system.memoryArea.memory.io.prefetchCommandFire.pull()
+  val observedPrefetchResult =
+    system.memoryArea.memory.io.prefetchResultValid.pull()
 
   val memoryMetrics = new ClockingArea(memoryClockDomain) {
     val cycles = Reg(UInt(64 bits)) init (0)
@@ -438,6 +476,72 @@ class G06CosimTop(
   io.queueOccupancyBefore := observedQueueOccupancyBefore
   io.queueOccupancyAfter := observedQueueOccupancyAfter
   io.queuePolicyId := observedQueuePolicyId
+  io.prefetchCommandFire := observedPrefetchCommand
+  io.prefetchCommandOperation :=
+    system.memoryArea.memory.io.prefetchCommandOperation.pull()
+  io.prefetchCommandStreamId :=
+    system.memoryArea.memory.io.prefetchCommandStreamId.pull()
+  io.prefetchCommandTileId :=
+    system.memoryArea.memory.io.prefetchCommandTileId.pull()
+  io.prefetchCommandAddressBytes :=
+    system.memoryArea.memory.io.prefetchCommandAddressBytes.pull()
+  io.prefetchCommandLengthBytes :=
+    system.memoryArea.memory.io.prefetchCommandLengthBytes.pull()
+  io.prefetchCommandLineIndex :=
+    system.memoryArea.memory.io.prefetchCommandLineIndex.pull()
+  io.prefetchCommandSlotId :=
+    system.memoryArea.memory.io.prefetchCommandSlotId.pull()
+  io.prefetchCommandGeneration :=
+    system.memoryArea.memory.io.prefetchCommandGeneration.pull()
+  io.prefetchCommandMemoryEdge :=
+    system.memoryArea.memory.io.prefetchCommandMemoryEdge.pull()
+  io.prefetchCommandDemandRequest :=
+    system.memoryArea.memory.io.prefetchCommandDemandRequest.pull()
+  io.prefetchCommandEpoch :=
+    system.memoryArea.memory.io.prefetchCommandEpoch.pull()
+  io.prefetchCommandDataTag :=
+    system.memoryArea.memory.io.prefetchCommandDataTag.pull()
+  io.prefetchCommandIdExhausted :=
+    system.memoryArea.memory.io.prefetchCommandIdExhausted.pull()
+  io.prefetchCommandExternalDeduplicate :=
+    system.memoryArea.memory.io.prefetchCommandExternalDeduplicate.pull()
+  io.prefetchCommandRequestId :=
+    system.memoryArea.memory.io.prefetchCommandRequestId.pull()
+  io.prefetchResultValid := observedPrefetchResult
+  io.prefetchResultOperation :=
+    system.memoryArea.memory.io.prefetchResultOperation.pull()
+  io.prefetchResultAccepted :=
+    system.memoryArea.memory.io.prefetchResultAccepted.pull()
+  io.prefetchResultDeduplicated :=
+    system.memoryArea.memory.io.prefetchResultDeduplicated.pull()
+  io.prefetchResultNoSlot :=
+    system.memoryArea.memory.io.prefetchResultNoSlot.pull()
+  io.prefetchResultInvalid :=
+    system.memoryArea.memory.io.prefetchResultInvalid.pull()
+  io.prefetchResultHit :=
+    system.memoryArea.memory.io.prefetchResultHit.pull()
+  io.prefetchResultJoined :=
+    system.memoryArea.memory.io.prefetchResultJoined.pull()
+  io.prefetchResultMiss :=
+    system.memoryArea.memory.io.prefetchResultMiss.pull()
+  io.prefetchResultUseful :=
+    system.memoryArea.memory.io.prefetchResultUseful.pull()
+  io.prefetchResultIdExhausted :=
+    system.memoryArea.memory.io.prefetchResultIdExhausted.pull()
+  io.prefetchResultDrainViolation :=
+    system.memoryArea.memory.io.prefetchResultDrainViolation.pull()
+  io.prefetchResultWastedLines :=
+    system.memoryArea.memory.io.prefetchResultWastedLines.pull()
+  io.prefetchResultSlotId :=
+    system.memoryArea.memory.io.prefetchResultSlotId.pull()
+  io.prefetchResultGeneration :=
+    system.memoryArea.memory.io.prefetchResultGeneration.pull()
+  io.prefetchResultDemandRequest :=
+    system.memoryArea.memory.io.prefetchResultDemandRequest.pull()
+  io.prefetchResultEpoch :=
+    system.memoryArea.memory.io.prefetchResultEpoch.pull()
+  io.prefetchResultDataTag :=
+    system.memoryArea.memory.io.prefetchResultDataTag.pull()
 
   io.parentRequestFire :=
     observedParentRequestValid && observedParentRequestReady

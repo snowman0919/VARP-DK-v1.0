@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <deque>
 #include <map>
 #include <tuple>
 
@@ -47,6 +48,45 @@ struct QueueEventSnapshot {
   std::uint32_t policy_id{};
   bool accept_fire{};
   bool select_fire{};
+};
+
+struct PrefetchCommandSnapshot {
+  std::uint32_t rtl_cycle{};
+  std::uint32_t epoch{};
+  std::uint32_t operation{};
+  std::uint32_t stream_id{};
+  std::uint32_t tile_id{};
+  std::uint64_t address_bytes{};
+  std::uint32_t length_bytes{};
+  std::uint32_t line_index{};
+  std::uint32_t slot_id{};
+  std::uint32_t generation{};
+  std::uint32_t memory_edge{};
+  varp::contract::PackedRecord demand_request{};
+  std::uint64_t data_tag{};
+  bool id_exhausted{};
+  bool external_deduplicate{};
+  std::uint32_t request_id{};
+};
+
+struct PrefetchResultSnapshot {
+  std::uint32_t operation{};
+  bool accepted{};
+  bool deduplicated{};
+  bool no_slot{};
+  bool invalid{};
+  bool hit{};
+  bool joined{};
+  bool miss{};
+  bool useful{};
+  bool id_exhausted{};
+  bool drain_violation{};
+  std::uint32_t wasted_lines{};
+  std::uint32_t slot_id{};
+  std::uint32_t generation{};
+  varp::contract::PackedRecord demand_request{};
+  std::uint32_t epoch{};
+  std::uint64_t data_tag{};
 };
 
 class EvidenceWriter {
@@ -114,6 +154,21 @@ class EvidenceWriter {
       std::uint64_t domain_cycle,
       std::uint32_t run_phase,
       const QueueEventSnapshot& snapshot);
+  void prefetch_command(
+      std::uint64_t time_fs,
+      std::uint64_t domain_cycle,
+      std::uint32_t run_phase,
+      const PrefetchCommandSnapshot& snapshot);
+  void prefetch_result(
+      std::uint64_t time_fs,
+      std::uint64_t domain_cycle,
+      std::uint32_t run_phase,
+      const PrefetchResultSnapshot& snapshot);
+  void prefetch_issued(
+      std::uint64_t time_fs,
+      std::uint64_t domain_cycle,
+      std::uint32_t run_phase,
+      const QueueEventSnapshot& snapshot);
 
   void require_conserved(
       std::uint64_t expected_measured_requests);
@@ -140,6 +195,13 @@ class EvidenceWriter {
       std::uint64_t domain_cycle,
       std::uint32_t run_phase,
       const QueueEventSnapshot& snapshot);
+  void prefetch_event(
+      const char* event,
+      std::uint64_t time_fs,
+      std::uint64_t domain_cycle,
+      std::uint32_t run_phase,
+      const PrefetchCommandSnapshot& command,
+      const PrefetchResultSnapshot* result);
 
   void warmup_event(
       const char* event,
@@ -168,9 +230,12 @@ class EvidenceWriter {
   std::ofstream occupancies_;
   std::ofstream queue_warmup_;
   std::ofstream queue_;
+  std::ofstream prefetch_warmup_;
+  std::ofstream prefetch_;
   std::map<std::uint32_t, AcceptedDemand> accepted_demands_;
   std::map<std::uint64_t, LiveNative> native_live_;
   std::map<QueueKey, QueueEventSnapshot> queue_live_;
+  std::deque<PrefetchCommandSnapshot> prefetch_commands_;
   std::uint64_t measured_accepted_{};
   std::uint64_t measured_terminal_{};
   std::uint64_t native_issued_{};

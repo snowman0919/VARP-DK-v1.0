@@ -14,7 +14,7 @@ from varp.workbench_support import strict_json_bytes
 
 REGISTRY = Path("schemas/g10/raw_evidence_registry.json")
 REGISTRY_SHA256 = (
-    "1ef2057f15726964676f0ffc9aa3cd5bb7832de8e79477b0791fcd963cbb2e59"
+    "d37887495f5d6aa66e35f5975b3ee4e54e2ec6553ff6206ae73529f3984274d6"
 )
 UINT64_MAX = (1 << 64) - 1
 BACKEND_KEYS = {
@@ -91,6 +91,8 @@ def _load_registry(project_root: Path) -> dict[str, Any]:
         "occupancy_events.csv",
         "queue_warmup_events.csv",
         "queue_events.csv",
+        "prefetch_warmup_events.csv",
+        "prefetch_events.csv",
     }
     if set(registry["ledgers"]) != expected_files:
         raise ValueError("G10 raw-evidence ledger inventory is not closed")
@@ -898,6 +900,177 @@ def _validate_queue(
     return clock_keys, phases, count, contention
 
 
+def _validate_prefetch(
+    rows: Iterable[dict[str, int | str]],
+    *,
+    epoch: int,
+) -> tuple[
+    dict[str, set[tuple[int, int]]],
+    dict[str, dict[tuple[int, int], int]],
+    dict[str, int],
+]:
+    rows = list(rows)
+    clock_keys = {item: set() for item in DOMAINS}
+    phases = {item: {} for item in DOMAINS}
+    counts: Counter[str] = Counter()
+    if not rows:
+        return clock_keys, phases, {}
+    pending: list[dict[str, int | str]] = []
+    accepted_candidates: Counter[tuple[int, ...]] = Counter()
+    issues: Counter[tuple[int, ...]] = Counter()
+    fills: Counter[tuple[int, ...]] = Counter()
+    useful = 0
+    wasted = 0
+    request_ids: dict[int, tuple[int, ...]] = {}
+    identity_columns = (
+        "rtl_cycle",
+        "epoch",
+        "stream_id",
+        "tile_id",
+        "address_bytes",
+        "length_bytes",
+        "line_index",
+        "buffer_operation",
+        "external_deduplicate",
+    )
+
+    def line_identity(row: dict[str, int | str]) -> tuple[int, ...]:
+        return tuple(
+            int(row[column])
+            for column in (
+                "stream_id",
+                "tile_id",
+                "address_bytes",
+                "length_bytes",
+                "line_index",
+            )
+        )
+
+    for row in rows:
+        event = str(row["event"])
+        operation = int(row["buffer_operation"])
+        booleans = tuple(
+            int(row[column])
+            for column in (
+                "request_id_valid",
+                "demand_request_valid",
+                "accepted",
+                "deduplicated",
+                "no_slot",
+                "invalid",
+                "hit",
+                "joined",
+                "miss",
+                "useful",
+                "id_exhausted",
+                "drain_violation",
+                "external_deduplicate",
+            )
+        )
+        key = _clock_key(row, "domain_cycle")
+        if (
+            int(row["epoch"]) != epoch
+            or operation not in (0, 1, 2, 3)
+            or any(value not in (0, 1) for value in booleans)
+            or int(row["run_phase"])
+            not in ((2,) if epoch == 0 else (4, 5, 6, 7))
+        ):
+            raise ValueError("G10 prefetch row semantics mismatch")
+        clock_keys["memory"].add(key)
+        phases["memory"][key] = int(row["run_phase"])
+        counts[event] += 1
+        if event == "command":
+            if any(
+                int(row[column]) != 0
+                for column in (
+                    "accepted",
+                    "deduplicated",
+                    "no_slot",
+                    "invalid",
+                    "hit",
+                    "joined",
+                    "miss",
+                    "useful",
+                    "drain_violation",
+                    "wasted_lines",
+                )
+            ):
+                raise ValueError("G10 prefetch command carries result state")
+            pending.append(row)
+            continue
+        if event == "issue":
+            if (
+                row["request_id_valid"] != 1
+                or row["demand_request_valid"] != 0
+                or operation != 0
+                or any(booleans[2:12])
+                or int(row["request_id"]) in request_ids
+            ):
+                raise ValueError("G10 prefetch issue semantics mismatch")
+            identity = line_identity(row)
+            request_ids[int(row["request_id"])] = identity
+            issues[identity] += 1
+            continue
+        if not pending:
+            raise ValueError("G10 prefetch result lacks command")
+        command = pending.pop(0)
+        if any(row[column] != command[column] for column in identity_columns):
+            raise ValueError("G10 prefetch command/result identity mismatch")
+        if row["request_id_valid"] != command["request_id_valid"]:
+            raise ValueError("G10 prefetch request identity mismatch")
+        if row["invalid"] != 0 or row["drain_violation"] != 0:
+            raise ValueError("G10 prefetch correctness result mismatch")
+        outcomes = sum(
+            int(row[column])
+            for column in (
+                "accepted",
+                "deduplicated",
+                "no_slot",
+                "id_exhausted",
+            )
+        )
+        if operation == 0:
+            if outcomes != 1:
+                raise ValueError("G10 prefetch candidate outcome mismatch")
+            if row["accepted"] == 1:
+                accepted_candidates[line_identity(row)] += 1
+                wasted += int(row["wasted_lines"])
+        elif operation == 1:
+            if (
+                sum(int(row[column]) for column in ("hit", "joined", "miss"))
+                != 1
+                or row["accepted"] != 0
+            ):
+                raise ValueError("G10 prefetch demand outcome mismatch")
+            useful += int(row["useful"])
+        elif operation == 2:
+            if row["accepted"] != 1 or outcomes != 1:
+                raise ValueError("G10 prefetch fill outcome mismatch")
+            if request_ids.get(int(row["request_id"])) != line_identity(row):
+                raise ValueError("G10 prefetch fill lacks issue identity")
+            fills[line_identity(row)] += 1
+            useful += int(row["useful"])
+        else:
+            if (
+                row["accepted"] != 1
+                or outcomes != 1
+                or row["request_id_valid"] != 0
+            ):
+                raise ValueError("G10 prefetch drain outcome mismatch")
+            wasted += int(row["wasted_lines"])
+    if pending:
+        raise ValueError("G10 prefetch command lacks result")
+    if epoch == 1 and (
+        accepted_candidates != issues
+        or accepted_candidates != fills
+        or sum(accepted_candidates.values()) != useful + wasted
+        or counts["result"] != counts["command"]
+        or counts["result"] == 0
+    ):
+        raise ValueError("G10 prefetch lifecycle conservation mismatch")
+    return clock_keys, phases, dict(counts)
+
+
 def _merge_clock_keys(
     target: dict[str, set[tuple[int, int]]],
     source: dict[str, set[tuple[int, int]]],
@@ -1041,6 +1214,8 @@ def validate_raw_evidence(
     consumer_rows = list(read("consumer_events.csv"))
     queue_warmup_rows = list(read("queue_warmup_events.csv"))
     queue_rows = list(read("queue_events.csv"))
+    prefetch_warmup_rows = list(read("prefetch_warmup_events.csv"))
+    prefetch_rows = list(read("prefetch_events.csv"))
 
     warmup_state, required, warmup_counts = _validate_warmup(
         warmup_rows, backend, first_active, periods
@@ -1075,6 +1250,32 @@ def validate_raw_evidence(
         )
     )
     _merge_clock_keys(required, queue_keys)
+    prefetch_warmup_keys, _, warmup_prefetch_counts = _validate_prefetch(
+        prefetch_warmup_rows, epoch=0
+    )
+    prefetch_keys, prefetch_phases, prefetch_counts = _validate_prefetch(
+        prefetch_rows, epoch=1
+    )
+    if {
+        int(row["request_id"])
+        for row in prefetch_rows
+        if row["event"] == "issue"
+    } != {
+        int(row["request_id"])
+        for row in queue_rows
+        if row["event"] == "accept" and row["traffic_class"] == 1
+    }:
+        raise ValueError("G10 prefetch issue/queue identity mismatch")
+    # Warmup joins are checked directly against the already reconstructed
+    # warmup memory clock rather than merged into measured requirements.
+    warmup_memory_clocks = {
+        _clock_key(row, "domain_cycle")
+        for row in warmup_rows
+        if row["event"] == "clock_memory"
+    }
+    if not prefetch_warmup_keys["memory"].issubset(warmup_memory_clocks):
+        raise ValueError("G10 warmup prefetch clock join mismatch")
+    _merge_clock_keys(required, prefetch_keys)
     native_keys, burst_completion = _validate_native_lifecycle(
         mapping_rows, dram_rows, bursts, backend
     )
@@ -1091,6 +1292,13 @@ def validate_raw_evidence(
     )
     _merge_clock_keys(required, occupancy_keys)
     for domain in DOMAINS:
+        for key, phase in prefetch_phases[domain].items():
+            if (
+                key in occupancy_phases[domain]
+                and occupancy_phases[domain][key] != phase
+            ):
+                raise ValueError("G10 prefetch/occupancy phase mismatch")
+            occupancy_phases[domain][key] = phase
         for key, phase in queue_phases[domain].items():
             if (
                 key in occupancy_phases[domain]
@@ -1127,6 +1335,8 @@ def validate_raw_evidence(
         "measured_queue_events": queue_count,
         "warmup_queue_contention_selections": warmup_queue_contention,
         "measured_queue_contention_selections": queue_contention,
+        "warmup_prefetch_event_counts": warmup_prefetch_counts,
+        "measured_prefetch_event_counts": prefetch_counts,
         "measured_clock_edges": clock_counts,
         "warmup_event_counts": warmup_counts,
         "valid": True,

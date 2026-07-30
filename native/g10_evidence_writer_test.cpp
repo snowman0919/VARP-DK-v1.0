@@ -202,6 +202,20 @@ int main() {
           varp::g10::OccupancySnapshot{
               1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, true, false});
       emit_lifecycle(writer, 1u, 0u, 1u);
+      writer.prefetch_command(
+          60u,
+          6u,
+          4u,
+          varp::g10::PrefetchCommandSnapshot{
+              6u, 1u, 0u, 0u, 1u, 128u, 128u, 1u,
+              0u, 0u, 6u, {}, 0u, false, true, 0u});
+      writer.prefetch_result(
+          70u,
+          7u,
+          4u,
+          varp::g10::PrefetchResultSnapshot{
+              0u, false, true, false, false, false, false, false,
+              false, false, false, 0u, 0u, 0u, {}, 0u, 0u});
       writer.require_conserved(1u);
       require(
           line_count(complete.path / "response_events.csv") == 2u &&
@@ -221,7 +235,9 @@ int main() {
             line_count(complete.path / "clock_events.csv") == 2u &&
             line_count(complete.path / "occupancy_events.csv") == 2u &&
             line_count(complete.path / "queue_warmup_events.csv") == 3u &&
-            line_count(complete.path / "queue_events.csv") == 3u,
+            line_count(complete.path / "queue_events.csv") == 3u &&
+            line_count(complete.path / "prefetch_warmup_events.csv") == 1u &&
+            line_count(complete.path / "prefetch_events.csv") == 3u,
         "measured lifecycle row count mismatch");
 
     TempDirectory duplicate("g10-evidence-writer-duplicate");
@@ -243,7 +259,7 @@ int main() {
     std::cout
         << "G10_EVIDENCE_WRITER PASS warmup_events=7 "
         << "measured_demand=1 measured_native=1 clocks=1 "
-        << "occupancy=1 queue_events=2 mutations=2\n";
+        << "occupancy=1 queue_events=2 prefetch_events=2 mutations=2\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "G10_EVIDENCE_WRITER FAIL: " << error.what() << '\n';

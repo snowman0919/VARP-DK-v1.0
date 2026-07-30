@@ -123,6 +123,40 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val queueOccupancyBefore = out UInt (queueOccupancyWidth bits)
     val queueOccupancyAfter = out UInt (queueOccupancyWidth bits)
     val queuePolicyId = out UInt (2 bits)
+    val prefetchCommandFire = out Bool ()
+    val prefetchCommandOperation = out UInt (2 bits)
+    val prefetchCommandStreamId = out UInt (16 bits)
+    val prefetchCommandTileId = out UInt (32 bits)
+    val prefetchCommandAddressBytes = out UInt (64 bits)
+    val prefetchCommandLengthBytes = out UInt (32 bits)
+    val prefetchCommandLineIndex = out UInt (6 bits)
+    val prefetchCommandSlotId = out UInt (1 bits)
+    val prefetchCommandGeneration = out UInt (32 bits)
+    val prefetchCommandMemoryEdge = out UInt (32 bits)
+    val prefetchCommandDemandRequest = out Bits (256 bits)
+    val prefetchCommandEpoch = out UInt (32 bits)
+    val prefetchCommandDataTag = out Bits (64 bits)
+    val prefetchCommandIdExhausted = out Bool ()
+    val prefetchCommandExternalDeduplicate = out Bool ()
+    val prefetchCommandRequestId = out UInt (32 bits)
+    val prefetchResultValid = out Bool ()
+    val prefetchResultOperation = out UInt (2 bits)
+    val prefetchResultAccepted = out Bool ()
+    val prefetchResultDeduplicated = out Bool ()
+    val prefetchResultNoSlot = out Bool ()
+    val prefetchResultInvalid = out Bool ()
+    val prefetchResultHit = out Bool ()
+    val prefetchResultJoined = out Bool ()
+    val prefetchResultMiss = out Bool ()
+    val prefetchResultUseful = out Bool ()
+    val prefetchResultIdExhausted = out Bool ()
+    val prefetchResultDrainViolation = out Bool ()
+    val prefetchResultWastedLines = out UInt (7 bits)
+    val prefetchResultSlotId = out UInt (1 bits)
+    val prefetchResultGeneration = out UInt (32 bits)
+    val prefetchResultDemandRequest = out Bits (256 bits)
+    val prefetchResultEpoch = out UInt (32 bits)
+    val prefetchResultDataTag = out Bits (64 bits)
     val prefetchActiveTiles = out UInt (2 bits)
     val prefetchInFlightLines = out UInt (7 bits)
     val prefetchValidLines = out UInt (7 bits)
@@ -322,6 +356,56 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.queueOccupancyBefore := mainArea.memory.io.queueOccupancyBefore
   io.queueOccupancyAfter := mainArea.memory.io.queueOccupancyAfter
   io.queuePolicyId := mainArea.memory.io.queuePolicyId
+  io.prefetchCommandFire := mainArea.memory.io.prefetchCommandFire
+  io.prefetchCommandOperation :=
+    mainArea.memory.io.prefetchCommandOperation
+  io.prefetchCommandStreamId := mainArea.memory.io.prefetchCommandStreamId
+  io.prefetchCommandTileId := mainArea.memory.io.prefetchCommandTileId
+  io.prefetchCommandAddressBytes :=
+    mainArea.memory.io.prefetchCommandAddressBytes
+  io.prefetchCommandLengthBytes :=
+    mainArea.memory.io.prefetchCommandLengthBytes
+  io.prefetchCommandLineIndex :=
+    mainArea.memory.io.prefetchCommandLineIndex
+  io.prefetchCommandSlotId := mainArea.memory.io.prefetchCommandSlotId
+  io.prefetchCommandGeneration :=
+    mainArea.memory.io.prefetchCommandGeneration
+  io.prefetchCommandMemoryEdge :=
+    mainArea.memory.io.prefetchCommandMemoryEdge
+  io.prefetchCommandDemandRequest :=
+    mainArea.memory.io.prefetchCommandDemandRequest
+  io.prefetchCommandEpoch := mainArea.memory.io.prefetchCommandEpoch
+  io.prefetchCommandDataTag := mainArea.memory.io.prefetchCommandDataTag
+  io.prefetchCommandIdExhausted :=
+    mainArea.memory.io.prefetchCommandIdExhausted
+  io.prefetchCommandExternalDeduplicate :=
+    mainArea.memory.io.prefetchCommandExternalDeduplicate
+  io.prefetchCommandRequestId :=
+    mainArea.memory.io.prefetchCommandRequestId
+  io.prefetchResultValid := mainArea.memory.io.prefetchResultValid
+  io.prefetchResultOperation := mainArea.memory.io.prefetchResultOperation
+  io.prefetchResultAccepted := mainArea.memory.io.prefetchResultAccepted
+  io.prefetchResultDeduplicated :=
+    mainArea.memory.io.prefetchResultDeduplicated
+  io.prefetchResultNoSlot := mainArea.memory.io.prefetchResultNoSlot
+  io.prefetchResultInvalid := mainArea.memory.io.prefetchResultInvalid
+  io.prefetchResultHit := mainArea.memory.io.prefetchResultHit
+  io.prefetchResultJoined := mainArea.memory.io.prefetchResultJoined
+  io.prefetchResultMiss := mainArea.memory.io.prefetchResultMiss
+  io.prefetchResultUseful := mainArea.memory.io.prefetchResultUseful
+  io.prefetchResultIdExhausted :=
+    mainArea.memory.io.prefetchResultIdExhausted
+  io.prefetchResultDrainViolation :=
+    mainArea.memory.io.prefetchResultDrainViolation
+  io.prefetchResultWastedLines :=
+    mainArea.memory.io.prefetchResultWastedLines
+  io.prefetchResultSlotId := mainArea.memory.io.prefetchResultSlotId
+  io.prefetchResultGeneration :=
+    mainArea.memory.io.prefetchResultGeneration
+  io.prefetchResultDemandRequest :=
+    mainArea.memory.io.prefetchResultDemandRequest
+  io.prefetchResultEpoch := mainArea.memory.io.prefetchResultEpoch
+  io.prefetchResultDataTag := mainArea.memory.io.prefetchResultDataTag
   io.parentRequestFire := io.request.fire
   io.parentRequestRecord := io.request.payload
   io.parentRequestEpoch := io.currentEpoch

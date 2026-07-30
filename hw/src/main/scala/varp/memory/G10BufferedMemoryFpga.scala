@@ -551,6 +551,52 @@ class G10BufferedMemoryFpgaPipeline(
         queue.io.pop.fire.asUInt
     ).resize(queueOccupancyWidth)
   io.queuePolicyId := queue.io.policyId
+  io.prefetchCommandFire := buffer.io.command.fire
+  io.prefetchCommandOperation := buffer.io.command.payload.operation
+  io.prefetchCommandStreamId := buffer.io.command.payload.streamId
+  io.prefetchCommandTileId := buffer.io.command.payload.tileId
+  io.prefetchCommandAddressBytes :=
+    buffer.io.command.payload.addressBytes
+  io.prefetchCommandLengthBytes :=
+    buffer.io.command.payload.lengthBytes
+  io.prefetchCommandLineIndex := buffer.io.command.payload.lineIndex
+  io.prefetchCommandSlotId := buffer.io.command.payload.slotId
+  io.prefetchCommandGeneration :=
+    buffer.io.command.payload.generation
+  io.prefetchCommandMemoryEdge := buffer.io.command.payload.memoryEdge
+  io.prefetchCommandDemandRequest :=
+    buffer.io.command.payload.demandRequest
+  io.prefetchCommandEpoch := buffer.io.command.payload.epoch
+  io.prefetchCommandDataTag := buffer.io.command.payload.dataTag
+  io.prefetchCommandIdExhausted :=
+    buffer.io.command.payload.idExhausted
+  io.prefetchCommandExternalDeduplicate :=
+    buffer.io.command.payload.externalDeduplicate
+  io.prefetchCommandRequestId :=
+    Mux(prefetchCallbackCommand, mapId(physicalMapIndex), U(0, 32 bits))
+  io.prefetchResultValid := buffer.io.result.valid
+  io.prefetchResultOperation := buffer.io.result.payload.operation
+  io.prefetchResultAccepted := buffer.io.result.payload.accepted
+  io.prefetchResultDeduplicated :=
+    buffer.io.result.payload.deduplicated
+  io.prefetchResultNoSlot := buffer.io.result.payload.noSlot
+  io.prefetchResultInvalid := buffer.io.result.payload.invalid
+  io.prefetchResultHit := buffer.io.result.payload.hit
+  io.prefetchResultJoined := buffer.io.result.payload.joined
+  io.prefetchResultMiss := buffer.io.result.payload.miss
+  io.prefetchResultUseful := buffer.io.result.payload.useful
+  io.prefetchResultIdExhausted :=
+    buffer.io.result.payload.idExhausted
+  io.prefetchResultDrainViolation :=
+    buffer.io.result.payload.drainViolation
+  io.prefetchResultWastedLines :=
+    buffer.io.result.payload.wastedLines
+  io.prefetchResultSlotId := buffer.io.result.payload.slotId
+  io.prefetchResultGeneration := buffer.io.result.payload.generation
+  io.prefetchResultDemandRequest :=
+    buffer.io.result.payload.demandRequest
+  io.prefetchResultEpoch := buffer.io.result.payload.epoch
+  io.prefetchResultDataTag := buffer.io.result.payload.dataTag
   io.acceptedRequests := accepted
   io.acceptedPrefetches := acceptedPrefetch
   io.prefetchIdsExhausted := idsExhausted

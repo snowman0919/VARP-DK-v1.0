@@ -544,6 +544,49 @@ class Simulation {
             queue_accept_fire,
             queue_select_fire};
       }
+      std::optional<varp::g10::PrefetchCommandSnapshot>
+          prefetch_command;
+      std::optional<varp::g10::PrefetchResultSnapshot>
+          prefetch_result;
+      if (command_rising && model_->io_prefetchCommandFire) {
+        prefetch_command = varp::g10::PrefetchCommandSnapshot{
+            model_->io_queueCycle,
+            model_->io_prefetchCommandEpoch,
+            model_->io_prefetchCommandOperation,
+            model_->io_prefetchCommandStreamId,
+            model_->io_prefetchCommandTileId,
+            model_->io_prefetchCommandAddressBytes,
+            model_->io_prefetchCommandLengthBytes,
+            model_->io_prefetchCommandLineIndex,
+            model_->io_prefetchCommandSlotId,
+            model_->io_prefetchCommandGeneration,
+            model_->io_prefetchCommandMemoryEdge,
+            get_wide(model_->io_prefetchCommandDemandRequest),
+            model_->io_prefetchCommandDataTag,
+            model_->io_prefetchCommandIdExhausted != 0u,
+            model_->io_prefetchCommandExternalDeduplicate != 0u,
+            model_->io_prefetchCommandRequestId};
+      }
+      if (command_rising && model_->io_prefetchResultValid) {
+        prefetch_result = varp::g10::PrefetchResultSnapshot{
+            model_->io_prefetchResultOperation,
+            model_->io_prefetchResultAccepted != 0u,
+            model_->io_prefetchResultDeduplicated != 0u,
+            model_->io_prefetchResultNoSlot != 0u,
+            model_->io_prefetchResultInvalid != 0u,
+            model_->io_prefetchResultHit != 0u,
+            model_->io_prefetchResultJoined != 0u,
+            model_->io_prefetchResultMiss != 0u,
+            model_->io_prefetchResultUseful != 0u,
+            model_->io_prefetchResultIdExhausted != 0u,
+            model_->io_prefetchResultDrainViolation != 0u,
+            model_->io_prefetchResultWastedLines,
+            model_->io_prefetchResultSlotId,
+            model_->io_prefetchResultGeneration,
+            get_wide(model_->io_prefetchResultDemandRequest),
+            model_->io_prefetchResultEpoch,
+            model_->io_prefetchResultDataTag};
+      }
       std::optional<varp::contract::Response> response;
       std::uint32_t response_epoch = 0u;
       std::uint32_t response_ordinal = 0u;
@@ -637,6 +680,29 @@ class Simulation {
       if (queue_accept) {
         evidence_->queue_accepted(
             time_fs_, queue_domain_cycle(), phase_value(), *queue_accept);
+        if (queue_accept->request.traffic_class == 1u) {
+          evidence_->prefetch_issued(
+              time_fs_,
+              queue_domain_cycle(),
+              phase_value(),
+              *queue_accept);
+        }
+        progress = true;
+      }
+      if (prefetch_result) {
+        evidence_->prefetch_result(
+            time_fs_,
+            queue_domain_cycle(),
+            phase_value(),
+            *prefetch_result);
+        progress = true;
+      }
+      if (prefetch_command) {
+        evidence_->prefetch_command(
+            time_fs_,
+            queue_domain_cycle(),
+            phase_value(),
+            *prefetch_command);
         progress = true;
       }
       if (completion_fire) {

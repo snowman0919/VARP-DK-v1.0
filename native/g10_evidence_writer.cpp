@@ -1,5 +1,6 @@
 #include "g10_evidence_writer.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 
@@ -96,7 +97,23 @@ EvidenceWriter::EvidenceWriter(const std::filesystem::path& root)
           "sequence_id,external_burst_index,traffic_class,index,"
           "accepted_rtl_cycle,selected_age,priority,eligible_count,"
           "occupancy_before,occupancy_after,policy_id,accept_fire,"
-          "select_fire,run_phase")) {
+          "select_fire,run_phase")),
+      prefetch_warmup_(open_ledger(
+          root / "prefetch_warmup_events.csv",
+          "event,time_fs,domain_cycle,rtl_cycle,epoch,request_id_valid,"
+          "request_id,demand_request_valid,demand_request_id,stream_id,"
+          "tile_id,address_bytes,length_bytes,line_index,slot_id,"
+          "generation,buffer_operation,accepted,deduplicated,no_slot,"
+          "invalid,hit,joined,miss,useful,id_exhausted,drain_violation,"
+          "wasted_lines,external_deduplicate,data_tag,run_phase")),
+      prefetch_(open_ledger(
+          root / "prefetch_events.csv",
+          "event,time_fs,domain_cycle,rtl_cycle,epoch,request_id_valid,"
+          "request_id,demand_request_valid,demand_request_id,stream_id,"
+          "tile_id,address_bytes,length_bytes,line_index,slot_id,"
+          "generation,buffer_operation,accepted,deduplicated,no_slot,"
+          "invalid,hit,joined,miss,useful,id_exhausted,drain_violation,"
+          "wasted_lines,external_deduplicate,data_tag,run_phase")) {
   if (!std::filesystem::is_directory(root)) {
     throw std::invalid_argument(
         "G10 evidence root must be an existing directory");
@@ -555,6 +572,114 @@ void EvidenceWriter::queue_event(
   require_stream(stream);
 }
 
+void EvidenceWriter::prefetch_command(
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t run_phase,
+    const PrefetchCommandSnapshot& snapshot) {
+  if (snapshot.epoch > 1u || snapshot.operation > 3u) {
+    throw std::logic_error("invalid G10 prefetch command evidence");
+  }
+  prefetch_commands_.push_back(snapshot);
+  prefetch_event(
+      "command", time_fs, domain_cycle, run_phase, snapshot, nullptr);
+}
+
+void EvidenceWriter::prefetch_result(
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t run_phase,
+    const PrefetchResultSnapshot& snapshot) {
+  if (prefetch_commands_.empty() ||
+      prefetch_commands_.front().operation != snapshot.operation) {
+    throw std::logic_error(
+        "G10 prefetch result lacks its serialized command");
+  }
+  const auto command = prefetch_commands_.front();
+  prefetch_commands_.pop_front();
+  prefetch_event(
+      "result", time_fs, domain_cycle, run_phase, command, &snapshot);
+}
+
+void EvidenceWriter::prefetch_issued(
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t run_phase,
+    const QueueEventSnapshot& snapshot) {
+  if (snapshot.request.traffic_class != 1u) {
+    throw std::logic_error("non-prefetch request entered prefetch issue");
+  }
+  PrefetchCommandSnapshot issue{
+      snapshot.rtl_cycle,
+      snapshot.epoch,
+      0u,
+      snapshot.request.stream_id,
+      snapshot.request.tile_id,
+      snapshot.request.address_bytes,
+      snapshot.request.length_bytes,
+      snapshot.request.burst_index,
+      0u,
+      0u,
+      snapshot.rtl_cycle,
+      {},
+      0u,
+      false,
+      false,
+      snapshot.request.request_id};
+  prefetch_event(
+      "issue", time_fs, domain_cycle, run_phase, issue, nullptr);
+}
+
+void EvidenceWriter::prefetch_event(
+    const char* event,
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t run_phase,
+    const PrefetchCommandSnapshot& command,
+    const PrefetchResultSnapshot* result) {
+  const bool issue = event[0] == 'i';
+  const bool fill = command.operation == 2u;
+  const bool command_demand = command.operation == 1u;
+  const bool result_demand =
+      result != nullptr &&
+      std::any_of(
+          result->demand_request.begin(),
+          result->demand_request.end(),
+          [](std::uint32_t word) { return word != 0u; });
+  const bool request_valid = issue || fill;
+  const auto demand = result_demand
+      ? varp::contract::unpack_request(result->demand_request)
+      : command_demand
+          ? varp::contract::unpack_request(command.demand_request)
+          : varp::contract::Request{};
+  auto& stream = command.epoch == 0u ? prefetch_warmup_ : prefetch_;
+  stream << event << ',' << time_fs << ',' << domain_cycle << ','
+         << command.rtl_cycle << ',' << command.epoch << ','
+         << (request_valid ? 1 : 0) << ',' << command.request_id << ','
+         << ((result_demand || command_demand) ? 1 : 0) << ','
+         << demand.request_id << ',' << command.stream_id << ','
+         << command.tile_id << ',' << command.address_bytes << ','
+         << command.length_bytes << ',' << command.line_index << ','
+         << (result == nullptr ? command.slot_id : result->slot_id) << ','
+         << (result == nullptr ? command.generation : result->generation)
+         << ',' << command.operation << ','
+         << (result != nullptr && result->accepted ? 1 : 0) << ','
+         << (result != nullptr && result->deduplicated ? 1 : 0) << ','
+         << (result != nullptr && result->no_slot ? 1 : 0) << ','
+         << (result != nullptr && result->invalid ? 1 : 0) << ','
+         << (result != nullptr && result->hit ? 1 : 0) << ','
+         << (result != nullptr && result->joined ? 1 : 0) << ','
+         << (result != nullptr && result->miss ? 1 : 0) << ','
+         << (result != nullptr && result->useful ? 1 : 0) << ','
+         << (result != nullptr && result->id_exhausted ? 1 : 0) << ','
+         << (result != nullptr && result->drain_violation ? 1 : 0) << ','
+         << (result == nullptr ? 0u : result->wasted_lines) << ','
+         << (command.external_deduplicate ? 1 : 0) << ','
+         << (result == nullptr ? command.data_tag : result->data_tag)
+         << ',' << run_phase << '\n';
+  require_stream(stream);
+}
+
 void EvidenceWriter::require_conserved(
     std::uint64_t expected_measured_requests) {
   flush_and_require(warmup_);
@@ -568,8 +693,10 @@ void EvidenceWriter::require_conserved(
   flush_and_require(occupancies_);
   flush_and_require(queue_warmup_);
   flush_and_require(queue_);
+  flush_and_require(prefetch_warmup_);
+  flush_and_require(prefetch_);
   if (!accepted_demands_.empty() || !native_live_.empty() ||
-      !queue_live_.empty() ||
+      !queue_live_.empty() || !prefetch_commands_.empty() ||
       measured_accepted_ != expected_measured_requests ||
       measured_terminal_ != expected_measured_requests ||
       native_issued_ == 0u || native_issued_ != native_scheduled_ ||

@@ -9,6 +9,7 @@ import unittest
 
 from varp.g10_raw_evidence import (
     REGISTRY,
+    _validate_prefetch,
     validate_raw_evidence,
 )
 
@@ -304,6 +305,8 @@ class RawEvidenceFixture:
                 ],
             ],
         )
+        self.write("prefetch_warmup_events.csv", [])
+        self.write("prefetch_events.csv", [])
 
     def write_backend(self, backend: dict[str, object]) -> None:
         (self.root / "backend.json").write_text(
@@ -404,7 +407,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("schedule_coordinate", "native lifecycle semantics"),
             ("warmup_phase", "warmup lifecycle phase"),
             ("occupancy_phase", "occupancy.*phase"),
-            ("linked_uncovered_hit", "prefetch coverage"),
+            ("linked_uncovered_hit", "prefetch"),
             ("queue_age", "queue selection semantics"),
             ("queue_orphan", "queue lifecycle order"),
             ("queue_clock", "canonical clock edge"),
@@ -564,6 +567,85 @@ class G10RawEvidenceTests(unittest.TestCase):
         (Path(temporary.name) / "mapping_events.csv").unlink()
         with self.assertRaisesRegex(ValueError, "missing"):
             validate_raw_evidence(ROOT, Path(temporary.name))
+
+    def test_prefetch_lifecycle_mutations_fail(self) -> None:
+        def row(event: str, cycle: int, operation: int, **values: int):
+            result = {
+                "event": event,
+                "time_fs": cycle,
+                "domain_cycle": cycle,
+                "rtl_cycle": cycle if event == "command" else cycle - 1,
+                "epoch": 1,
+                "request_id_valid": 0,
+                "request_id": 0,
+                "demand_request_valid": 0,
+                "demand_request_id": 0,
+                "stream_id": 2,
+                "tile_id": 3,
+                "address_bytes": 128,
+                "length_bytes": 128,
+                "line_index": 1,
+                "slot_id": 0,
+                "generation": 1,
+                "buffer_operation": operation,
+                "accepted": 0,
+                "deduplicated": 0,
+                "no_slot": 0,
+                "invalid": 0,
+                "hit": 0,
+                "joined": 0,
+                "miss": 0,
+                "useful": 0,
+                "id_exhausted": 0,
+                "drain_violation": 0,
+                "wasted_lines": 0,
+                "external_deduplicate": 0,
+                "data_tag": 0,
+                "run_phase": 4,
+            }
+            result.update(values)
+            return result
+
+        rows = [
+            row("command", 1, 0),
+            row("result", 2, 0, accepted=1),
+            row("issue", 3, 0, request_id_valid=1, request_id=99),
+            row("command", 4, 2, request_id_valid=1, request_id=99),
+            row(
+                "result", 5, 2, request_id_valid=1,
+                request_id=99, accepted=1,
+            ),
+            row("command", 6, 1, demand_request_valid=1),
+            row(
+                "result", 7, 1, demand_request_valid=1,
+                hit=1, useful=1,
+            ),
+            row("command", 8, 3),
+            row("result", 9, 3, accepted=1),
+        ]
+        _validate_prefetch(rows, epoch=1)
+        mutations = (
+            ("missing_result", "command lacks result"),
+            ("fill_id", "fill lacks issue"),
+            ("useful", "lifecycle conservation"),
+            ("candidate", "candidate outcome"),
+            ("identity", "command/result identity"),
+        )
+        for mutation, message in mutations:
+            changed = [dict(item) for item in rows]
+            if mutation == "missing_result":
+                changed.pop()
+            elif mutation == "fill_id":
+                changed[4]["request_id"] = 100
+            elif mutation == "useful":
+                changed[6]["useful"] = 0
+            elif mutation == "candidate":
+                changed[1]["accepted"] = 0
+            else:
+                changed[4]["address_bytes"] = 256
+            with self.subTest(mutation=mutation):
+                with self.assertRaisesRegex(ValueError, message):
+                    _validate_prefetch(changed, epoch=1)
 
 
 if __name__ == "__main__":
