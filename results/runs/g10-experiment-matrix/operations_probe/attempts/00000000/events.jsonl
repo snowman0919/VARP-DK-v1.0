@@ -1,0 +1,2 @@
+{"index":0,"schema_version":"varp.g10.probe-event.v1","stage":"trace","status":"start"}
+{"error_code":"PROCESS_INTERRUPTED","index":1,"schema_version":"varp.g10.probe-event.v1","stage":"trace","status":"fail"}

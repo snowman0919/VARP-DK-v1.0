@@ -1,0 +1,1 @@
+{"reason":"no direct-DDR timing backend consumes the G10 workload","required_evidence":"succeeded_full","resolved_config_sha256":"4802d652b118a616deb02ee0e4fd2b2024c432e80e916826436122ba4f32be57","schema_version":"varp.g10.unsupported.v1","status":"unsupported_backend"}

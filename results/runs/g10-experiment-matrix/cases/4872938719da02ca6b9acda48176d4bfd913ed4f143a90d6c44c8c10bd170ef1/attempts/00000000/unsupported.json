@@ -1,0 +1,1 @@
+{"reason":"G05 evidence is capability-only, not a G10 observation","required_evidence":"succeeded_full","resolved_config_sha256":"6e0aef4d806892ed14dd22d651726513d383a414d4850234b3f7ff9901d4081e","schema_version":"varp.g10.unsupported.v1","status":"unsupported_backend"}

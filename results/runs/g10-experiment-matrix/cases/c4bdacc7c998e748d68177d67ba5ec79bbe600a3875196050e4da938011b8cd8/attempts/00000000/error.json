@@ -1,0 +1,1 @@
+{"attempted_input_sha256":"9dfed076f772f3d941df878124bf4f127b586e5c1dc8dc54e9daec558806c003","error_code":"CONFIG_SCHEMA","message":"no pinned DRAM profile for this rate","schema_version":"varp.g10.error.v1","stage":"config","status":"error"}

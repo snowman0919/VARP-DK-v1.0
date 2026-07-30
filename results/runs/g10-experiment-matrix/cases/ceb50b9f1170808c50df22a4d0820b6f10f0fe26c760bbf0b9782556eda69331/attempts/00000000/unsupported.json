@@ -1,0 +1,1 @@
+{"reason":"link clock is not parameterized in a G10 timing backend","required_evidence":"succeeded_full","resolved_config_sha256":"f5719bef514509b5c1e99b571f1576b805c2d1a65908c4e26f7e7fbc555eb1d1","schema_version":"varp.g10.unsupported.v1","status":"unsupported_backend"}

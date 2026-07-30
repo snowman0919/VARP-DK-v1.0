@@ -1,0 +1,1 @@
+{"attempt":"00000000","attempt_chain_digest":"41405a88c29216c4c77dc14dd6c56f89a2fdd4b79e61858a996608eae348489d","failure_payload_digest":"5023a1d04c0bb5442e161e07f7749e4a678012238757b293121e65daa84a7a4c","physical_reservation":"00000000","schema_version":"varp.g10.failure-probe.v1","terminal_event":"PROBE_RUNTIME_FAILURE"}

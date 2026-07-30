@@ -1,0 +1,2 @@
+{"case_id":"3e1f72724c14fd3e92cb3112e7000a1a311b5e16b198904d7fd70a9120cb17a2","index":0,"message":"start capability","schema_version":"varp.g10.event.v1","stage":"capability","status":"start"}
+{"case_id":"3e1f72724c14fd3e92cb3112e7000a1a311b5e16b198904d7fd70a9120cb17a2","index":1,"message":"fail capability: UNSUPPORTED_BACKEND","schema_version":"varp.g10.event.v1","stage":"capability","status":"fail"}

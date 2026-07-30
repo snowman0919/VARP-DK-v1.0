@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" role="img" aria-labelledby="title desc">
+<title id="title">G10 capability matrix status</title>
+<desc id="desc">990 planned children: 135 invalid configurations and 855 unsupported backends. No scientific execution succeeded.</desc>
+<rect width="900" height="280" fill="#fff"/>
+<text x="32" y="45" font-family="DejaVu Sans" font-size="24">G10 matrix/operations gate</text>
+<rect x="32" y="82" width="109" height="54" fill="#d97706"/>
+<rect x="141" y="82" width="690" height="54" fill="#64748b"/>
+<text x="32" y="174" font-family="DejaVu Sans" font-size="18">invalid_config: 135</text>
+<text x="32" y="210" font-family="DejaVu Sans" font-size="18">unsupported_backend: 855</text>
+<text x="32" y="246" font-family="DejaVu Sans" font-size="16">scientific_execution=partial</text>
+</svg>

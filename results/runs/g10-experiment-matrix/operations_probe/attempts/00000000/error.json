@@ -1,0 +1,1 @@
+{"error_code":"PROCESS_INTERRUPTED","failpoint":"after_probe_physical_reservation_before_trace","schema_version":"varp.g10.probe-error.v1"}

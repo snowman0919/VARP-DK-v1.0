@@ -1,0 +1,1 @@
+{"attempted_input_sha256":"72bf71ec4a7a57998c136809016e3d1824b673fafbcc4bf280944136953c8b4d","error_code":"CONFIG_PLUGIN","message":"required mapping plugin is absent","schema_version":"varp.g10.error.v1","stage":"config","status":"error"}

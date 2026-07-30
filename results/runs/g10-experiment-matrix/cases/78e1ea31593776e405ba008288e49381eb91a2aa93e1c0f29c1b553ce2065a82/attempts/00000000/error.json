@@ -1,0 +1,1 @@
+{"attempted_input_sha256":"89e50c487f9fde9332ce0902fe09fbaaf2c0928f463471c15d2ac53ef57d97f3","error_code":"CONFIG_PLUGIN","message":"required prefetch plugin is absent","schema_version":"varp.g10.error.v1","stage":"config","status":"error"}

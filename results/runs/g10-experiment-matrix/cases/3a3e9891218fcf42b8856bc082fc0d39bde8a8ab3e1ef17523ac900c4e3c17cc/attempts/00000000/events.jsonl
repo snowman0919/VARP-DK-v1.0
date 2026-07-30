@@ -1,0 +1,2 @@
+{"case_id":"3a3e9891218fcf42b8856bc082fc0d39bde8a8ab3e1ef17523ac900c4e3c17cc","index":0,"message":"start config","schema_version":"varp.g10.event.v1","stage":"config","status":"start"}
+{"case_id":"3a3e9891218fcf42b8856bc082fc0d39bde8a8ab3e1ef17523ac900c4e3c17cc","index":1,"message":"fail config: CONFIG_PLUGIN","schema_version":"varp.g10.event.v1","stage":"config","status":"fail"}

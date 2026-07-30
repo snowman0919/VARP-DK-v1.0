@@ -1,0 +1,1 @@
+{"reason":"prefetch is not parameterized in a G10 timing backend","required_evidence":"succeeded_full","resolved_config_sha256":"bf2dbecb3a8e1ff4625d8212123fdb905210a8a25fe7edba769ca2644b578afc","schema_version":"varp.g10.unsupported.v1","status":"unsupported_backend"}
