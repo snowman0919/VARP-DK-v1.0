@@ -12,14 +12,26 @@ trait QueueProvider extends PluginProvider {
 trait MapperProvider extends PluginProvider {
   def mapper: AddressMapper
   def rtlChannel(burst: UInt, geometry: Geometry): UInt
+  def rtlChannelForRequest(
+      burst: UInt,
+      geometry: Geometry,
+      request: Bits
+  ): UInt = rtlChannel(burst, geometry)
   def rtlCoordinateIndex(burst: UInt, geometry: Geometry): UInt
 }
 trait PrefetchProvider extends PluginProvider {
   def prefetch: PrefetchPolicy
   def rtlEnabled: Boolean
+  def rtlDistance: Int = 1
+  def rtlAdaptiveThreshold: Boolean = false
+  def configuredProvider(distance: Int): PrefetchProvider = {
+    require(distance == rtlDistance, "unsupported prefetch distance")
+    this
+  }
   def configured(
       tileStrideBytes: Long,
-      addressLimit: BigInt
+      addressLimit: BigInt,
+      distance: Int = 1
   ): PrefetchPolicy
 }
 trait WorkloadProvider extends PluginProvider {
@@ -213,7 +225,9 @@ final case class PrefetchCandidate(
 trait PrefetchPolicy {
   def observe(
       request: VarpContract.Request,
-      isPrefetch: Boolean = false
+      isPrefetch: Boolean = false,
+      memoryQueueOccupancy: Int = 0,
+      memoryQueueDepth: Int = 8
   ): Boolean
   def candidates: Vector[PrefetchCandidate]
   def accept(candidate: PrefetchCandidate): Unit
@@ -223,7 +237,9 @@ trait PrefetchPolicy {
 final class NoPrefetch extends PrefetchPolicy {
   override def observe(
       request: VarpContract.Request,
-      isPrefetch: Boolean
+      isPrefetch: Boolean,
+      memoryQueueOccupancy: Int,
+      memoryQueueDepth: Int
   ): Boolean = true
   override def candidates: Vector[PrefetchCandidate] = Vector.empty
   override def accept(candidate: PrefetchCandidate): Unit =
@@ -236,7 +252,8 @@ final class NoPrefetchProvider extends PrefetchProvider {
   override val rtlEnabled: Boolean = false
   override def configured(
       tileStrideBytes: Long,
-      addressLimit: BigInt
+      addressLimit: BigInt,
+      distance: Int
   ): PrefetchPolicy = new NoPrefetch
 }
 
@@ -251,7 +268,9 @@ final class SequentialNextTilePrefetch(
 
   override def observe(
       request: VarpContract.Request,
-      isPrefetch: Boolean
+      isPrefetch: Boolean,
+      memoryQueueOccupancy: Int,
+      memoryQueueDepth: Int
   ): Boolean = {
     if (pending.nonEmpty) {
       return false
@@ -294,9 +313,135 @@ final class SequentialNextTilePrefetchProvider extends PrefetchProvider {
   override val rtlEnabled: Boolean = true
   override def configured(
       tileStrideBytes: Long,
-      addressLimit: BigInt
-  ): PrefetchPolicy =
+      addressLimit: BigInt,
+      distance: Int
+  ): PrefetchPolicy = {
+    require(distance == 1, "sequential prefetch distance must be one")
     new SequentialNextTilePrefetch(tileStrideBytes, addressLimit)
+  }
+}
+
+final class FixedDistancePrefetch(
+    val distance: Int = 2,
+    tileStrideBytes: Long = 128,
+    addressLimit: BigInt = BigInt(1) << 64
+) extends PrefetchPolicy {
+  require(Set(2, 4, 8).contains(distance), "distance must be 2, 4, or 8")
+  require(tileStrideBytes > 0, "tile stride must be positive")
+  require(addressLimit > 0, "address limit must be positive")
+  private var pending = Option.empty[PrefetchCandidate]
+  private var lastAccepted = Option.empty[(BigInt, Long)]
+
+  override def observe(
+      request: VarpContract.Request,
+      isPrefetch: Boolean,
+      memoryQueueOccupancy: Int,
+      memoryQueueDepth: Int
+  ): Boolean = {
+    if (pending.nonEmpty) {
+      return false
+    }
+    val nextAddress =
+      request.address_bytes + BigInt(distance) * tileStrideBytes
+    if (
+      !isPrefetch &&
+      nextAddress + request.length_bytes <= addressLimit &&
+      !lastAccepted.contains(nextAddress -> request.length_bytes)
+    ) {
+      pending = Some(
+        PrefetchCandidate(
+          nextAddress,
+          request.length_bytes,
+          request.tile_id + distance,
+          request.stream_id
+        )
+      )
+    }
+    true
+  }
+
+  override def candidates: Vector[PrefetchCandidate] = pending.toVector
+
+  override def accept(candidate: PrefetchCandidate): Unit = {
+    require(pending.contains(candidate), "candidate was not pending")
+    lastAccepted = Some(candidate.addressBytes -> candidate.lengthBytes)
+    pending = None
+  }
+
+  override def reset(): Unit = {
+    pending = None
+    lastAccepted = None
+  }
+}
+
+final class FixedDistancePrefetchProvider(
+    override val rtlDistance: Int
+) extends PrefetchProvider {
+  def this() = this(2)
+  require(Set(2, 4, 8).contains(rtlDistance), "distance must be 2, 4, or 8")
+  override val prefetch: PrefetchPolicy =
+    new FixedDistancePrefetch(rtlDistance)
+  override val rtlEnabled: Boolean = true
+  override def configuredProvider(distance: Int): PrefetchProvider =
+    new FixedDistancePrefetchProvider(distance)
+  override def configured(
+      tileStrideBytes: Long,
+      addressLimit: BigInt,
+      distance: Int
+  ): PrefetchPolicy =
+    new FixedDistancePrefetch(distance, tileStrideBytes, addressLimit)
+}
+
+final class AdaptiveThresholdPrefetch(
+    tileStrideBytes: Long = 128,
+    addressLimit: BigInt = BigInt(1) << 64
+) extends PrefetchPolicy {
+  private val sequential =
+    new SequentialNextTilePrefetch(tileStrideBytes, addressLimit)
+
+  override def observe(
+      request: VarpContract.Request,
+      isPrefetch: Boolean,
+      memoryQueueOccupancy: Int,
+      memoryQueueDepth: Int
+  ): Boolean = {
+    require(memoryQueueDepth > 0, "memory queue depth must be positive")
+    require(
+      memoryQueueOccupancy >= 0 &&
+        memoryQueueOccupancy <= memoryQueueDepth,
+      "memory queue occupancy is out of range"
+    )
+    if (sequential.candidates.nonEmpty) {
+      false
+    } else if (
+      isPrefetch || 2 * memoryQueueOccupancy > memoryQueueDepth
+    ) {
+      true
+    } else {
+      sequential.observe(request)
+    }
+  }
+
+  override def candidates: Vector[PrefetchCandidate] =
+    sequential.candidates
+  override def accept(candidate: PrefetchCandidate): Unit =
+    sequential.accept(candidate)
+  override def reset(): Unit = sequential.reset()
+}
+
+final class AdaptiveThresholdPrefetchProvider extends PrefetchProvider {
+  override val prefetch: PrefetchPolicy =
+    new AdaptiveThresholdPrefetch
+  override val rtlEnabled: Boolean = true
+  override val rtlAdaptiveThreshold: Boolean = true
+  override def configured(
+      tileStrideBytes: Long,
+      addressLimit: BigInt,
+      distance: Int
+  ): PrefetchPolicy = {
+    require(distance == 1, "adaptive prefetch distance must be one")
+    new AdaptiveThresholdPrefetch(tileStrideBytes, addressLimit)
+  }
 }
 
 final case class ProjectionWorkload(
@@ -548,11 +693,21 @@ object PolicyRegistry {
       name: String,
       tileStrideBytes: Long,
       addressLimit: BigInt,
+      distance: Int = 1,
       apiVersion: String = "1.0.0",
       implementationVersion: String = "1.0.0"
   ): PrefetchPolicy =
     prefetchProvider(name, apiVersion, implementationVersion)
-      .configured(tileStrideBytes, addressLimit)
+      .configured(tileStrideBytes, addressLimit, distance)
+
+  def prefetchProviderConfigured(
+      name: String,
+      distance: Int,
+      apiVersion: String = "1.0.0",
+      implementationVersion: String = "1.0.0"
+  ): PrefetchProvider =
+    prefetchProvider(name, apiVersion, implementationVersion)
+      .configuredProvider(distance)
 
   def workload(
       name: String,

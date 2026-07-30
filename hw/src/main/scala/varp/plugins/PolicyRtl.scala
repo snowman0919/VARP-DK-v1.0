@@ -147,7 +147,9 @@ class MapperDut(provider: MapperProvider, geometry: Geometry)
   io.request.ready := io.mapped.ready
   io.mapped.payload.request := io.request.payload
   io.mapped.payload.channel :=
-    provider.rtlChannel(burst, geometry).resize(channelWidth)
+    provider
+      .rtlChannelForRequest(burst, geometry, io.request.payload)
+      .resize(channelWidth)
   io.mapped.payload.rank := rank.resize(rankWidth)
   io.mapped.payload.bank := bank.resize(bankWidth)
   io.mapped.payload.row := row.resize(rowWidth)
@@ -157,6 +159,8 @@ class MapperDut(provider: MapperProvider, geometry: Geometry)
 case class PrefetchObservation() extends Bundle {
   val request = Bits(256 bits)
   val isPrefetch = Bool()
+  val memoryQueueOccupancy = UInt(16 bits)
+  val memoryQueueDepth = UInt(16 bits)
 }
 
 case class PrefetchCandidatePayload() extends Bundle {
@@ -164,6 +168,10 @@ case class PrefetchCandidatePayload() extends Bundle {
   val lengthBytes = UInt(32 bits)
   val tileId = UInt(32 bits)
   val streamId = UInt(16 bits)
+  val burstIndex = UInt(16 bits)
+  val burstCount = UInt(16 bits)
+  val operation = UInt(2 bits)
+  val flags = Bits(4 bits)
 }
 
 class PrefetchDut(
@@ -184,6 +192,10 @@ class PrefetchDut(
   val pendingLength = Reg(UInt(32 bits)) init (0)
   val pendingTile = Reg(UInt(32 bits)) init (0)
   val pendingStream = Reg(UInt(16 bits)) init (0)
+  val pendingBurstIndex = Reg(UInt(16 bits)) init (0)
+  val pendingBurstCount = Reg(UInt(16 bits)) init (1)
+  val pendingOperation = Reg(UInt(2 bits)) init (0)
+  val pendingFlags = Reg(Bits(4 bits)) init (0)
   val lastValid = Reg(Bool()) init (False)
   val lastAddress = Reg(UInt(64 bits)) init (0)
   val lastLength = Reg(UInt(32 bits)) init (0)
@@ -193,6 +205,10 @@ class PrefetchDut(
   io.candidate.payload.lengthBytes := pendingLength
   io.candidate.payload.tileId := pendingTile
   io.candidate.payload.streamId := pendingStream
+  io.candidate.payload.burstIndex := pendingBurstIndex
+  io.candidate.payload.burstCount := pendingBurstCount
+  io.candidate.payload.operation := pendingOperation
+  io.candidate.payload.flags := pendingFlags
 
   val canReplace = !pending || io.candidate.ready
   io.observe.ready := canReplace
@@ -204,8 +220,17 @@ class PrefetchDut(
     io.observe.payload.request(191 downto 160).asUInt
   val observedStream =
     io.observe.payload.request(207 downto 192).asUInt
+  val observedBurstIndex =
+    io.observe.payload.request(223 downto 208).asUInt
+  val observedBurstCount =
+    io.observe.payload.request(239 downto 224).asUInt
+  val observedOperation =
+    io.observe.payload.request(241 downto 240).asUInt
+  val observedFlags =
+    io.observe.payload.request(247 downto 244)
+  val distanceBytes = tileStrideBytes * provider.rtlDistance
   val nextAddressWide =
-    observedAddress.resize(65) + U(tileStrideBytes, 65 bits)
+    observedAddress.resize(65) + U(distanceBytes, 65 bits)
   val endAddressWide =
     nextAddressWide + observedLength.resize(65)
   val duplicate =
@@ -216,6 +241,13 @@ class PrefetchDut(
     Bool(provider.rtlEnabled) &&
       !io.observe.payload.isPrefetch &&
       endAddressWide <= U(addressLimit, 65 bits) &&
+      (
+        !Bool(provider.rtlAdaptiveThreshold) ||
+          (
+            io.observe.payload.memoryQueueOccupancy.resize(17) * 2 <=
+              io.observe.payload.memoryQueueDepth.resize(17)
+          )
+      ) &&
       !duplicate
 
   when(io.candidate.fire) {
@@ -229,7 +261,11 @@ class PrefetchDut(
     pending := True
     pendingAddress := nextAddressWide.resize(64)
     pendingLength := observedLength
-    pendingTile := observedTile + 1
+    pendingTile := observedTile + provider.rtlDistance
     pendingStream := observedStream
+    pendingBurstIndex := observedBurstIndex
+    pendingBurstCount := observedBurstCount
+    pendingOperation := observedOperation
+    pendingFlags := observedFlags
   }
 }

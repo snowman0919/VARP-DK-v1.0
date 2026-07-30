@@ -610,6 +610,80 @@ class MemoryFpgaSpec extends AnyFunSuite {
     }
   }
 
+  test("full prefetch FIFO never backpressures a held demand stream") {
+    val geometry = Geometry(2, 1, 2, 64, 4, 128)
+    SimConfig.withVerilator
+      .compile(
+        new MemoryFpgaPipeline(
+          PolicyRegistry.queueProvider("fifo"),
+          PolicyRegistry.mapperProvider("burst_interleaved"),
+          PolicyRegistry.prefetchProvider("sequential_next_tile"),
+          geometry,
+          queueDepth = 8,
+          reorderDepth = 8,
+          tileStrideBytes = 4096,
+          addressLimit = 131072
+        )
+      )
+      .doSim(seed = 0x407) { dut =>
+        initialize(dut, epoch = 33)
+        dut.io.command.ready #= false
+
+        val demandCount = 5
+        def demand(index: Int): BigInt =
+          packedRequest(
+            id = 20 + index,
+            sequence = 30 + index,
+            address = 0x2000 + index * 0x2000,
+            length = 128,
+            tile = index,
+            stream = 3
+          )
+
+        var offered = 0
+        var guard = 0
+        dut.io.request.payload #= demand(offered)
+        dut.io.request.valid #= true
+        while (offered < demandCount && guard < 50) {
+          sleep(1)
+          val fire = dut.io.request.ready.toBoolean
+          dut.clockDomain.waitSampling()
+          if (fire) {
+            offered += 1
+            if (offered < demandCount) {
+              dut.io.request.payload #= demand(offered)
+            }
+          }
+          guard += 1
+        }
+
+        assert(
+          offered == demandCount,
+          "a full prefetch FIFO backpressured the held demand stream"
+        )
+        sleep(1)
+        assert(dut.io.acceptedRequests.toBigInt == demandCount)
+        assert(
+          dut.io.acceptedPrefetches.toBigInt == 0,
+          "prefetch must not overtake a continuously valid demand"
+        )
+
+        dut.io.request.valid #= false
+        guard = 0
+        while (
+          dut.io.acceptedPrefetches.toBigInt < 3 && guard < 50
+        ) {
+          dut.clockDomain.waitSampling()
+          sleep(1)
+          guard += 1
+        }
+        assert(
+          dut.io.acceptedPrefetches.toBigInt == 3,
+          "the regression did not fill the two-entry prefetch FIFO"
+        )
+      }
+  }
+
   test(
     "prefetch stalls safely, reenters once, and exhausts IDs without wrap"
   ) {

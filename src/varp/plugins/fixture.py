@@ -30,24 +30,49 @@ def fixture_sha256() -> str:
     return hashlib.sha256(FIXTURE.read_bytes()).hexdigest()
 
 
+def _request_with_metadata(
+    *,
+    address: int,
+    length: int = 128,
+    tile: int = 0,
+    stream: int = 0,
+    burst_index: int = 0,
+    is_prefetch: bool = False,
+):
+    value = request(tile, address)
+    return value.__class__(
+        request_id=tile,
+        sequence_id=tile,
+        address_bytes=address,
+        length_bytes=length,
+        tile_id=tile,
+        stream_id=stream,
+        burst_index=burst_index,
+        burst_count=max(1, burst_index + 1),
+        operation=0,
+        traffic_class=1 if is_prefetch else 0,
+        flags=0,
+        reserved=0,
+    )
+
+
 def _prefetch_request(value: str):
-    address, length, tile, stream, is_prefetch = map(int, value.split(":"))
+    fields = list(map(int, value.split(":")))
+    if len(fields) not in (5, 7):
+        raise ValueError("prefetch observation must have 5 or 7 fields")
+    address, length, tile, stream, is_prefetch = fields[:5]
+    occupancy, depth = fields[5:] if len(fields) == 7 else (0, 8)
     return (
-        request(tile, address).__class__(
-            request_id=tile,
-            sequence_id=tile,
-            address_bytes=address,
-            length_bytes=length,
-            tile_id=tile,
-            stream_id=stream,
-            burst_index=0,
-            burst_count=1,
-            operation=0,
-            traffic_class=1 if is_prefetch else 0,
-            flags=0,
-            reserved=0,
+        _request_with_metadata(
+            address=address,
+            length=length,
+            tile=tile,
+            stream=stream,
+            is_prefetch=bool(is_prefetch),
         ),
         bool(is_prefetch),
+        occupancy,
+        depth,
     )
 
 
@@ -68,7 +93,13 @@ def validate_policy_fixture(
         covered[kind].add(policy_name)
         if kind == "mapping":
             location = registry.create("mapping", policy_name).map(
-                request(0, item["address_bytes"]), GEOMETRY
+                _request_with_metadata(
+                    address=item["address_bytes"],
+                    tile=item.get("tile_id", 0),
+                    stream=item.get("stream_id", 0),
+                    burst_index=item.get("burst_index", 0),
+                ),
+                GEOMETRY,
             )
             actual = (
                 f"{location.channel}:{location.rank}:{location.bank}:"
@@ -95,7 +126,11 @@ def validate_policy_fixture(
         elif kind == "prefetch":
             params = {
                 field: item[field]
-                for field in ("tile_stride_bytes", "address_limit")
+                for field in (
+                    "distance_tiles",
+                    "tile_stride_bytes",
+                    "address_limit",
+                )
                 if field in item
             }
             policy = registry.create(
@@ -103,8 +138,15 @@ def validate_policy_fixture(
             )
             produced = []
             for observation in item["observations"].split(","):
-                demand, is_prefetch = _prefetch_request(observation)
-                if not policy.observe(demand, is_prefetch=is_prefetch):
+                demand, is_prefetch, occupancy, depth = _prefetch_request(
+                    observation
+                )
+                if not policy.observe(
+                    demand,
+                    is_prefetch=is_prefetch,
+                    memory_queue_occupancy=occupancy,
+                    memory_queue_depth=depth,
+                ):
                     raise ValueError("fixture observation was backpressured")
                 for candidate in policy.candidates():
                     produced.append(

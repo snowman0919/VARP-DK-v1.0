@@ -21,7 +21,7 @@ class PluginSdkTest(unittest.TestCase):
         self.registry = PluginRegistry.discover()
 
     def test_registry_discovers_initial_and_documented_example_plugins(self) -> None:
-        self.assertEqual(len(self.registry.keys()), 11)
+        self.assertEqual(len(self.registry.keys()), 16)
         self.assertIn(("queue", "priority"), self.registry.keys())
         self.assertIn(("mapping", "xor_interleaved"), self.registry.keys())
         self.assertIn(
@@ -115,6 +115,9 @@ class PluginSdkTest(unittest.TestCase):
             "linear",
             "burst_interleaved",
             "xor_interleaved",
+            "output_partition",
+            "lane_affine",
+            "bank_aware",
         ):
             location = self.registry.create("mapping", name).map(
                 demand, geometry
@@ -124,7 +127,14 @@ class PluginSdkTest(unittest.TestCase):
             self.assertIn(location.row, range(geometry.rows))
             self.assertIn(location.column, range(geometry.columns))
         canonical_geometry = Geometry(4, 1, 2, 64, 4, 128)
-        for name in ("linear", "burst_interleaved", "xor_interleaved"):
+        for name in (
+            "linear",
+            "burst_interleaved",
+            "xor_interleaved",
+            "output_partition",
+            "lane_affine",
+            "bank_aware",
+        ):
             mapper = self.registry.create("mapping", name)
             locations = {
                 mapper.map(request(index, index * 128), canonical_geometry)
@@ -154,6 +164,105 @@ class PluginSdkTest(unittest.TestCase):
         policy.reset()
         policy.observe(demand)
         self.assertEqual(len(policy.candidates()), 1)
+
+    def test_g10_mapping_policies_consume_request_metadata(self) -> None:
+        geometry = Geometry(4, 1, 2, 64, 4, 128)
+        base = request(0, 512)
+        demand = base.__class__(
+            request_id=0,
+            sequence_id=0,
+            address_bytes=512,
+            length_bytes=128,
+            tile_id=5,
+            stream_id=2,
+            burst_index=3,
+            burst_count=4,
+            operation=0,
+            traffic_class=0,
+            flags=0,
+            reserved=0,
+        )
+        output = self.registry.create("mapping", "output_partition").map(
+            demand, geometry
+        )
+        lane = self.registry.create("mapping", "lane_affine").map(
+            demand, geometry
+        )
+        bank = self.registry.create("mapping", "bank_aware").map(
+            demand, geometry
+        )
+        self.assertEqual(
+            (output.channel, output.bank, output.column), (1, 1, 0)
+        )
+        self.assertEqual(
+            (lane.channel, lane.bank, lane.column), (2, 1, 0)
+        )
+        self.assertEqual(
+            (bank.channel, bank.bank, bank.column), (2, 1, 0)
+        )
+        with self.assertRaisesRegex(ValueError, "128-byte"):
+            self.registry.create("mapping", "bank_aware").map(
+                demand, Geometry(4, 1, 2, 64, 4, 64)
+            )
+
+    def test_g10_prefetch_distances_and_adaptive_threshold(self) -> None:
+        demand = request(7, 0x2000)
+        for distance, expected_address in (
+            (2, 0x4000),
+            (4, 0x6000),
+            (8, 0xA000),
+        ):
+            policy = self.registry.create(
+                "prefetch",
+                "fixed_distance",
+                params={
+                    "distance_tiles": distance,
+                    "tile_stride_bytes": 4096,
+                    "address_limit": 1 << 20,
+                },
+            )
+            self.assertTrue(policy.observe(demand))
+            candidate = policy.candidates()[0]
+            self.assertEqual(candidate.address_bytes, expected_address)
+            self.assertEqual(candidate.tile_id, 7 + distance)
+        with self.assertRaises(ValueError):
+            self.registry.create(
+                "prefetch",
+                "fixed_distance",
+                params={"distance_tiles": 3},
+            )
+
+        adaptive = self.registry.create(
+            "prefetch",
+            "adaptive_threshold",
+            params={
+                "tile_stride_bytes": 4096,
+                "address_limit": 1 << 20,
+            },
+        )
+        self.assertTrue(
+            adaptive.observe(
+                demand,
+                memory_queue_occupancy=4,
+                memory_queue_depth=8,
+            )
+        )
+        self.assertEqual(adaptive.candidates()[0].address_bytes, 0x3000)
+        adaptive.accept(adaptive.candidates()[0])
+        self.assertTrue(
+            adaptive.observe(
+                request(8, 0x4000),
+                memory_queue_occupancy=5,
+                memory_queue_depth=8,
+            )
+        )
+        self.assertEqual(adaptive.candidates(), ())
+        with self.assertRaisesRegex(ValueError, "out of range"):
+            adaptive.observe(
+                demand,
+                memory_queue_occupancy=9,
+                memory_queue_depth=8,
+            )
 
     def test_prefetch_python_matches_bounded_last_accepted_history(self) -> None:
         policy = self.registry.create(
@@ -228,7 +337,7 @@ class PluginSdkTest(unittest.TestCase):
         result = validate_policy_fixture(self.registry)
         self.assertEqual(
             result["counts"],
-            {"mapping": 21, "queue": 3, "prefetch": 3, "workload": 3},
+            {"mapping": 30, "queue": 3, "prefetch": 7, "workload": 3},
         )
 
     def test_resolved_config_binds_workload_geometry_and_seed(self) -> None:
@@ -293,6 +402,21 @@ class PluginSdkTest(unittest.TestCase):
                     json.dumps(manifest), encoding="utf-8"
                 )
             with self.assertRaisesRegex(ValueError, "duplicate plugin"):
+                PluginRegistry.discover(root)
+
+    def test_declared_plugin_source_digest_is_enforced(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            target = root / "mapping"
+            target.mkdir()
+            manifest = copy.deepcopy(
+                self.registry.record("mapping", "bank_aware").manifest
+            )
+            manifest["source_digests"][0]["sha256"] = "0" * 64
+            (target / "manifest.json").write_text(
+                json.dumps(manifest), encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "source digest mismatch"):
                 PluginRegistry.discover(root)
 
 

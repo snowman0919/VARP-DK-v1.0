@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import importlib
 import importlib.util
 import json
@@ -38,6 +39,24 @@ class PluginRegistry:
         for path in manifests:
             manifest = json.loads(path.read_text(encoding="utf-8"))
             validate_plugin_manifest(manifest)
+            source_paths: set[str] = set()
+            for source_record in manifest.get("source_digests", []):
+                relative = source_record["path"]
+                if relative in source_paths:
+                    raise ValueError(
+                        f"duplicate plugin source digest path: {relative}"
+                    )
+                source_paths.add(relative)
+                source = (ROOT / relative).resolve()
+                if ROOT not in source.parents or not source.is_file():
+                    raise ValueError(
+                        f"plugin source digest path is invalid: {relative}"
+                    )
+                actual = hashlib.sha256(source.read_bytes()).hexdigest()
+                if actual != source_record["sha256"]:
+                    raise ValueError(
+                        f"plugin source digest mismatch: {relative}"
+                    )
             key = (
                 manifest["kind"],
                 manifest["name"],

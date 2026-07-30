@@ -1398,6 +1398,9 @@ class G05AsyncLinkSystem(
     memoryClock: ClockDomain,
     memoryQueueDepth: Int = 8,
     burstBytes: Int = 128,
+    tileStrideBytes: BigInt = 128,
+    addressLimit: BigInt = BigInt(1) << 64,
+    prefetchIdStart: BigInt = 0,
     ordinalStart: BigInt = 0
 ) extends Component {
   private val channelWidth =
@@ -1573,7 +1576,10 @@ class G05AsyncLinkSystem(
       geometry,
       queueDepth = memoryQueueDepth,
       reorderDepth = reorderDepth,
-      burstBytes = burstBytes
+      burstBytes = burstBytes,
+      tileStrideBytes = tileStrideBytes,
+      addressLimit = addressLimit,
+      prefetchIdStart = prefetchIdStart
     )
     val ordinals = StreamFifo(LinkPacket(), reorderDepth)
     val syntheticResponses = StreamFifo(LinkPacket(), reorderDepth)

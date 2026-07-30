@@ -36,3 +36,34 @@ class BurstInterleavedMapper:
         burst = request.address_bytes // geometry.burst_bytes
         channel = burst % geometry.channels
         return _location(burst // geometry.channels, channel, geometry)
+
+
+def _g10_burst(request: Request, geometry: Geometry) -> int:
+    geometry.validate()
+    if geometry.burst_bytes != 128:
+        raise ValueError("G10 mapping policies require 128-byte bursts")
+    return request.address_bytes // 128
+
+
+class OutputPartitionMapper:
+    def map(self, request: Request, geometry: Geometry) -> AddressLocation:
+        burst = _g10_burst(request, geometry)
+        channel = request.tile_id % geometry.channels
+        return _location(burst, channel, geometry)
+
+
+class LaneAffineMapper:
+    def map(self, request: Request, geometry: Geometry) -> AddressLocation:
+        burst = _g10_burst(request, geometry)
+        channel = (
+            request.stream_id + request.tile_id + request.burst_index
+        ) % geometry.channels
+        return _location(burst, channel, geometry)
+
+
+class BankAwareMapper:
+    def map(self, request: Request, geometry: Geometry) -> AddressLocation:
+        burst = _g10_burst(request, geometry)
+        natural_bank = (burst // geometry.columns) % geometry.banks
+        channel = (natural_bank + request.tile_id) % geometry.channels
+        return _location(burst, channel, geometry)

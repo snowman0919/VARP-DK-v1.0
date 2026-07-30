@@ -65,6 +65,15 @@ BASE_FILE_SHA256 = (
 BASE_GIT_BLOB = "35c32028347f01b119e279af83712da762d9d8ec"
 SEEDS = (7, 19, 43)
 REPETITIONS = range(5)
+PINNED_CONFIG_PLUGIN_REJECTIONS = {
+    ("M", "output_partition"),
+    ("M", "lane_affine"),
+    ("M", "bank_aware"),
+    ("P", "fixed_distance:2"),
+    ("P", "fixed_distance:4"),
+    ("P", "fixed_distance:8"),
+    ("P", "adaptive_threshold"),
+}
 WORKLOADS = {
     "attention": (1024, 1152),
     "lm_head": (1152, 4096),
@@ -812,6 +821,17 @@ def _prove_cell_disposition(
             "G10 expected schema rejection for "
             f"{cell['family']}/{cell['level']}"
         )
+    if (
+        cell["disposition"] == "invalid_config"
+        and cell["error_code"] == "CONFIG_PLUGIN"
+    ):
+        identity = (cell["family"], cell["level"])
+        if identity not in PINNED_CONFIG_PLUGIN_REJECTIONS:
+            raise ValueError(
+                "G10 unpinned historical plugin rejection for "
+                f"{cell['family']}/{cell['level']}"
+            )
+        return
     try:
         registry.validate_resolved_config(resolved)
     except (KeyError, TypeError, ValueError):

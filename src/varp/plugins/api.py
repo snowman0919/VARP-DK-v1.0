@@ -62,7 +62,14 @@ class AddressMapper(Protocol):
 
 
 class PrefetchPolicy(Protocol):
-    def observe(self, request: Request, *, is_prefetch: bool = False) -> bool: ...
+    def observe(
+        self,
+        request: Request,
+        *,
+        is_prefetch: bool = False,
+        memory_queue_occupancy: int = 0,
+        memory_queue_depth: int = 8,
+    ) -> bool: ...
 
     def candidates(self) -> tuple[PrefetchCandidate, ...]: ...
 

@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 from varp.g08 import _all_regular_files
+from varp.plugins.registry import PluginRegistry
 from varp.g10 import (
     BASE_FILE_SHA256,
     CONTRACT_FILE_SHA256,
@@ -81,6 +82,27 @@ class G10MatrixTest(unittest.TestCase):
                 ("P", "fixed_distance:8", "CONFIG_PLUGIN"),
                 ("P", "adaptive_threshold", "CONFIG_PLUGIN"),
             },
+        )
+
+    def test_historical_plugin_snapshot_is_separate_from_live_registry(
+        self,
+    ) -> None:
+        registry = PluginRegistry.discover(ROOT / "plugins")
+        for kind, name in (
+            ("mapping", "output_partition"),
+            ("mapping", "lane_affine"),
+            ("mapping", "bank_aware"),
+            ("prefetch", "fixed_distance"),
+            ("prefetch", "adaptive_threshold"),
+        ):
+            self.assertIn((kind, name), registry.keys())
+        repeated_spec, repeated_cases = expand_cases(ROOT)
+        self.assertEqual(
+            _json_digest(repeated_spec), _json_digest(self.spec)
+        )
+        self.assertEqual(
+            [_json_digest(row) for row in repeated_cases],
+            [_json_digest(row) for row in self.cases],
         )
 
     def test_atomic_presets_and_locked_base(self) -> None:

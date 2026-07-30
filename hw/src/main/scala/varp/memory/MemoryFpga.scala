@@ -160,7 +160,11 @@ class InternalBurstMapper(
     io.burst.payload.request(243 downto 242).asUInt
   io.command.payload.channel :=
     provider
-      .rtlChannel(burstNumber, geometry)
+      .rtlChannelForRequest(
+        burstNumber,
+        geometry,
+        io.burst.payload.request
+      )
       .resize(channelWidth)
   io.command.payload.rank := rank.resize(rankWidth)
   io.command.payload.bank := bank.resize(bankWidth)
@@ -461,30 +465,47 @@ class MemoryFpgaPipeline(
     prefetchQueue.io.pop.payload.tileId.asBits
   prefetchRequest(207 downto 192) :=
     prefetchQueue.io.pop.payload.streamId.asBits
-  prefetchRequest(223 downto 208) := B(0, 16 bits)
-  prefetchRequest(239 downto 224) := B(1, 16 bits)
-  prefetchRequest(241 downto 240) := B(0, 2 bits)
+  prefetchRequest(223 downto 208) :=
+    prefetchQueue.io.pop.payload.burstIndex.asBits
+  prefetchRequest(239 downto 224) :=
+    prefetchQueue.io.pop.payload.burstCount.asBits
+  prefetchRequest(241 downto 240) :=
+    prefetchQueue.io.pop.payload.operation.asBits
   prefetchRequest(243 downto 242) := B(1, 2 bits)
-  prefetchRequest(247 downto 244) := B(0, 4 bits)
+  prefetchRequest(247 downto 244) :=
+    prefetchQueue.io.pop.payload.flags
   prefetchRequest(255 downto 248) := B(0, 8 bits)
 
-  val prefetchSelected =
-    prefetchQueue.io.pop.valid && !prefetchIdsExhausted
   val externalIdIsDemandNamespace = !io.request.payload(31)
+  val externalSelected =
+    io.request.valid && externalIdIsDemandNamespace
+  val prefetchSelected =
+    prefetchQueue.io.pop.valid &&
+      !prefetchIdsExhausted &&
+      !externalSelected
   val ingressValid =
     prefetchSelected ||
-      (io.request.valid && externalIdIsDemandNamespace)
+      externalSelected
   val ingressPayload = Mux(
     prefetchSelected,
     prefetchRequest,
     io.request.payload
   )
   val ingressReady =
-    queue.io.push.ready && reorder.io.allocate.ready
+    queue.io.push.ready &&
+      reorder.io.allocate.ready
   prefetchQueue.io.pop.ready :=
-    Mux(prefetchIdsExhausted, True, ingressReady)
+    Mux(
+      prefetchIdsExhausted,
+      True,
+      !externalSelected && ingressReady
+    )
   io.request.ready :=
     !prefetchSelected && ingressReady && externalIdIsDemandNamespace
+  val acceptedPrefetchFire =
+    prefetchSelected && ingressReady
+  val acceptedExternalFire =
+    externalSelected && ingressReady
 
   queue.io.now := cycle
   queue.io.outputEnable := True
@@ -492,7 +513,7 @@ class MemoryFpgaPipeline(
   queue.io.push.payload.request := ingressPayload
   queue.io.push.payload.acceptedAt := cycle
   queue.io.push.payload.priority :=
-    ingressPayload(243 downto 242).asUInt.resize(8)
+    ingressPayload(223 downto 208).asUInt.resize(8)
   reorder.io.allocate.valid := ingressValid && queue.io.push.ready
   reorder.io.allocate.payload.request := ingressPayload
   reorder.io.allocate.payload.epoch := io.runEpoch
@@ -504,36 +525,34 @@ class MemoryFpgaPipeline(
 
   mapper.io.burst << burst.io.burst
 
-  val prefetchObserveReady =
-    prefetchIdsExhausted || prefetch.io.observe.ready
-  io.command.valid :=
-    mapper.io.command.valid && prefetchObserveReady
+  io.command.valid := mapper.io.command.valid
   io.command.payload := mapper.io.command.payload
+  // Prefetch is advisory: a blocked observation may be suppressed, but it
+  // must never backpressure an accepted demand request.
   prefetch.io.observe.valid :=
-    mapper.io.command.valid &&
-      io.command.ready &&
-      !prefetchIdsExhausted
-  prefetch.io.observe.payload.request :=
-    mapper.io.command.payload.request
-  prefetch.io.observe.payload.request(127 downto 64) :=
-    mapper.io.command.payload.addressBytes.asBits
-  prefetch.io.observe.payload.request(159 downto 128) :=
-    mapper.io.command.payload.lengthBytes.asBits
-  prefetch.io.observe.payload.isPrefetch :=
-    mapper.io.command.payload.trafficClass === 1
-  mapper.io.command.ready :=
-    io.command.ready && prefetchObserveReady
+    acceptedExternalFire &&
+      !prefetchIdsExhausted &&
+      prefetch.io.observe.ready
+  prefetch.io.observe.payload.request := io.request.payload
+  prefetch.io.observe.payload.isPrefetch := False
+  prefetch.io.observe.payload.memoryQueueOccupancy :=
+    (
+      queue.io.occupancy.resize(queueOccupancyWidth + 1) +
+        queue.io.push.fire.asUInt -
+        queue.io.pop.fire.asUInt
+    ).resize(16)
+  prefetch.io.observe.payload.memoryQueueDepth := U(queueDepth, 16 bits)
+  mapper.io.command.ready := io.command.ready
 
   reorder.io.completion << io.completion
-  io.response << reorder.io.response
+  val reorderedIsPrefetch =
+    reorder.io.response.payload(243 downto 242).asUInt === 1
+  io.response.valid :=
+    reorder.io.response.valid && !reorderedIsPrefetch
+  io.response.payload := reorder.io.response.payload
+  reorder.io.response.ready :=
+    Mux(reorderedIsPrefetch, True, io.response.ready)
 
-  val acceptedPrefetchFire =
-    prefetchSelected && ingressReady
-  val acceptedExternalFire =
-    !prefetchSelected &&
-      io.request.valid &&
-      externalIdIsDemandNamespace &&
-      ingressReady
   when(acceptedExternalFire) {
     accepted := accepted + 1
   }

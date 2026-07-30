@@ -44,7 +44,25 @@ object G06CosimTop {
   * CDC FIFOs; the counters below are observations only and do not create new
   * functional clock-domain crossings.
   */
-class G06CosimTop(val channels: Int) extends Component {
+class G06CosimTop(
+    val channels: Int,
+    queueProvider: QueueProvider = PolicyRegistry.queueProvider("fifo"),
+    mapperProvider: MapperProvider =
+      PolicyRegistry.mapperProvider("burst_interleaved"),
+    prefetchProvider: PrefetchProvider =
+      PolicyRegistry.prefetchProvider("none"),
+    linkCount: Int = G06CosimTop.LinkCount,
+    linkWidthBits: Int = G06CosimTop.LinkWidthBits,
+    fixedLatencyCycles: Int = 1,
+    linkFifoDepth: Int = 4,
+    creditDepth: Int = 2,
+    memoryQueueDepth: Int = G06CosimTop.MemoryQueueDepth,
+    tileStrideBytes: BigInt = 128,
+    addressLimit: BigInt = BigInt(1) << 64,
+    prefetchIdStart: BigInt = 0,
+    consumerNumerator: Int = 16,
+    consumerDenominator: Int = 1
+) extends Component {
   import G06CosimTop._
 
   require(
@@ -60,7 +78,7 @@ class G06CosimTop(val channels: Int) extends Component {
   private val columnWidth = scala.math.max(1, log2Up(InternalColumns))
   private val reorderOccupancyWidth = log2Up(ReorderDepth + 1)
   private val tokenOccupancyWidth = log2Up(WeightFifoDepth + 1)
-  private val memoryQueueOccupancyWidth = log2Up(MemoryQueueDepth + 1)
+  private val memoryQueueOccupancyWidth = log2Up(memoryQueueDepth + 1)
 
   val io = new Bundle {
     val mainClock = in Bool ()
@@ -178,15 +196,15 @@ class G06CosimTop(val channels: Int) extends Component {
   )
 
   val system = new G05AsyncLinkSystem(
-    PolicyRegistry.queueProvider("fifo"),
-    PolicyRegistry.mapperProvider("burst_interleaved"),
-    PolicyRegistry.prefetchProvider("none"),
+    queueProvider,
+    mapperProvider,
+    prefetchProvider,
     runtimeGeometry,
-    linkCount = LinkCount,
-    widthBits = LinkWidthBits,
-    fixedLatencyCycles = 1,
-    fifoDepth = 4,
-    creditDepth = 2,
+    linkCount = linkCount,
+    widthBits = linkWidthBits,
+    fixedLatencyCycles = fixedLatencyCycles,
+    fifoDepth = linkFifoDepth,
+    creditDepth = creditDepth,
     creditReturnCycles = 1,
     cdcDepth = 4,
     reorderDepth = ReorderDepth,
@@ -195,13 +213,16 @@ class G06CosimTop(val channels: Int) extends Component {
     errorRatePpm = 0,
     errorSeed = 0,
     weightFifoDepth = WeightFifoDepth,
-    consumerNumerator = 16,
-    consumerDenominator = 1,
+    consumerNumerator = consumerNumerator,
+    consumerDenominator = consumerDenominator,
     mainClock = mainClockDomain,
     linkClock = linkClockDomain,
     memoryClock = memoryClockDomain,
-    memoryQueueDepth = MemoryQueueDepth,
-    burstBytes = BurstBytes
+    memoryQueueDepth = memoryQueueDepth,
+    burstBytes = BurstBytes,
+    tileStrideBytes = tileStrideBytes,
+    addressLimit = addressLimit,
+    prefetchIdStart = prefetchIdStart
   )
 
   system.io.currentEpoch := io.currentEpoch
@@ -235,7 +256,7 @@ class G06CosimTop(val channels: Int) extends Component {
   io.linkCycles := system.io.linkCycles
 
   private def directionalSum(values: Vec[UInt]): UInt =
-    values(0).resize(65) + values(1).resize(65)
+    values.map(_.resize(65)).reduce(_ +^ _).resize(65)
 
   private def duplexSum(request: UInt, response: UInt): UInt =
     request.resize(66) + response.resize(66)

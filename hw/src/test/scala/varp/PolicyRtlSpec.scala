@@ -12,6 +12,9 @@ object PolicyFixture {
   final case class MappingCase(
       policy: String,
       addressBytes: BigInt,
+      tileId: Int,
+      streamId: Int,
+      burstIndex: Int,
       expected: Vector[Int]
   )
   final case class QueueCase(
@@ -22,10 +25,11 @@ object PolicyFixture {
   )
   final case class PrefetchCase(
       policy: String,
-      observations: Vector[(BigInt, Int, Int, Int, Boolean)],
+      observations: Vector[(BigInt, Int, Int, Int, Boolean, Int, Int)],
       expected: Vector[(BigInt, Int, Int, Int)],
       tileStrideBytes: BigInt,
-      addressLimit: BigInt
+      addressLimit: BigInt,
+      distance: Int
   )
 
   val root = Paths.get("").toAbsolutePath.normalize()
@@ -49,6 +53,12 @@ object PolicyFixture {
     BigInt(pattern.findFirstMatchIn(line).get.group(1))
   }
 
+  def optionalNumber(line: String, name: String, default: BigInt): BigInt = {
+    val pattern = ("\"" + name + "\":([0-9]+)").r
+    pattern.findFirstMatchIn(line).map(item => BigInt(item.group(1)))
+      .getOrElse(default)
+  }
+
   import scala.collection.JavaConverters._
   val lines: Vector[String] =
     Files.readAllLines(path, StandardCharsets.UTF_8).asScala.toVector
@@ -59,6 +69,9 @@ object PolicyFixture {
       MappingCase(
         field(line, "policy"),
         number(line, "address_bytes"),
+        optionalNumber(line, "tile_id", 0).toInt,
+        optionalNumber(line, "stream_id", 0).toInt,
+        optionalNumber(line, "burst_index", 0).toInt,
         field(line, "expected").split(":").map(_.toInt).toVector
       )
     )
@@ -95,7 +108,9 @@ object PolicyFixture {
               fields(1).toInt,
               fields(2).toInt,
               fields(3).toInt,
-              fields(4) == "1"
+              fields(4) == "1",
+              if (fields.length == 7) fields(5).toInt else 0,
+              if (fields.length == 7) fields(6).toInt else 8
             )
           })
           .toVector,
@@ -118,7 +133,8 @@ object PolicyFixture {
         else BigInt(128),
         if (line.contains("\"address_limit\""))
           number(line, "address_limit")
-        else BigInt(1) << 64
+        else BigInt(1) << 64,
+        optionalNumber(line, "distance_tiles", 1).toInt
       )
     }
 }
@@ -129,7 +145,8 @@ class PolicyRtlSpec extends AnyFunSuite {
       address: BigInt,
       length: Int = 128,
       tile: Int = 0,
-      stream: Int = 0
+      stream: Int = 0,
+      burstIndex: Int = 0
   ): BigInt =
     BigInt(id) |
       (BigInt(id) << 32) |
@@ -137,7 +154,8 @@ class PolicyRtlSpec extends AnyFunSuite {
       (BigInt(length) << 128) |
       (BigInt(tile) << 160) |
       (BigInt(stream) << 192) |
-      (BigInt(1) << 224)
+      (BigInt(burstIndex) << 208) |
+      (BigInt(math.max(1, burstIndex + 1)) << 224)
 
   test("manifest providers match the complete canonical RTL fixture") {
     val bytes = Files.readAllBytes(PolicyFixture.path)
@@ -162,7 +180,13 @@ class PolicyRtlSpec extends AnyFunSuite {
             dut.io.mapped.ready #= true
             dut.clockDomain.waitSampling()
             cases.foreach { item =>
-              val packed = packedRequest(0, item.addressBytes)
+              val packed = packedRequest(
+                0,
+                item.addressBytes,
+                tile = item.tileId,
+                stream = item.streamId,
+                burstIndex = item.burstIndex
+              )
               dut.io.request.payload #= packed
               dut.io.request.valid #= true
               sleep(1)
@@ -230,7 +254,10 @@ class PolicyRtlSpec extends AnyFunSuite {
       SimConfig.withVerilator
         .compile(
           new PrefetchDut(
-            PolicyRegistry.prefetchProvider(item.policy),
+            PolicyRegistry.prefetchProviderConfigured(
+              item.policy,
+              item.distance
+            ),
             item.tileStrideBytes,
             item.addressLimit
           )
@@ -239,13 +266,25 @@ class PolicyRtlSpec extends AnyFunSuite {
           dut.clockDomain.forkStimulus(period = 10)
           dut.io.observe.valid #= false
           dut.io.candidate.ready #= false
+          dut.io.observe.payload.memoryQueueOccupancy #= 0
+          dut.io.observe.payload.memoryQueueDepth #= 8
           dut.clockDomain.waitSampling()
           var produced = Vector.empty[(BigInt, Int, Int, Int)]
           item.observations.foreach {
-            case (address, length, tile, stream, isPrefetch) =>
+            case (
+                  address,
+                  length,
+                  tile,
+                  stream,
+                  isPrefetch,
+                  occupancy,
+                  depth
+                ) =>
               dut.io.observe.payload.request #=
                 packedRequest(tile, address, length, tile, stream)
               dut.io.observe.payload.isPrefetch #= isPrefetch
+              dut.io.observe.payload.memoryQueueOccupancy #= occupancy
+              dut.io.observe.payload.memoryQueueDepth #= depth
               dut.io.observe.valid #= true
               sleep(1)
               assert(dut.io.observe.ready.toBoolean)
@@ -321,6 +360,8 @@ class PolicyRtlSpec extends AnyFunSuite {
         dut.clockDomain.forkStimulus(period = 10)
         dut.io.candidate.ready #= false
         dut.io.observe.valid #= false
+        dut.io.observe.payload.memoryQueueOccupancy #= 0
+        dut.io.observe.payload.memoryQueueDepth #= 8
         dut.clockDomain.waitSampling()
         dut.io.observe.payload.request #=
           packedRequest(7, 0x2000, 128, 7, 2)

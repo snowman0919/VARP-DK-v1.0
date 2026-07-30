@@ -11,9 +11,14 @@ final case class PluginDescriptor(
 
 object PluginInventory {
   val entries: Vector[PluginDescriptor] = Vector(
+    PluginDescriptor("mapping", "bank_aware", "1.0.0", "1.0.0", "varp.plugins.BankAwareMapperProvider"),
     PluginDescriptor("mapping", "burst_interleaved", "1.0.0", "1.0.0", "varp.plugins.BurstInterleavedMapperProvider"),
+    PluginDescriptor("mapping", "lane_affine", "1.0.0", "1.0.0", "varp.plugins.LaneAffineMapperProvider"),
     PluginDescriptor("mapping", "linear", "1.0.0", "1.0.0", "varp.plugins.LinearMapperProvider"),
+    PluginDescriptor("mapping", "output_partition", "1.0.0", "1.0.0", "varp.plugins.OutputPartitionMapperProvider"),
     PluginDescriptor("mapping", "xor_interleaved", "1.0.0", "1.0.0", "varp.plugins.examples.XorInterleavedProvider"),
+    PluginDescriptor("prefetch", "adaptive_threshold", "1.0.0", "1.0.0", "varp.plugins.AdaptiveThresholdPrefetchProvider"),
+    PluginDescriptor("prefetch", "fixed_distance", "1.0.0", "1.0.0", "varp.plugins.FixedDistancePrefetchProvider"),
     PluginDescriptor("prefetch", "none", "1.0.0", "1.0.0", "varp.plugins.NoPrefetchProvider"),
     PluginDescriptor("prefetch", "sequential_next_tile", "1.0.0", "1.0.0", "varp.plugins.SequentialNextTilePrefetchProvider"),
     PluginDescriptor("queue", "age_aware_fifo", "1.0.0", "1.0.0", "varp.plugins.AgeAwareFifoQueueProvider"),
