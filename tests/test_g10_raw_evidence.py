@@ -15,6 +15,10 @@ from varp.g10_raw_evidence import (
     _validate_queue,
     validate_mapping_factor,
     validate_c_factor,
+    validate_l_factor,
+    validate_lf_factor,
+    validate_ll_factor,
+    validate_lr_factor,
     validate_qd_factor,
     validate_r_factor,
     validate_raw_evidence,
@@ -914,12 +918,29 @@ class G10RawEvidenceTests(unittest.TestCase):
             return result
 
         rows = packet(0, 1) + packet(1, 10)
-        _validate_link(
+        _, _, _, configuration = _validate_link(
             rows,
             epoch=1,
             topology="linked",
             expected_packets_per_direction=1,
         )
+        report = {
+            "topology": "linked",
+            "link_period_fs": 14_000_000,
+            "measured_link_configuration": configuration,
+        }
+        self.assertTrue(validate_l_factor(report, 1, 64)["valid"])
+        self.assertTrue(validate_ll_factor(report, 2)["valid"])
+        self.assertTrue(validate_lf_factor(report, 4)["valid"])
+        self.assertTrue(validate_lr_factor(report, 14_000_000)["valid"])
+        for validator, arguments in (
+            (validate_l_factor, (2, 64)),
+            (validate_ll_factor, (4,)),
+            (validate_lf_factor, (8,)),
+            (validate_lr_factor, (10_000_000,)),
+        ):
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                validator(report, *arguments)
         mutations = (
             ("missing_return", "packet lifecycle"),
             ("beat_gap", "packet lifecycle"),

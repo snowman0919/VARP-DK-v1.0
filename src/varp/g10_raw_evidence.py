@@ -1065,6 +1065,7 @@ def _validate_prefetch(
     dict[str, set[tuple[int, int]]],
     dict[str, dict[tuple[int, int], int]],
     dict[str, int],
+    dict[str, int] | None,
 ]:
     rows = list(rows)
     clock_keys = {item: set() for item in DOMAINS}
@@ -1246,7 +1247,7 @@ def _validate_link(
     if topology == "direct":
         if rows:
             raise ValueError("G10 direct topology contains link events")
-        return clock_keys, phases, {}
+        return clock_keys, phases, {}, None
     if not rows:
         raise ValueError("G10 linked topology lacks link events")
 
@@ -1449,7 +1450,25 @@ def _validate_link(
         )
     ):
         raise ValueError("G10 link packet conservation mismatch")
-    return clock_keys, phases, dict(counts)
+    return (
+        clock_keys,
+        phases,
+        dict(counts),
+        dict(
+            zip(
+                (
+                    "link_count",
+                    "link_width_bits",
+                    "fixed_latency_cycles",
+                    "fifo_depth",
+                    "credit_depth",
+                    "credit_return_cycles",
+                ),
+                config,
+                strict=True,
+            )
+        ),
+    )
 
 
 def _merge_clock_keys(
@@ -1675,6 +1694,127 @@ def validate_c_factor(
     }
 
 
+def _require_link_configuration(
+    raw_report: dict[str, Any],
+) -> dict[str, int]:
+    configuration = raw_report.get("measured_link_configuration")
+    if (
+        raw_report.get("topology") != "linked"
+        or not isinstance(configuration, dict)
+        or set(configuration)
+        != {
+            "link_count",
+            "link_width_bits",
+            "fixed_latency_cycles",
+            "fifo_depth",
+            "credit_depth",
+            "credit_return_cycles",
+        }
+        or any(
+            isinstance(value, bool) or not isinstance(value, int)
+            for value in configuration.values()
+        )
+    ):
+        raise ValueError("G10 linked factor lacks a closed configuration")
+    return configuration
+
+
+def validate_l_factor(
+    raw_report: dict[str, Any],
+    expected_count: int,
+    expected_width_bits: int,
+) -> dict[str, Any]:
+    """Validate one link-count × width L cell."""
+
+    if (
+        isinstance(expected_count, bool)
+        or expected_count not in (1, 2, 4)
+        or isinstance(expected_width_bits, bool)
+        or expected_width_bits not in (32, 64, 128, 256)
+    ):
+        raise ValueError("unknown G10 L level")
+    configuration = _require_link_configuration(raw_report)
+    if (
+        configuration["link_count"] != expected_count
+        or configuration["link_width_bits"] != expected_width_bits
+    ):
+        raise ValueError("G10 L elaborated configuration mismatch")
+    return {
+        "schema_version": "varp.g10.l-factor-validation.v1",
+        "link_count": expected_count,
+        "link_width_bits": expected_width_bits,
+        "valid": True,
+    }
+
+
+def validate_ll_factor(
+    raw_report: dict[str, Any],
+    expected_latency_cycles: int,
+) -> dict[str, Any]:
+    """Validate one fixed-latency LL cell."""
+
+    if (
+        isinstance(expected_latency_cycles, bool)
+        or expected_latency_cycles not in (1, 2, 4, 8)
+    ):
+        raise ValueError("unknown G10 LL level")
+    configuration = _require_link_configuration(raw_report)
+    if configuration["fixed_latency_cycles"] != expected_latency_cycles:
+        raise ValueError("G10 LL elaborated latency mismatch")
+    return {
+        "schema_version": "varp.g10.ll-factor-validation.v1",
+        "fixed_latency_cycles": expected_latency_cycles,
+        "valid": True,
+    }
+
+
+def validate_lf_factor(
+    raw_report: dict[str, Any],
+    expected_fifo_depth: int,
+) -> dict[str, Any]:
+    """Validate one receiver-FIFO LF cell."""
+
+    if (
+        isinstance(expected_fifo_depth, bool)
+        or expected_fifo_depth not in (2, 4, 8)
+    ):
+        raise ValueError("unknown G10 LF level")
+    configuration = _require_link_configuration(raw_report)
+    if (
+        configuration["fifo_depth"] != expected_fifo_depth
+        or configuration["credit_depth"] != 2
+    ):
+        raise ValueError("G10 LF elaborated FIFO/credit mismatch")
+    return {
+        "schema_version": "varp.g10.lf-factor-validation.v1",
+        "fifo_depth": expected_fifo_depth,
+        "credit_depth": 2,
+        "valid": True,
+    }
+
+
+def validate_lr_factor(
+    raw_report: dict[str, Any],
+    expected_period_fs: int,
+) -> dict[str, Any]:
+    """Validate one simulated link-clock LR cell."""
+
+    if (
+        isinstance(expected_period_fs, bool)
+        or expected_period_fs
+        not in (20_000_000, 14_000_000, 10_000_000, 7_000_000)
+    ):
+        raise ValueError("unknown G10 LR level")
+    _require_link_configuration(raw_report)
+    if raw_report.get("link_period_fs") != expected_period_fs:
+        raise ValueError("G10 LR runtime period mismatch")
+    return {
+        "schema_version": "varp.g10.lr-factor-validation.v1",
+        "link_period_fs": expected_period_fs,
+        "valid": True,
+    }
+
+
 def validate_r_factor(
     project_root: Path,
     raw_report: dict[str, Any],
@@ -1865,19 +2005,21 @@ def validate_raw_evidence(
         for row in warmup_rows
         if row["event"] == "clock_link"
     }
-    _, _, warmup_link_counts = _validate_link(
+    _, _, warmup_link_counts, warmup_link_config = _validate_link(
         link_warmup_rows,
         epoch=0,
         topology=backend["topology"],
         expected_packets_per_direction=backend["warmup_requests"],
         clock_phases=warmup_link_clock_phases,
     )
-    link_keys, link_phases, link_counts = _validate_link(
+    link_keys, link_phases, link_counts, link_config = _validate_link(
         link_rows,
         epoch=1,
         topology=backend["topology"],
         expected_packets_per_direction=backend["measured_requests"],
     )
+    if warmup_link_config != link_config:
+        raise ValueError("G10 warmup/measured link configuration differs")
     _merge_clock_keys(required, link_keys)
     native_keys, burst_completion = _validate_native_lifecycle(
         mapping_rows, dram_rows, bursts, backend
@@ -1963,6 +2105,8 @@ def validate_raw_evidence(
             "normalized_profile_sha256"
         ],
         "dram_period_fs": backend["dram_period_fs"],
+        "link_period_fs": backend["link_period_fs"],
+        "measured_link_configuration": link_config,
         "measured_requests": len(demand_rows),
         "measured_bursts": len(burst_rows),
         "measured_native_transactions": len(mapping_rows),
