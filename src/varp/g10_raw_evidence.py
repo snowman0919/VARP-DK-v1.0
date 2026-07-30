@@ -802,6 +802,8 @@ def _validate_queue(
     dict[str, dict[tuple[int, int], int]],
     int,
     int,
+    int,
+    int,
 ]:
     domain = "main" if topology == "direct" else "memory"
     clock_keys = {item: set() for item in DOMAINS}
@@ -811,6 +813,8 @@ def _validate_queue(
     policy_ids: set[int] = set()
     count = 0
     contention = 0
+    distinct_priority_contention = 0
+    active: list[dict[str, int | str]] = []
     for row in rows:
         key = (
             int(row["traffic_class"]),
@@ -846,8 +850,12 @@ def _validate_queue(
                 int(row["accepted_rtl_cycle"]) != int(row["rtl_cycle"])
                 or int(row["selected_age"]) != 0
                 or int(row["index"]) != before - select_fire
+                or int(row["priority"])
+                != int(row["external_burst_index"])
+                or len(active) != before - select_fire
             ):
                 raise ValueError("G10 queue acceptance semantics mismatch")
+            active.append(row)
         else:
             if (
                 before == 0
@@ -855,10 +863,46 @@ def _validate_queue(
                 or int(row["rtl_cycle"])
                 - int(row["accepted_rtl_cycle"])
                 != int(row["selected_age"])
+                or len(active) != before
             ):
                 raise ValueError("G10 queue selection semantics mismatch")
+            policy_id = int(row["policy_id"])
+            if policy_id == 0:
+                expected_index = 0
+            elif policy_id == 1:
+                expected_index = min(
+                    range(len(active)),
+                    key=lambda index: (
+                        int(active[index]["accepted_rtl_cycle"]),
+                        int(active[index]["request_id"]),
+                    ),
+                )
+            else:
+                expected_index = min(
+                    range(len(active)),
+                    key=lambda index: (
+                        -int(active[index]["priority"]),
+                        int(active[index]["accepted_rtl_cycle"]),
+                        int(active[index]["request_id"]),
+                    ),
+                )
+            selected = active[int(row["index"])]
+            if (
+                int(row["index"]) != expected_index
+                or selected["request_id"] != row["request_id"]
+                or selected["traffic_class"] != row["traffic_class"]
+                or selected["sequence_id"] != row["sequence_id"]
+                or selected["external_burst_index"]
+                != row["external_burst_index"]
+            ):
+                raise ValueError("G10 queue provider selection mismatch")
             if eligible > 1:
                 contention += 1
+                if len(
+                    {int(entry["priority"]) for entry in active}
+                ) > 1:
+                    distinct_priority_contention += 1
+            active.pop(int(row["index"]))
         if warmup_clock_phases is not None:
             if warmup_clock_phases.get(canonical) != int(row["run_phase"]):
                 raise ValueError("G10 warmup queue clock join mismatch")
@@ -869,6 +913,8 @@ def _validate_queue(
         count += 1
     if not lifecycles:
         raise ValueError("G10 queue evidence is empty")
+    if active:
+        raise ValueError("G10 queue evidence leaves live entries")
     for key, events in lifecycles.items():
         if [row["event"] for row in events] != ["accept", "select"]:
             raise ValueError("G10 queue lifecycle order mismatch")
@@ -900,7 +946,14 @@ def _validate_queue(
         key[:2] for key in bursts
     }:
         raise ValueError("G10 queue/burst coverage mismatch")
-    return clock_keys, phases, count, contention
+    return (
+        clock_keys,
+        phases,
+        count,
+        contention,
+        distinct_priority_contention,
+        next(iter(policy_ids)),
+    )
 
 
 def _validate_prefetch(
@@ -1410,6 +1463,40 @@ def _validate_clock_aggregates(
         )
 
 
+def validate_qp_factor(
+    raw_report: dict[str, Any],
+    expected_policy: str,
+) -> dict[str, Any]:
+    """Fail closed unless one QP child identifies its queue policy."""
+
+    policy_ids = {"fifo": 0, "age_aware_fifo": 1, "priority": 2}
+    if expected_policy not in policy_ids:
+        raise ValueError("unknown G10 QP policy")
+    contention = raw_report.get("measured_queue_contention_selections")
+    distinct = raw_report.get(
+        "measured_queue_distinct_priority_contention_selections"
+    )
+    observed_policy = raw_report.get("measured_queue_policy_id")
+    if observed_policy != policy_ids[expected_policy]:
+        raise ValueError("G10 QP elaborated policy identity mismatch")
+    if not isinstance(contention, int) or contention < 1:
+        raise ValueError("G10 QP lacks a measured contention selection")
+    if expected_policy == "priority" and (
+        not isinstance(distinct, int) or distinct < 1
+    ):
+        raise ValueError(
+            "G10 priority QP lacks distinct-priority contention"
+        )
+    return {
+        "schema_version": "varp.g10.qp-factor-proof.v1",
+        "policy": expected_policy,
+        "policy_id": observed_policy,
+        "contention_selections": contention,
+        "distinct_priority_contention_selections": distinct,
+        "valid": True,
+    }
+
+
 def validate_raw_evidence(
     project_root: Path,
     evidence_root: Path,
@@ -1463,14 +1550,28 @@ def validate_raw_evidence(
         for row in warmup_rows
         if row["event"] == f"clock_{warmup_queue_domain}"
     }
-    _, _, warmup_queue_count, warmup_queue_contention = _validate_queue(
+    (
+        _,
+        _,
+        warmup_queue_count,
+        warmup_queue_contention,
+        warmup_queue_distinct_priority_contention,
+        warmup_queue_policy_id,
+    ) = _validate_queue(
         queue_warmup_rows,
         epoch=0,
         topology=backend["topology"],
         bursts=None,
         warmup_clock_phases=warmup_queue_clock_phases,
     )
-    queue_keys, queue_phases, queue_count, queue_contention = (
+    (
+        queue_keys,
+        queue_phases,
+        queue_count,
+        queue_contention,
+        queue_distinct_priority_contention,
+        queue_policy_id,
+    ) = (
         _validate_queue(
             queue_rows,
             epoch=1,
@@ -1593,8 +1694,16 @@ def validate_raw_evidence(
         "occupancy_samples": occupancy_count,
         "warmup_queue_events": warmup_queue_count,
         "measured_queue_events": queue_count,
+        "warmup_queue_policy_id": warmup_queue_policy_id,
+        "measured_queue_policy_id": queue_policy_id,
         "warmup_queue_contention_selections": warmup_queue_contention,
         "measured_queue_contention_selections": queue_contention,
+        "warmup_queue_distinct_priority_contention_selections": (
+            warmup_queue_distinct_priority_contention
+        ),
+        "measured_queue_distinct_priority_contention_selections": (
+            queue_distinct_priority_contention
+        ),
         "warmup_prefetch_event_counts": warmup_prefetch_counts,
         "measured_prefetch_event_counts": prefetch_counts,
         "warmup_link_event_counts": warmup_link_counts,

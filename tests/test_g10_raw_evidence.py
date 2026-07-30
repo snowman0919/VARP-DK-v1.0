@@ -11,7 +11,9 @@ from varp.g10_raw_evidence import (
     REGISTRY,
     _validate_link,
     _validate_prefetch,
+    _validate_queue,
     validate_raw_evidence,
+    validate_qp_factor,
 )
 
 
@@ -412,9 +414,9 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("occupancy_phase", "occupancy.*phase"),
             ("linked_uncovered_hit", "prefetch"),
             ("queue_age", "queue selection semantics"),
-            ("queue_orphan", "queue lifecycle order"),
+            ("queue_orphan", "queue evidence leaves live entries"),
             ("queue_clock", "canonical clock edge"),
-            ("queue_external_index", "queue lifecycle semantics"),
+            ("queue_external_index", "queue provider selection"),
             ("queue_policy", "queue lifecycle semantics"),
         )
         for mutation, message in mutations:
@@ -750,6 +752,113 @@ class G10RawEvidenceTests(unittest.TestCase):
                         topology=topology,
                         expected_packets_per_direction=1,
                     )
+
+    def test_queue_provider_replay_and_qp_gate(self) -> None:
+        def row(
+            event: str,
+            cycle: int,
+            request_id: int,
+            burst_index: int,
+            index: int,
+            before: int,
+            after: int,
+            policy_id: int,
+            *,
+            accepted_cycle: int,
+        ) -> dict[str, int | str]:
+            return {
+                "event": event,
+                "time_fs": cycle,
+                "domain_cycle": cycle,
+                "rtl_cycle": cycle,
+                "epoch": 1,
+                "request_id": request_id,
+                "sequence_id": request_id,
+                "external_burst_index": burst_index,
+                "traffic_class": 0,
+                "index": index,
+                "accepted_rtl_cycle": accepted_cycle,
+                "selected_age": (
+                    0 if event == "accept" else cycle - accepted_cycle
+                ),
+                "priority": burst_index,
+                "eligible_count": before,
+                "occupancy_before": before,
+                "occupancy_after": after,
+                "policy_id": policy_id,
+                "accept_fire": int(event == "accept"),
+                "select_fire": int(event == "select"),
+                "run_phase": 4,
+            }
+
+        for policy, policy_id, first_id, first_index in (
+            ("fifo", 0, 10, 0),
+            ("age_aware_fifo", 1, 10, 0),
+            ("priority", 2, 11, 1),
+        ):
+            second_id = 11 if first_id == 10 else 10
+            rows = [
+                row("accept", 1, 10, 0, 0, 0, 1, policy_id,
+                    accepted_cycle=1),
+                row("accept", 2, 11, 3, 1, 1, 2, policy_id,
+                    accepted_cycle=2),
+                row(
+                    "select", 3, first_id, 0 if first_id == 10 else 3,
+                    first_index, 2, 1, policy_id,
+                    accepted_cycle=1 if first_id == 10 else 2,
+                ),
+                row(
+                    "select", 4, second_id, 3 if second_id == 11 else 0,
+                    0, 1, 0, policy_id,
+                    accepted_cycle=2 if second_id == 11 else 1,
+                ),
+            ]
+            with self.subTest(policy=policy):
+                result = _validate_queue(
+                    rows,
+                    epoch=1,
+                    topology="direct",
+                    bursts=None,
+                )
+                report = {
+                    "measured_queue_contention_selections": result[3],
+                    "measured_queue_distinct_priority_contention_selections":
+                    result[4],
+                    "measured_queue_policy_id": result[5],
+                }
+                self.assertTrue(validate_qp_factor(report, policy)["valid"])
+                changed = [dict(item) for item in rows]
+                changed[2]["index"] = 1 - first_index
+                with self.assertRaisesRegex(
+                    ValueError, "provider selection"
+                ):
+                    _validate_queue(
+                        changed,
+                        epoch=1,
+                        topology="direct",
+                        bursts=None,
+                    )
+
+        with self.assertRaisesRegex(ValueError, "lacks a measured"):
+            validate_qp_factor(
+                {
+                    "measured_queue_contention_selections": 0,
+                    "measured_queue_distinct_priority_contention_selections":
+                    0,
+                    "measured_queue_policy_id": 0,
+                },
+                "fifo",
+            )
+        with self.assertRaisesRegex(ValueError, "distinct-priority"):
+            validate_qp_factor(
+                {
+                    "measured_queue_contention_selections": 1,
+                    "measured_queue_distinct_priority_contention_selections":
+                    0,
+                    "measured_queue_policy_id": 2,
+                },
+                "priority",
+            )
 
 
 if __name__ == "__main__":
