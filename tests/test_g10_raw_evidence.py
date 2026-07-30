@@ -14,6 +14,7 @@ from varp.g10_raw_evidence import (
     _validate_prefetch,
     _validate_queue,
     validate_mapping_factor,
+    validate_c_factor,
     validate_qd_factor,
     validate_r_factor,
     validate_raw_evidence,
@@ -362,6 +363,10 @@ class G10RawEvidenceTests(unittest.TestCase):
         self.assertTrue(report["valid"])
         self.assertEqual(report["measured_requests"], 1)
         self.assertEqual(report["measured_native_transactions"], 2)
+        self.assertEqual(report["measured_channel_transactions"], [2])
+        self.assertTrue(validate_c_factor(report, 1)["valid"])
+        with self.assertRaisesRegex(ValueError, "identity"):
+            validate_c_factor(report, 2)
         self.assertEqual(report["measured_dram_events"], 6)
         self.assertEqual(report["measured_queue_events"], 2)
         self.assertEqual(report["measured_queue_peak_occupancy"], 1)
@@ -500,6 +505,40 @@ class G10RawEvidenceTests(unittest.TestCase):
                             "normalized_profile_sha256": "0" * 64,
                         },
                         rate,
+                    )
+
+    def test_channel_factor_requires_every_direct_channel(self) -> None:
+        for channels in (1, 2, 4):
+            with self.subTest(channels=channels):
+                counts = [index + 1 for index in range(channels)]
+                report = {
+                    "topology": "direct",
+                    "channels": channels,
+                    "measured_channel_transactions": counts,
+                    "measured_channel_schedules": counts,
+                }
+                self.assertTrue(
+                    validate_c_factor(report, channels)["valid"]
+                )
+                with self.assertRaisesRegex(ValueError, "coverage"):
+                    validate_c_factor(
+                        {
+                            **report,
+                            "measured_channel_transactions": [
+                                *counts[:-1],
+                                0,
+                            ],
+                            "measured_channel_schedules": [
+                                *counts[:-1],
+                                0,
+                            ],
+                        },
+                        channels,
+                    )
+                with self.assertRaisesRegex(ValueError, "identity"):
+                    validate_c_factor(
+                        {**report, "topology": "linked"},
+                        channels,
                     )
 
     def test_registry_digest_is_pinned(self) -> None:

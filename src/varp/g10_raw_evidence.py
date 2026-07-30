@@ -1635,6 +1635,46 @@ def validate_qd_factor(
     }
 
 
+def validate_c_factor(
+    raw_report: dict[str, Any],
+    expected_channels: int,
+) -> dict[str, Any]:
+    """Fail closed unless one direct-DDR C child uses every channel."""
+
+    if isinstance(expected_channels, bool) or expected_channels not in (
+        1,
+        2,
+        4,
+    ):
+        raise ValueError("unknown G10 C level")
+    transactions = raw_report.get("measured_channel_transactions")
+    schedules = raw_report.get("measured_channel_schedules")
+    if (
+        raw_report.get("topology") != "direct"
+        or raw_report.get("channels") != expected_channels
+    ):
+        raise ValueError("G10 C topology or channel identity mismatch")
+    if (
+        not isinstance(transactions, list)
+        or not isinstance(schedules, list)
+        or len(transactions) != expected_channels
+        or schedules != transactions
+        or any(
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or value <= 0
+            for value in transactions
+        )
+    ):
+        raise ValueError("G10 C lacks active-channel transaction coverage")
+    return {
+        "schema_version": "varp.g10.c-factor-validation.v1",
+        "channels": expected_channels,
+        "measured_channel_transactions": transactions,
+        "valid": True,
+    }
+
+
 def validate_r_factor(
     project_root: Path,
     raw_report: dict[str, Any],
@@ -1897,10 +1937,26 @@ def validate_raw_evidence(
         if (evidence_root / "g07").exists()
         else None
     )
+    channel_transactions = [
+        sum(int(row["channel"]) == channel for row in mapping_rows)
+        for channel in range(backend["channels"])
+    ]
+    channel_schedules = [
+        sum(
+            row["event"] == "schedule"
+            and int(row["channel"]) == channel
+            for row in dram_rows
+        )
+        for channel in range(backend["channels"])
+    ]
+    if channel_transactions != channel_schedules:
+        raise ValueError("G10 per-channel lifecycle counts differ")
     return {
         "schema_version": "varp.g10.raw-evidence-validation.v1",
         "topology": backend["topology"],
         "channels": backend["channels"],
+        "measured_channel_transactions": channel_transactions,
+        "measured_channel_schedules": channel_schedules,
         "profile_rate_mtps": backend["profile_rate_mtps"],
         "config_sha256": backend["config_sha256"],
         "normalized_profile_sha256": backend[
