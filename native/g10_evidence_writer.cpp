@@ -1,0 +1,492 @@
+#include "g10_evidence_writer.hpp"
+
+#include <stdexcept>
+#include <string>
+
+namespace varp::g10 {
+namespace {
+
+std::ofstream open_ledger(
+    const std::filesystem::path& path,
+    const char* header) {
+  if (std::filesystem::exists(path)) {
+    throw std::invalid_argument(
+        "G10 evidence ledger already exists: " + path.string());
+  }
+  std::ofstream stream(path);
+  if (!stream) {
+    throw std::runtime_error(
+        "cannot create G10 evidence ledger: " + path.string());
+  }
+  stream << header << '\n';
+  return stream;
+}
+
+void require_stream(std::ofstream& stream) {
+  if (!stream) {
+    throw std::runtime_error("cannot write G10 evidence ledger");
+  }
+}
+
+void flush_and_require(std::ofstream& stream) {
+  stream.flush();
+  require_stream(stream);
+}
+
+}  // namespace
+
+EvidenceWriter::EvidenceWriter(const std::filesystem::path& root)
+    : warmup_(open_ledger(
+          root / "warmup_events.csv",
+          "event,time_fs,domain_cycle,epoch,request_id,sequence_id,"
+          "transport_ordinal,internal_burst_index,native_index,"
+          "address_bytes,length_bytes,channel,data_tag,run_phase")),
+      demand_(open_ledger(
+          root / "demand_ledger.csv",
+          "time_fs,main_cycle,epoch,request_id,sequence_id,"
+          "transport_ordinal,address_bytes,length_bytes,tile_id,"
+          "stream_id,burst_index,burst_count,operation,traffic_class,"
+          "flags,expected_data_tag")),
+      bursts_(open_ledger(
+          root / "burst_events.csv",
+          "time_fs,domain_cycle,epoch,request_id,sequence_id,"
+          "internal_burst_index,internal_burst_count,address_bytes,"
+          "length_bytes,operation,traffic_class,channel,rank,bank,"
+          "row,column")),
+      mappings_(open_ledger(
+          root / "mapping_events.csv",
+          "time_fs,dram_cycle,epoch,request_id,internal_burst_index,"
+          "native_index,native_count,traffic_class,"
+          "logical_line_address_bytes,dram_address_bytes,channel,"
+          "rank,bank,row,native_column")),
+      dram_(open_ledger(
+          root / "dram_events.csv",
+          "event,time_fs,dram_cycle,epoch,native_transaction_id,"
+          "request_id,internal_burst_index,native_index,traffic_class,"
+          "dram_address_bytes,channel,rank,bankgroup,bank,target_row,"
+          "open_valid,open_row,first_conflict")),
+      responses_(open_ledger(
+          root / "response_events.csv",
+          "time_fs,main_cycle,epoch,transport_ordinal,request_id,"
+          "sequence_id,address_bytes,length_bytes,data_tag,channel_id,"
+          "status,flags,error_code")),
+      consumers_(open_ledger(
+          root / "consumer_events.csv",
+          "time_fs,main_cycle,epoch,request_id,transport_ordinal,"
+          "payload_bytes,data_tag")),
+      clocks_(open_ledger(
+          root / "clock_events.csv",
+          "time_fs,domain,edge_index,epoch,run_phase")),
+      occupancies_(open_ledger(
+          root / "occupancy_events.csv",
+          "time_fs,domain,edge_index,epoch,run_phase,memory_queue,"
+          "outstanding,memory_reorder,token,prefetch_active_tiles,"
+          "prefetch_inflight_lines,prefetch_valid_lines,"
+          "prefetch_waiter_lines,credits_balanced,transport_empty")) {
+  if (!std::filesystem::is_directory(root)) {
+    throw std::invalid_argument(
+        "G10 evidence root must be an existing directory");
+  }
+}
+
+void EvidenceWriter::warmup_event(
+    const char* event,
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t epoch,
+    std::uint32_t request_id,
+    std::uint32_t sequence_id,
+    std::uint32_t transport_ordinal,
+    std::uint16_t internal_burst_index,
+    std::uint32_t native_index,
+    std::uint64_t address_bytes,
+    std::uint32_t length_bytes,
+    std::uint32_t channel,
+    std::uint64_t data_tag,
+    std::uint32_t run_phase) {
+  if (epoch != 0u) {
+    throw std::logic_error("non-warmup event entered warmup ledger");
+  }
+  warmup_ << event << ',' << time_fs << ',' << domain_cycle << ','
+          << epoch << ',' << request_id << ',' << sequence_id << ','
+          << transport_ordinal << ',' << internal_burst_index << ','
+          << native_index << ',' << address_bytes << ','
+          << length_bytes << ',' << channel << ',' << data_tag << ','
+          << run_phase << '\n';
+  require_stream(warmup_);
+}
+
+void EvidenceWriter::request_accepted(
+    std::uint64_t time_fs,
+    std::uint64_t main_cycle,
+    std::uint32_t epoch,
+    std::uint32_t run_phase,
+    std::uint32_t transport_ordinal,
+    const varp::contract::Request& request,
+    std::uint64_t expected_data_tag) {
+  if (!varp::contract::valid(request) ||
+      !accepted_demands_
+           .emplace(
+               request.request_id,
+               AcceptedDemand{
+                   epoch,
+                   transport_ordinal,
+                   request,
+                   expected_data_tag})
+           .second) {
+    throw std::logic_error(
+        "duplicate or invalid G10 demand acceptance evidence");
+  }
+  if (epoch == 0u) {
+    warmup_event(
+        "request_accept",
+        time_fs,
+        main_cycle,
+        epoch,
+        request.request_id,
+        request.sequence_id,
+        transport_ordinal,
+        request.burst_index,
+        0u,
+        request.address_bytes,
+        request.length_bytes,
+        0u,
+        expected_data_tag,
+        run_phase);
+    return;
+  }
+  if (epoch != 1u) {
+    throw std::logic_error("G10 demand acceptance epoch is invalid");
+  }
+  demand_ << time_fs << ',' << main_cycle << ',' << epoch << ','
+          << request.request_id << ',' << request.sequence_id << ','
+          << transport_ordinal << ',' << request.address_bytes << ','
+          << request.length_bytes << ',' << request.tile_id << ','
+          << request.stream_id << ',' << request.burst_index << ','
+          << request.burst_count << ','
+          << static_cast<unsigned>(request.operation) << ','
+          << static_cast<unsigned>(request.traffic_class) << ','
+          << static_cast<unsigned>(request.flags) << ','
+          << expected_data_tag << '\n';
+  require_stream(demand_);
+  ++measured_accepted_;
+}
+
+void EvidenceWriter::command_selected(
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t run_phase,
+    const varp::g06::CommandSnapshot& command) {
+  const auto request = varp::contract::unpack_request(command.request);
+  if (command.epoch == 0u) {
+    warmup_event(
+        "burst_command",
+        time_fs,
+        domain_cycle,
+        command.epoch,
+        command.request_id,
+        request.sequence_id,
+        0u,
+        command.internal_burst_index,
+        0u,
+        command.address_bytes,
+        command.length_bytes,
+        command.channel,
+        0u,
+        run_phase);
+    return;
+  }
+  if (command.epoch != 1u) {
+    throw std::logic_error("G10 command evidence epoch is invalid");
+  }
+  bursts_ << time_fs << ',' << domain_cycle << ',' << command.epoch
+          << ',' << command.request_id << ',' << request.sequence_id
+          << ',' << command.internal_burst_index << ','
+          << command.internal_burst_count << ',' << command.address_bytes
+          << ',' << command.length_bytes << ','
+          << static_cast<unsigned>(command.operation) << ','
+          << static_cast<unsigned>(command.traffic_class) << ','
+          << command.channel << ',' << command.rank << ',' << command.bank
+          << ',' << command.row << ',' << command.column << '\n';
+  require_stream(bursts_);
+}
+
+void EvidenceWriter::native_issued(
+    std::uint64_t time_fs,
+    std::uint64_t dram_cycle,
+    std::uint32_t run_phase,
+    std::uint8_t traffic_class,
+    const varp::g06::NativeIdentity& identity,
+    const varp::g06::DramCoordinate& coordinate) {
+  if (!native_live_
+           .emplace(
+               identity.issue_serial,
+               LiveNative{identity, traffic_class})
+           .second) {
+    throw std::logic_error("duplicate G10 native issue evidence");
+  }
+  if (identity.epoch == 0u) {
+    warmup_event(
+        "dram_issue",
+        time_fs,
+        dram_cycle,
+        identity.epoch,
+        identity.request_id,
+        0u,
+        0u,
+        identity.internal_burst_index,
+        identity.native_index,
+        identity.dram_address_bytes,
+        identity.useful_bytes,
+        identity.channel,
+        0u,
+        run_phase);
+  } else if (identity.epoch == 1u) {
+    mappings_ << time_fs << ',' << dram_cycle << ',' << identity.epoch
+              << ',' << identity.request_id << ','
+              << identity.internal_burst_index << ','
+              << identity.native_index << ',' << identity.native_count
+              << ',' << static_cast<unsigned>(traffic_class) << ','
+              << identity.logical_line_address_bytes << ','
+              << identity.dram_address_bytes << ',' << coordinate.channel
+              << ',' << coordinate.rank << ',' << coordinate.bank << ','
+              << coordinate.row << ',' << coordinate.native_column
+              << '\n';
+    dram_ << "issue," << time_fs << ',' << dram_cycle << ','
+          << identity.epoch << ',' << identity.issue_serial << ','
+          << identity.request_id << ',' << identity.internal_burst_index
+          << ',' << identity.native_index << ','
+          << static_cast<unsigned>(traffic_class) << ','
+          << identity.dram_address_bytes << ',' << identity.channel
+          << ",-1,-1,-1,-1,0,-1,0\n";
+    require_stream(mappings_);
+    require_stream(dram_);
+  } else {
+    throw std::logic_error("G10 native issue epoch is invalid");
+  }
+  ++native_issued_;
+}
+
+void EvidenceWriter::scheduler_selected(
+    std::uint64_t time_fs,
+    std::uint64_t dram_cycle,
+    std::uint32_t run_phase,
+    const dramsim3::SchedulerEvent& event,
+    const varp::g06::NativeIdentity& identity) {
+  const auto found = native_live_.find(event.native_transaction_id);
+  if (found == native_live_.end() ||
+      found->second.identity.issue_serial != identity.issue_serial ||
+      found->second.traffic_class != event.traffic_class) {
+    throw std::logic_error(
+        "G10 scheduler evidence lacks a live native issue");
+  }
+  if (identity.epoch == 0u) {
+    warmup_event(
+        "dram_schedule",
+        time_fs,
+        dram_cycle,
+        identity.epoch,
+        identity.request_id,
+        0u,
+        0u,
+        identity.internal_burst_index,
+        identity.native_index,
+        identity.dram_address_bytes,
+        identity.useful_bytes,
+        identity.channel,
+        0u,
+        run_phase);
+  } else if (identity.epoch == 1u) {
+    dram_ << "schedule," << time_fs << ',' << dram_cycle << ','
+          << identity.epoch << ',' << event.native_transaction_id << ','
+          << identity.request_id << ',' << identity.internal_burst_index
+          << ',' << identity.native_index << ','
+          << static_cast<unsigned>(event.traffic_class) << ','
+          << identity.dram_address_bytes << ',' << event.channel << ','
+          << event.rank << ',' << event.bankgroup << ',' << event.bank
+          << ',' << event.target_row << ','
+          << (event.open_valid ? 1 : 0) << ',' << event.open_row << ','
+          << (event.first_conflict ? 1 : 0) << '\n';
+    require_stream(dram_);
+  } else {
+    throw std::logic_error("G10 scheduler evidence epoch is invalid");
+  }
+  ++native_scheduled_;
+}
+
+void EvidenceWriter::native_callback(
+    std::uint64_t time_fs,
+    std::uint64_t dram_cycle,
+    std::uint32_t run_phase,
+    const varp::g06::NativeIdentity& identity) {
+  const auto found = native_live_.find(identity.issue_serial);
+  if (found == native_live_.end()) {
+    throw std::logic_error(
+        "G10 callback evidence lacks a live native issue");
+  }
+  if (identity.epoch == 0u) {
+    warmup_event(
+        "dram_callback",
+        time_fs,
+        dram_cycle,
+        identity.epoch,
+        identity.request_id,
+        0u,
+        0u,
+        identity.internal_burst_index,
+        identity.native_index,
+        identity.dram_address_bytes,
+        identity.useful_bytes,
+        identity.channel,
+        0u,
+        run_phase);
+  } else if (identity.epoch == 1u) {
+    const auto traffic_class = found->second.traffic_class;
+    dram_ << "callback," << time_fs << ',' << dram_cycle << ','
+          << identity.epoch << ',' << identity.issue_serial << ','
+          << identity.request_id << ',' << identity.internal_burst_index
+          << ',' << identity.native_index << ','
+          << static_cast<unsigned>(traffic_class) << ','
+          << identity.dram_address_bytes << ',' << identity.channel
+          << ",-1,-1,-1,-1,0,-1,0\n";
+    require_stream(dram_);
+  } else {
+    throw std::logic_error("G10 callback evidence epoch is invalid");
+  }
+  native_live_.erase(found);
+  ++native_callbacks_;
+}
+
+void EvidenceWriter::terminal(
+    std::uint64_t time_fs,
+    std::uint64_t main_cycle,
+    std::uint32_t epoch,
+    std::uint32_t run_phase,
+    std::uint32_t transport_ordinal,
+    const varp::contract::Response& response) {
+  const auto found = accepted_demands_.find(response.request_id);
+  if (found == accepted_demands_.end() ||
+      found->second.epoch != epoch ||
+      found->second.transport_ordinal != transport_ordinal ||
+      response.data_tag != found->second.expected_data_tag) {
+    throw std::logic_error(
+        "G10 terminal evidence lacks its accepted demand");
+  }
+  if (epoch == 0u) {
+    warmup_event(
+        "terminal",
+        time_fs,
+        main_cycle,
+        epoch,
+        response.request_id,
+        response.sequence_id,
+        transport_ordinal,
+        0u,
+        0u,
+        response.address_bytes,
+        response.length_bytes,
+        response.channel_id,
+        response.data_tag,
+        run_phase);
+  } else if (epoch == 1u) {
+    responses_ << time_fs << ',' << main_cycle << ',' << epoch << ','
+               << transport_ordinal << ',' << response.request_id << ','
+               << response.sequence_id << ',' << response.address_bytes
+               << ',' << response.length_bytes << ',' << response.data_tag
+               << ',' << static_cast<unsigned>(response.channel_id) << ','
+               << static_cast<unsigned>(response.status) << ','
+               << static_cast<unsigned>(response.flags) << ','
+               << static_cast<unsigned>(response.error_code) << '\n';
+    require_stream(responses_);
+    consumers_ << time_fs << ',' << main_cycle << ',' << epoch << ','
+               << response.request_id << ',' << transport_ordinal << ','
+               << response.length_bytes << ',' << response.data_tag << '\n';
+    require_stream(consumers_);
+    ++measured_terminal_;
+  } else {
+    throw std::logic_error("G10 terminal evidence epoch is invalid");
+  }
+  accepted_demands_.erase(found);
+}
+
+void EvidenceWriter::clock_edge(
+    std::uint64_t time_fs,
+    const char* domain,
+    std::uint64_t edge_index,
+    std::uint32_t epoch,
+    std::uint32_t run_phase) {
+  if (epoch == 0u) {
+    const auto event = std::string("clock_") + domain;
+    warmup_event(
+        event.c_str(),
+        time_fs,
+        edge_index,
+        epoch,
+        0u,
+        0u,
+        0u,
+        0u,
+        0u,
+        0u,
+        0u,
+        0u,
+        0u,
+        run_phase);
+    return;
+  }
+  if (epoch != 1u) {
+    throw std::logic_error("G10 clock evidence epoch is invalid");
+  }
+  clocks_ << time_fs << ',' << domain << ',' << edge_index << ','
+          << epoch << ',' << run_phase << '\n';
+  require_stream(clocks_);
+}
+
+void EvidenceWriter::occupancy(
+    std::uint64_t time_fs,
+    const char* domain,
+    std::uint64_t edge_index,
+    std::uint32_t epoch,
+    std::uint32_t run_phase,
+    const OccupancySnapshot& snapshot) {
+  if (epoch == 0u) {
+    return;
+  }
+  if (epoch != 1u) {
+    throw std::logic_error("G10 occupancy evidence epoch is invalid");
+  }
+  occupancies_ << time_fs << ',' << domain << ',' << edge_index << ','
+               << epoch << ',' << run_phase << ','
+               << snapshot.memory_queue << ','
+               << snapshot.outstanding << ',' << snapshot.memory_reorder
+               << ',' << snapshot.token << ','
+               << snapshot.prefetch_active_tiles << ','
+               << snapshot.prefetch_inflight_lines << ','
+               << snapshot.prefetch_valid_lines << ','
+               << snapshot.prefetch_waiter_lines << ','
+               << (snapshot.credits_balanced ? 1 : 0) << ','
+               << (snapshot.transport_empty ? 1 : 0) << '\n';
+  require_stream(occupancies_);
+}
+
+void EvidenceWriter::require_conserved(
+    std::uint64_t expected_measured_requests) {
+  flush_and_require(warmup_);
+  flush_and_require(demand_);
+  flush_and_require(bursts_);
+  flush_and_require(mappings_);
+  flush_and_require(dram_);
+  flush_and_require(responses_);
+  flush_and_require(consumers_);
+  flush_and_require(clocks_);
+  flush_and_require(occupancies_);
+  if (!accepted_demands_.empty() || !native_live_.empty() ||
+      measured_accepted_ != expected_measured_requests ||
+      measured_terminal_ != expected_measured_requests ||
+      native_issued_ == 0u || native_issued_ != native_scheduled_ ||
+      native_issued_ != native_callbacks_) {
+    throw std::logic_error("G10 raw evidence conservation failed");
+  }
+}
+
+}  // namespace varp::g10

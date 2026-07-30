@@ -56,6 +56,30 @@ if(TARGET dramsim3 AND VARP_G10_DRAMSIM_INSTRUMENTATION)
       varp_g10_dramsim_instrumentation_test
       "${CMAKE_SOURCE_DIR}/configs/dram/g10_ddr3l_4gb_x8_1600.ini"
   )
+
+  add_executable(
+    varp_g10_evidence_writer_test
+    native/g10_evidence_writer.cpp
+    native/g10_evidence_writer_test.cpp
+  )
+  target_include_directories(
+    varp_g10_evidence_writer_test PRIVATE
+    "${CMAKE_SOURCE_DIR}/native"
+    "${DRAMSIM3_ROOT}/src"
+    "${DRAMSIM3_ROOT}/ext/headers"
+    "${DRAMSIM3_ROOT}/ext/fmt/include"
+  )
+  target_compile_options(
+    varp_g10_evidence_writer_test PRIVATE
+    -Wall -Wextra -Wpedantic -Werror
+  )
+  target_link_libraries(
+    varp_g10_evidence_writer_test PRIVATE dramsim3
+  )
+  add_test(
+    NAME varp_g10_evidence_writer_test
+    COMMAND varp_g10_evidence_writer_test
+  )
 endif()
 
 set(G10_RTL_SOURCE "" CACHE FILEPATH "Generated G10CosimTop Verilog")
@@ -95,6 +119,7 @@ if(G10_RTL_SOURCE)
     varp_g10_cosim
     native/g06_adapter.cpp
     native/g10_adapter.cpp
+    native/g10_evidence_writer.cpp
     native/g10_workload.cpp
     native/g10_manager_core.cpp
     native/g10_cosim.cpp

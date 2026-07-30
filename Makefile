@@ -109,8 +109,8 @@ g06-adapter:
 
 g10-native-adapter:
 	$(CMAKE) -S . -B build/g10-native-adapter -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=$(CURDIR)/build/deps/DRAMsim3-g10 -DVARP_G10_DRAMSIM_INSTRUMENTATION=ON -DTHERMAL=OFF -DCMD_TRACE=OFF -DADDR_TRACE=OFF
-	$(CMAKE) --build build/g10-native-adapter --target varp_g10_adapter_test varp_g10_workload_test varp_g10_manager_core_test varp_g10_dramsim_instrumentation_test
-	$(CTEST) --test-dir build/g10-native-adapter -R 'varp_g10_(adapter|workload|manager_core|dramsim_instrumentation)_test' --output-on-failure
+	$(CMAKE) --build build/g10-native-adapter --target varp_g10_adapter_test varp_g10_workload_test varp_g10_manager_core_test varp_g10_dramsim_instrumentation_test varp_g10_evidence_writer_test
+	$(CTEST) --test-dir build/g10-native-adapter -R 'varp_g10_(adapter|workload|manager_core|dramsim_instrumentation|evidence_writer)_test' --output-on-failure
 
 g06:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g06 run --run-id $(G06_RUN_ID)

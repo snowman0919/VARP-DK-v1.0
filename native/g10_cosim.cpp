@@ -1,5 +1,6 @@
 #include "g06_adapter.hpp"
 #include "g10_adapter.hpp"
+#include "g10_evidence_writer.hpp"
 #include "g10_manager_core.hpp"
 
 #if defined(__GNUC__)
@@ -68,6 +69,7 @@ constexpr std::uint64_t kDefaultDeadlockFs = 5'000'000'000ull;
 
 struct Options {
   std::filesystem::path config;
+  std::filesystem::path evidence_dir;
   std::filesystem::path output_dir;
   std::filesystem::path summary;
   std::uint32_t profile_rate{};
@@ -143,6 +145,8 @@ Options parse_options(int argc, char** argv) {
     };
     if (argument == "--config") {
       result.config = value("--config");
+    } else if (argument == "--evidence-dir") {
+      result.evidence_dir = value("--evidence-dir");
     } else if (argument == "--profile-rate") {
       result.profile_rate =
           parse_u32(value("--profile-rate"), "--profile-rate");
@@ -197,12 +201,14 @@ Options parse_options(int argc, char** argv) {
       throw std::invalid_argument("unknown argument: " + argument);
     }
   }
-  if (result.config.empty() || result.output_dir.empty() ||
+  if (result.config.empty() || result.evidence_dir.empty() ||
+      result.output_dir.empty() ||
       result.summary.empty() || result.profile_rate == 0u ||
       result.config_sha256.empty()) {
     throw std::invalid_argument(
         "usage: varp_g10_cosim --config INI --output-dir DIR "
-        "--summary JSON --profile-rate MTPS --config-sha256 HEX "
+        "--evidence-dir DIR --summary JSON --profile-rate MTPS "
+        "--config-sha256 HEX "
         "--workload NAME --seed N and all period/phase options");
   }
   const bool all_schedule_fields_supplied =
@@ -392,6 +398,9 @@ class Simulation {
         model_(std::make_unique<VG10CosimTop>(context_.get())) {
     initialize_ports();
     validate_paths();
+    evidence_ =
+        std::make_unique<varp::g10::EvidenceWriter>(
+            options_.evidence_dir);
     validate_locked_profile();
     memory_ = std::make_unique<dramsim3::MemorySystem>(
         options_.config.string(),
@@ -447,8 +456,10 @@ class Simulation {
         throw std::runtime_error("G10 simulation timeout");
       }
       bool progress = false;
+      const bool edges_enabled = reset_released_;
+      const bool dram_due = time_fs_ == next_dram_fs;
 
-      if (time_fs_ == next_dram_fs) {
+      if (dram_due) {
         progress |= issue_dram_transactions();
         callbacks_.begin_edge(dram_cycles_);
         memory_->ClockTick();
@@ -467,6 +478,7 @@ class Simulation {
       const bool link_due = time_fs_ == link.next_edge_fs;
       const bool memory_due = time_fs_ == memory.next_edge_fs;
       const bool main_rising = main_due && !main.high;
+      const bool link_rising = link_due && !link.high;
       const bool memory_rising = memory_due && !memory.high;
       const bool command_rising = kLinked ? memory_rising : main_rising;
 
@@ -523,6 +535,10 @@ class Simulation {
         model_->io_memoryReset = 0u;
         model_->io_consumerEnable = 1u;
         manager_.start();
+        main_reset_baseline_ = main.rising_cycles;
+        link_reset_baseline_ = link.rising_cycles;
+        memory_reset_baseline_ = memory.rising_cycles;
+        dram_reset_baseline_ = dram_cycles_;
         reset_released_ = true;
         last_progress_fs = time_fs_;
         progress = true;
@@ -532,6 +548,15 @@ class Simulation {
         if (!held) {
           throw std::logic_error("RTL accepted without a manager offer");
         }
+        evidence_->request_accepted(
+            time_fs_,
+            active_edge_index(
+                main.rising_cycles, main_reset_baseline_, "main"),
+            model_->io_currentEpoch,
+            phase_value(),
+            held->transport_ordinal,
+            *accepted_request,
+            held->expected_data_tag);
         manager_.accept_offer(
             model_->io_currentEpoch,
             held->transport_ordinal,
@@ -539,6 +564,17 @@ class Simulation {
         progress = true;
       }
       if (command) {
+        evidence_->command_selected(
+            time_fs_,
+            kLinked
+                ? active_edge_index(
+                      memory.rising_cycles,
+                      memory_reset_baseline_,
+                      "memory")
+                : active_edge_index(
+                      main.rising_cycles, main_reset_baseline_, "main"),
+            phase_value(),
+            *command);
         accept_command(*command);
         progress = true;
       }
@@ -556,9 +592,86 @@ class Simulation {
           throw std::logic_error(
               "G10 terminal sideband semantics mismatch");
         }
+        evidence_->terminal(
+            time_fs_,
+            active_edge_index(
+                main.rising_cycles, main_reset_baseline_, "main"),
+            response_epoch,
+            phase_value(),
+            response_ordinal,
+            *response);
         manager_.terminal(
             response_epoch, response_ordinal, *response);
         progress = true;
+      }
+
+      if (edges_enabled) {
+        const auto phase = manager_.phase();
+        const auto evidence_epoch =
+            phase <= RunPhase::kWarmupBoundary ? 0u : 1u;
+        const auto phase_value = static_cast<std::uint32_t>(phase);
+        const varp::g10::OccupancySnapshot occupancy{
+            model_->io_memoryQueueOccupancy,
+            model_->io_outstandingOccupancy,
+            model_->io_memoryReorderOccupancy,
+            model_->io_tokenOccupancy,
+            model_->io_prefetchActiveTiles,
+            model_->io_prefetchInFlightLines,
+            model_->io_prefetchValidLines,
+            model_->io_prefetchWaiterLines,
+            model_->io_creditsBalanced != 0u,
+            model_->io_transportEmpty != 0u};
+        if (main_rising) {
+          const auto edge_index = active_edge_index(
+              main.rising_cycles, main_reset_baseline_, "main");
+          evidence_->clock_edge(
+              time_fs_,
+              "main",
+              edge_index,
+              evidence_epoch,
+              phase_value);
+          evidence_->occupancy(
+              time_fs_,
+              "main",
+              edge_index,
+              evidence_epoch,
+              phase_value,
+              occupancy);
+        }
+        if (link_rising) {
+          evidence_->clock_edge(
+              time_fs_,
+              "link",
+              active_edge_index(
+                  link.rising_cycles, link_reset_baseline_, "link"),
+              evidence_epoch,
+              phase_value);
+        }
+        if (memory_rising) {
+          const auto edge_index = active_edge_index(
+              memory.rising_cycles, memory_reset_baseline_, "memory");
+          evidence_->clock_edge(
+              time_fs_,
+              "memory",
+              edge_index,
+              evidence_epoch,
+              phase_value);
+          evidence_->occupancy(
+              time_fs_,
+              "memory",
+              edge_index,
+              evidence_epoch,
+              phase_value,
+              occupancy);
+        }
+        if (dram_due) {
+          evidence_->clock_edge(
+              time_fs_,
+              "dram",
+              active_dram_edge_index(),
+              evidence_epoch,
+              phase_value);
+        }
       }
 
       progress |= advance_phase();
@@ -622,7 +735,14 @@ class Simulation {
       throw std::logic_error(
           "G10 scheduler instrumentation is not conserved");
     }
+    scheduler_warmup_.flush();
+    scheduler_measured_.flush();
+    if (!scheduler_warmup_ || !scheduler_measured_) {
+      throw std::runtime_error(
+          "cannot flush G10 scheduler instrumentation ledgers");
+    }
     validate_scheduler_against_command_traces();
+    evidence_->require_conserved(manager_.measured_terminal());
     require_rtl_clean();
     memory_->PrintStats();
     model_->final();
@@ -631,6 +751,38 @@ class Simulation {
   }
 
  private:
+  static std::uint64_t active_edge_index(
+      std::uint64_t rising_cycles,
+      std::uint64_t reset_baseline,
+      const char* domain) {
+    if (rising_cycles <= reset_baseline) {
+      throw std::logic_error(
+          std::string("G10 ") + domain +
+          " event lacks an active rising edge");
+    }
+    return rising_cycles - reset_baseline - 1u;
+  }
+
+  std::uint64_t active_dram_cycle() const {
+    if (!reset_released_ || dram_cycles_ < dram_reset_baseline_) {
+      throw std::logic_error(
+          "G10 DRAM event precedes the active clock interval");
+    }
+    return dram_cycles_ - dram_reset_baseline_;
+  }
+
+  std::uint64_t active_dram_edge_index() const {
+    if (!reset_released_ || dram_cycles_ <= dram_reset_baseline_) {
+      throw std::logic_error(
+          "G10 DRAM clock lacks an active edge");
+    }
+    return dram_cycles_ - dram_reset_baseline_ - 1u;
+  }
+
+  std::uint32_t phase_value() const {
+    return static_cast<std::uint32_t>(manager_.phase());
+  }
+
   void validate_paths() const {
     if (!std::filesystem::is_regular_file(options_.config)) {
       throw std::invalid_argument("G10 DRAM INI does not exist");
@@ -639,6 +791,10 @@ class Simulation {
         !std::filesystem::is_empty(options_.output_dir)) {
       throw std::invalid_argument(
           "G10 DRAM output directory must exist and be empty");
+    }
+    if (!std::filesystem::is_directory(options_.evidence_dir)) {
+      throw std::invalid_argument(
+          "G10 evidence directory must exist");
     }
     if (!options_.summary.parent_path().empty()) {
       std::filesystem::create_directories(
@@ -806,6 +962,12 @@ class Simulation {
           "cannot write G10 scheduler instrumentation ledger");
     }
     ++scheduler_event_count_;
+    evidence_->scheduler_selected(
+        time_fs_,
+        active_dram_cycle(),
+        phase_value(),
+        event,
+        expected.identity);
     scheduler_audit_events_.push_back(event);
     scheduler_expectations_.erase(found);
   }
@@ -1086,6 +1248,13 @@ class Simulation {
         throw std::logic_error(
             "G10 duplicate scheduler instrumentation identity");
       }
+      evidence_->native_issued(
+          time_fs_,
+          active_dram_cycle(),
+          phase_value(),
+          pending.command.traffic_class,
+          identity,
+          pending.transaction.coordinate);
       if (!memory_->AddInstrumentedTransaction(
               address,
               is_write,
@@ -1102,6 +1271,8 @@ class Simulation {
   }
 
   void accept_callback(const NativeIdentity& identity) {
+    evidence_->native_callback(
+        time_fs_, active_dram_cycle(), phase_value(), identity);
     auto completion = aggregator_.record(identity);
     if (!completion) {
       return;
@@ -1282,6 +1453,10 @@ class Simulation {
            << "  \"link_cycles\": " << link_cycles << ",\n"
            << "  \"memory_cycles\": " << memory_cycles << "\n"
            << "}\n";
+    stream.flush();
+    if (!stream) {
+      throw std::runtime_error("cannot flush G10 summary");
+    }
   }
 
   Options options_;
@@ -1297,10 +1472,15 @@ class Simulation {
   std::deque<CompletionEnvelope> completion_queue_;
   std::unique_ptr<VerilatedContext> context_;
   std::unique_ptr<VG10CosimTop> model_;
+  std::unique_ptr<varp::g10::EvidenceWriter> evidence_;
   std::unique_ptr<dramsim3::MemorySystem> memory_;
   std::uint64_t time_fs_{};
   std::uint64_t dram_period_fs_{};
   std::uint64_t dram_cycles_{};
+  std::uint64_t main_reset_baseline_{};
+  std::uint64_t link_reset_baseline_{};
+  std::uint64_t memory_reset_baseline_{};
+  std::uint64_t dram_reset_baseline_{};
   std::uint64_t warmup_boundary_dram_cycle_{};
   std::uint64_t scheduler_event_count_{};
   std::uint64_t scheduler_warmup_count_{};
