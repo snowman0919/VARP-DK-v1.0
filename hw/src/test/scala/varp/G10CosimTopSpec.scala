@@ -34,7 +34,9 @@ class G10CosimTopSpec extends AnyFunSuite {
       Files.readString(Paths.get(target, "G10DirectCosimTop.v"))
     assert(!verilog.contains("G05CdcTransport"))
     assert(!verilog.contains("ChipLinkEndpoint"))
-    assert(verilog.contains("structuralLinkBypass"))
+    assert(
+      verilog.contains("assign io_structuralLinkBypass = 1'b1;")
+    )
   }
 
   test("linked G10 top consumes non-default matrix parameters") {
@@ -288,6 +290,10 @@ class G10CosimTopSpec extends AnyFunSuite {
     assert(directVerilog.contains("io_linkClock"))
     assert(directVerilog.contains("io_memoryClock"))
     assert(directVerilog.contains("io_prefetchDrain"))
+    assert(directVerilog.contains("io_prefetchValidLines"))
+    assert(directVerilog.contains("io_creditsBalanced"))
+    assert(directVerilog.contains("io_transportEmpty"))
+    assert(directVerilog.contains("io_memoryReorderOccupancy"))
     assert(!directVerilog.contains("PacketCreditLink"))
 
     val linkedTarget = "build/g10-unified-linked-spec"
@@ -318,6 +324,16 @@ class G10CosimTopSpec extends AnyFunSuite {
       Files.readString(Paths.get(linkedTarget, "G10CosimTop.v"))
     assert(linkedVerilog.contains("module G10CosimTop"))
     assert(linkedVerilog.contains("PrefetchTileBuffer"))
+    assert(
+      linkedVerilog.contains(
+        "assign io_structuralLinkBypass = 1'b0;"
+      )
+    )
     assert(linkedVerilog.contains("io_prefetchDrainDone"))
+    assert(linkedVerilog.contains("io_prefetchInFlightLines"))
+    assert(linkedVerilog.contains("io_prefetchWaiterLines"))
+    assert(linkedVerilog.contains("io_creditsBalanced"))
+    assert(linkedVerilog.contains("io_transportEmpty"))
+    assert(linkedVerilog.contains("io_memoryReorderOccupancy"))
   }
 }

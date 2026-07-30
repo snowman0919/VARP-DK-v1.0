@@ -1006,6 +1006,14 @@ class ChipLinkSpec extends AnyFunSuite {
         sleep(1)
         assert(dut.io.duplicates.toBigInt == 1)
         assert(dut.io.oldEpochPackets.toBigInt == 1)
+
+        dut.io.currentEpoch #= 8
+        dut.clockDomain.waitSampling(2)
+        push(0, epoch = 8)
+        sleep(1)
+        assert(dut.io.packetOut.valid.toBoolean)
+        assert(dut.io.packetOut.payload.epoch.toBigInt == 8)
+        assert(dut.io.packetOut.payload.transportOrdinal.toBigInt == 0)
       }
 
     SimConfig.withVerilator
@@ -1072,6 +1080,41 @@ class ChipLinkSpec extends AnyFunSuite {
         sleep(1)
         assert(dut.io.release.valid.toBoolean)
         assert(dut.io.release.payload.transportOrdinal.toBigInt == 1)
+        dut.clockDomain.waitSampling()
+        sleep(1)
+        assert(dut.io.occupancy.toBigInt == 0)
+
+        dut.io.currentEpoch #= 10
+        dut.clockDomain.waitSampling(2)
+        val restarted = packedRequest(23, 33, 0x5000, 32)
+        drivePacket(
+          dut.io.reserve.payload,
+          restarted,
+          10,
+          0,
+          0,
+          crcBad = false,
+          wireBytes = 40
+        )
+        dut.io.reserve.valid #= true
+        dut.clockDomain.waitSampling()
+        dut.io.reserve.valid #= false
+        drivePacket(
+          dut.io.response.payload,
+          restarted,
+          10,
+          0,
+          32,
+          crcBad = false,
+          wireBytes = 72
+        )
+        dut.io.response.valid #= true
+        dut.clockDomain.waitSampling()
+        dut.io.response.valid #= false
+        sleep(1)
+        assert(dut.io.release.valid.toBoolean)
+        assert(dut.io.release.payload.epoch.toBigInt == 10)
+        assert(dut.io.release.payload.transportOrdinal.toBigInt == 0)
       }
   }
 

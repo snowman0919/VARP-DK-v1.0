@@ -545,6 +545,10 @@ class G10BufferedMemoryFpgaPipeline(
   io.prefetchNoSlot := buffer.io.prefetchNoSlot
   io.prefetchIdExhausted := buffer.io.prefetchIdExhausted
   io.prefetchPeakTiles := buffer.io.peakTiles
+  io.prefetchActiveTiles := buffer.io.activeTiles
+  io.prefetchInFlightLines := buffer.io.inFlightLines
+  io.prefetchValidLines := buffer.io.validLines
+  io.prefetchWaiterLines := buffer.io.waiterLines
   val adapterErrors = Reg(UInt(32 bits)) init (0)
   when(physical.fire && unknownPrefetchCallback) {
     adapterErrors := adapterErrors + 1

@@ -111,6 +111,7 @@ class G06CosimTop(
     val measurementComplete = out Bool ()
     val ordinalExhausted = out Bool ()
     val elaboratedChannels = out UInt (3 bits)
+    val structuralLinkBypass = out Bool ()
     val acceptedRequests = out UInt (32 bits)
     val parentRequestsIssued = out UInt (32 bits)
     val internalBurstsIssued = out UInt (32 bits)
@@ -124,6 +125,8 @@ class G06CosimTop(
     val outstandingOccupancy =
       out UInt (reorderOccupancyWidth bits)
     val memoryIngressOccupancy =
+      out UInt (reorderOccupancyWidth bits)
+    val memoryReorderOccupancy =
       out UInt (reorderOccupancyWidth bits)
     val tokenOccupancy = out UInt (tokenOccupancyWidth bits)
     val tokenPeakOccupancy = out UInt (tokenOccupancyWidth bits)
@@ -188,6 +191,12 @@ class G06CosimTop(
     val prefetchIdExhausted = out UInt (32 bits)
     val prefetchPeakTiles = out UInt (2 bits)
     val prefetchErrors = out UInt (32 bits)
+    val prefetchActiveTiles = out UInt (2 bits)
+    val prefetchInFlightLines = out UInt (7 bits)
+    val prefetchValidLines = out UInt (7 bits)
+    val prefetchWaiterLines = out UInt (7 bits)
+    val creditsBalanced = out Bool ()
+    val transportEmpty = out Bool ()
   }
 
   val mainClockDomain = ClockDomain(
@@ -250,6 +259,7 @@ class G06CosimTop(
   io.measurementComplete := system.io.measurementComplete
   io.ordinalExhausted := system.io.ordinalExhausted
   io.elaboratedChannels := channels
+  io.structuralLinkBypass := False
   io.acceptedRequests := system.io.acceptedRequests
   io.parentRequestsIssued := system.io.parentRequestsIssued
   io.internalBurstsIssued := system.io.internalBurstsIssued
@@ -264,6 +274,7 @@ class G06CosimTop(
     system.io.memoryIngressReorderWaitCycles
   io.outstandingOccupancy := system.io.outstandingOccupancy
   io.memoryIngressOccupancy := system.io.memoryIngressOccupancy
+  io.memoryReorderOccupancy := system.io.memoryReorderOccupancy
   io.tokenOccupancy := system.io.tokenOccupancy
   io.tokenPeakOccupancy := system.io.tokenPeakOccupancy
   io.tokenByteOccupancy := system.io.tokenByteOccupancy
@@ -393,6 +404,12 @@ class G06CosimTop(
   io.prefetchIdExhausted := system.io.prefetchIdExhausted
   io.prefetchPeakTiles := system.io.prefetchPeakTiles
   io.prefetchErrors := system.io.prefetchErrors
+  io.prefetchActiveTiles := system.io.prefetchActiveTiles
+  io.prefetchInFlightLines := system.io.prefetchInFlightLines
+  io.prefetchValidLines := system.io.prefetchValidLines
+  io.prefetchWaiterLines := system.io.prefetchWaiterLines
+  io.creditsBalanced := system.io.creditsBalanced
+  io.transportEmpty := system.io.transportEmpty
   io.prefetchDrainDone := system.io.prefetchDrainDone
 }
 

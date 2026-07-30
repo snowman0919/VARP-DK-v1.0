@@ -411,6 +411,10 @@ class G10BufferedMemoryFpgaSpec extends AnyFunSuite {
           guard += 1
         }
         assert(guard < 300)
+        assert(dut.io.prefetchActiveTiles.toBigInt == 1)
+        assert(dut.io.prefetchInFlightLines.toBigInt == 0)
+        assert(dut.io.prefetchValidLines.toBigInt == 1)
+        assert(dut.io.prefetchWaiterLines.toBigInt == 0)
         dut.io.prefetchDrain #= true
         guard = 0
         while (!dut.io.prefetchDrainDone.toBoolean && guard < 100) {
@@ -428,6 +432,10 @@ class G10BufferedMemoryFpgaSpec extends AnyFunSuite {
               dut.io.prefetchWasted.toBigInt
         )
         assert(dut.io.prefetchErrors.toBigInt == 0)
+        assert(dut.io.prefetchActiveTiles.toBigInt == 0)
+        assert(dut.io.prefetchInFlightLines.toBigInt == 0)
+        assert(dut.io.prefetchValidLines.toBigInt == 0)
+        assert(dut.io.prefetchWaiterLines.toBigInt == 0)
         monitor = false
       }
   }

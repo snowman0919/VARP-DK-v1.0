@@ -479,6 +479,7 @@ class G05CdcTransport(
     val responseCreditReturnValid = out Vec (Bool(), linkCount)
     val responseCreditReturnPacket = out Vec (LinkPacket(), linkCount)
     val linkCycles = out UInt (64 bits)
+    val cdcFifosEmpty = out Bool ()
   }
 
   val mainToLink =
@@ -581,6 +582,15 @@ class G05CdcTransport(
       linkArea.response.io.creditReturnPacket(lane)
   }
   io.linkCycles := linkArea.request.io.linkCycles
+  io.cdcFifosEmpty :=
+    mainToLink.io.pushOccupancy === 0 &&
+      mainToLink.io.popOccupancy === 0 &&
+      linkToMemory.io.pushOccupancy === 0 &&
+      linkToMemory.io.popOccupancy === 0 &&
+      memoryToLink.io.pushOccupancy === 0 &&
+      memoryToLink.io.popOccupancy === 0 &&
+      linkToMain.io.pushOccupancy === 0 &&
+      linkToMain.io.popOccupancy === 0
 }
 
 class TransportResequencer(depth: Int) extends Component {
@@ -609,6 +619,8 @@ class TransportResequencer(depth: Int) extends Component {
   val duplicateCount = Reg(UInt(32 bits)) init (0)
   val invalidCount = Reg(UInt(32 bits)) init (0)
   val oldEpochCount = Reg(UInt(32 bits)) init (0)
+  val activeEpoch = Reg(UInt(32 bits)) init (0)
+  val epochTransition = io.currentEpoch =/= activeEpoch
 
   val inputSlot =
     io.packetIn.payload.transportOrdinal(slotWidth - 1 downto 0)
@@ -626,38 +638,48 @@ class TransportResequencer(depth: Int) extends Component {
   val collision = inWindow && valid(inputSlot) && !duplicate
   val insert = epochMatches && inWindow && !valid(inputSlot)
 
-  io.packetIn.ready := True
+  io.packetIn.ready := !epochTransition
 
   val outputSlot =
     nextExpected(slotWidth - 1 downto 0)
   val headPresent =
     valid(outputSlot) &&
       packets(outputSlot).transportOrdinal === nextExpected
-  io.packetOut.valid := headPresent
+  io.packetOut.valid := headPresent && !epochTransition
   io.packetOut.payload := packets(outputSlot)
 
-  when(io.packetIn.fire) {
-    when(!epochMatches) {
-      oldEpochCount := oldEpochCount + 1
-    } elsewhen (duplicate || inputOld) {
-      duplicateCount := duplicateCount + 1
-    } elsewhen (!inWindow || collision) {
-      invalidCount := invalidCount + 1
-    } otherwise {
-      valid(inputSlot) := True
-      packets(inputSlot) := io.packetIn.payload
+  when(epochTransition) {
+    assert(count === 0)
+    activeEpoch := io.currentEpoch
+    nextExpected := 0
+    count := 0
+    for (slot <- 0 until depth) {
+      valid(slot) := False
     }
-  }
+  } otherwise {
+    when(io.packetIn.fire) {
+      when(!epochMatches) {
+        oldEpochCount := oldEpochCount + 1
+      } elsewhen (duplicate || inputOld) {
+        duplicateCount := duplicateCount + 1
+      } elsewhen (!inWindow || collision) {
+        invalidCount := invalidCount + 1
+      } otherwise {
+        valid(inputSlot) := True
+        packets(inputSlot) := io.packetIn.payload
+      }
+    }
 
-  when(io.packetOut.fire) {
-    valid(outputSlot) := False
-    nextExpected := nextExpected + 1
-  }
+    when(io.packetOut.fire) {
+      valid(outputSlot) := False
+      nextExpected := nextExpected + 1
+    }
 
-  count :=
-    count + (io.packetIn.fire && insert).asUInt - io.packetOut.fire.asUInt
-  when(count =/= 0 && !headPresent) {
-    waitCycles := waitCycles + 1
+    count :=
+      count + (io.packetIn.fire && insert).asUInt - io.packetOut.fire.asUInt
+    when(count =/= 0 && !headPresent) {
+      waitCycles := waitCycles + 1
+    }
   }
 
   io.occupancy := count
@@ -698,15 +720,13 @@ class MainOutstandingReorder(depth: Int) extends Component {
   val duplicateCount = Reg(UInt(32 bits)) init (0)
   val invalidCount = Reg(UInt(32 bits)) init (0)
   val oldEpochCount = Reg(UInt(32 bits)) init (0)
+  val activeEpoch = Reg(UInt(32 bits)) init (0)
+  val epochTransition = io.currentEpoch =/= activeEpoch
 
   val reserveSlot =
     io.reserve.payload.transportOrdinal(slotWidth - 1 downto 0)
-  io.reserve.ready := count =/= depth && !valid(reserveSlot)
-  when(io.reserve.fire) {
-    valid(reserveSlot) := True
-    responseValid(reserveSlot) := False
-    requests(reserveSlot) := io.reserve.payload
-  }
+  io.reserve.ready :=
+    !epochTransition && count =/= depth && !valid(reserveSlot)
 
   val responseSlot =
     io.response.payload.transportOrdinal(slotWidth - 1 downto 0)
@@ -715,7 +735,7 @@ class MainOutstandingReorder(depth: Int) extends Component {
       requests(responseSlot).epoch === io.response.payload.epoch &&
       requests(responseSlot).transportOrdinal ===
         io.response.payload.transportOrdinal
-  io.response.ready := True
+  io.response.ready := !epochTransition
 
   val reconstructed = LinkPacket()
   reconstructed.record := 0
@@ -736,38 +756,55 @@ class MainOutstandingReorder(depth: Int) extends Component {
   reconstructed.crcBad := False
   reconstructed.wireBytes := io.response.payload.wireBytes
 
-  when(io.response.fire) {
-    when(io.response.payload.epoch =/= io.currentEpoch) {
-      oldEpochCount := oldEpochCount + 1
-    } elsewhen (!responseMatches) {
-      invalidCount := invalidCount + 1
-    } elsewhen (responseValid(responseSlot)) {
-      duplicateCount := duplicateCount + 1
-    } otherwise {
-      responseValid(responseSlot) := True
-      responses(responseSlot) := Mux(
-        io.response.payload.crcBad,
-        reconstructed,
-        io.response.payload
-      )
-    }
-  }
-
   val releaseSlot =
     releaseOrdinal(slotWidth - 1 downto 0)
   val releasePresent =
     valid(releaseSlot) &&
       responseValid(releaseSlot) &&
       requests(releaseSlot).transportOrdinal === releaseOrdinal
-  io.release.valid := releasePresent
+  io.release.valid := releasePresent && !epochTransition
   io.release.payload := responses(releaseSlot)
 
-  when(io.release.fire) {
-    valid(releaseSlot) := False
-    responseValid(releaseSlot) := False
-    releaseOrdinal := releaseOrdinal + 1
+  when(epochTransition) {
+    assert(count === 0)
+    activeEpoch := io.currentEpoch
+    releaseOrdinal := 0
+    count := 0
+    for (slot <- 0 until depth) {
+      valid(slot) := False
+      responseValid(slot) := False
+    }
+  } otherwise {
+    when(io.reserve.fire) {
+      valid(reserveSlot) := True
+      responseValid(reserveSlot) := False
+      requests(reserveSlot) := io.reserve.payload
+    }
+
+    when(io.response.fire) {
+      when(io.response.payload.epoch =/= io.currentEpoch) {
+        oldEpochCount := oldEpochCount + 1
+      } elsewhen (!responseMatches) {
+        invalidCount := invalidCount + 1
+      } elsewhen (responseValid(responseSlot)) {
+        duplicateCount := duplicateCount + 1
+      } otherwise {
+        responseValid(responseSlot) := True
+        responses(responseSlot) := Mux(
+          io.response.payload.crcBad,
+          reconstructed,
+          io.response.payload
+        )
+      }
+    }
+
+    when(io.release.fire) {
+      valid(releaseSlot) := False
+      responseValid(releaseSlot) := False
+      releaseOrdinal := releaseOrdinal + 1
+    }
+    count := count + io.reserve.fire.asUInt - io.release.fire.asUInt
   }
-  count := count + io.reserve.fire.asUInt - io.release.fire.asUInt
 
   val laterResponsePresent =
     (0 until depth)
@@ -777,7 +814,12 @@ class MainOutstandingReorder(depth: Int) extends Component {
           requests(slot).transportOrdinal > releaseOrdinal
       )
       .reduce(_ || _)
-  when(count =/= 0 && !releasePresent && laterResponsePresent) {
+  when(
+    !epochTransition &&
+      count =/= 0 &&
+      !releasePresent &&
+      laterResponsePresent
+  ) {
     waitCycles := waitCycles + 1
   }
 
@@ -1468,6 +1510,7 @@ class G05AsyncLinkSystem(
     val memoryIngressReorderWaitCycles = out UInt (64 bits)
     val outstandingOccupancy = out UInt (occupancyWidth bits)
     val memoryIngressOccupancy = out UInt (occupancyWidth bits)
+    val memoryReorderOccupancy = out UInt (occupancyWidth bits)
     val tokenOccupancy = out UInt (tokenOccupancyWidth bits)
     val tokenPeakOccupancy = out UInt (tokenOccupancyWidth bits)
     val tokenByteOccupancy = out UInt (64 bits)
@@ -1533,6 +1576,12 @@ class G05AsyncLinkSystem(
     val prefetchIdExhausted = out UInt (32 bits)
     val prefetchPeakTiles = out UInt (2 bits)
     val prefetchErrors = out UInt (32 bits)
+    val prefetchActiveTiles = out UInt (2 bits)
+    val prefetchInFlightLines = out UInt (7 bits)
+    val prefetchValidLines = out UInt (7 bits)
+    val prefetchWaiterLines = out UInt (7 bits)
+    val creditsBalanced = out Bool ()
+    val transportEmpty = out Bool ()
   }
 
   val transport = new G05CdcTransport(
@@ -1779,6 +1828,8 @@ class G05AsyncLinkSystem(
     memoryArea.ingress.io.reorderWaitCycles
   io.outstandingOccupancy := mainArea.reorder.io.occupancy
   io.memoryIngressOccupancy := memoryArea.ingress.io.occupancy
+  io.memoryReorderOccupancy :=
+    memoryArea.memory.io.reorderOccupancy
   io.tokenOccupancy := mainArea.consumer.io.tokenOccupancy
   io.tokenPeakOccupancy := mainArea.consumer.io.tokenPeakOccupancy
   io.tokenByteOccupancy := mainArea.consumer.io.byteOccupancy
@@ -1823,7 +1874,17 @@ class G05AsyncLinkSystem(
     memoryArea.memory.io.prefetchIdExhausted
   io.prefetchPeakTiles := memoryArea.memory.io.prefetchPeakTiles
   io.prefetchErrors := memoryArea.memory.io.prefetchErrors
+  io.prefetchActiveTiles := memoryArea.memory.io.prefetchActiveTiles
+  io.prefetchInFlightLines :=
+    memoryArea.memory.io.prefetchInFlightLines
+  io.prefetchValidLines := memoryArea.memory.io.prefetchValidLines
+  io.prefetchWaiterLines := memoryArea.memory.io.prefetchWaiterLines
   io.prefetchDrainDone := memoryArea.memory.io.prefetchDrainDone
+  io.creditsBalanced :=
+    io.requestCredits.map(_ === creditDepth).reduce(_ && _) &&
+      io.responseCredits.map(_ === creditDepth).reduce(_ && _)
+  io.transportEmpty :=
+    io.creditsBalanced && transport.io.cdcFifosEmpty
   for (lane <- 0 until linkCount) {
     io.requestCredits(lane) := transport.io.requestCredits(lane)
     io.responseCredits(lane) := transport.io.responseCredits(lane)

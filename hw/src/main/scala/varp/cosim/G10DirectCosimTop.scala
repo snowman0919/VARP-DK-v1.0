@@ -94,6 +94,8 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val consumedPayloadBytes = out UInt (64 bits)
     val starvationMainCycles = out UInt (64 bits)
     val outstandingOccupancy = out UInt (reorderOccupancyWidth bits)
+    val memoryReorderOccupancy =
+      out UInt (reorderOccupancyWidth bits)
     val tokenOccupancy = out UInt (tokenOccupancyWidth bits)
     val tokenPeakOccupancy = out UInt (tokenOccupancyWidth bits)
     val tokenByteOccupancy = out UInt (64 bits)
@@ -104,6 +106,12 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val measurementConsumerActiveMainCycles = out UInt (64 bits)
     val memoryQueueOccupancy = out UInt (queueOccupancyWidth bits)
     val memoryQueuePeakOccupancy = out UInt (queueOccupancyWidth bits)
+    val prefetchActiveTiles = out UInt (2 bits)
+    val prefetchInFlightLines = out UInt (7 bits)
+    val prefetchValidLines = out UInt (7 bits)
+    val prefetchWaiterLines = out UInt (7 bits)
+    val creditsBalanced = out Bool ()
+    val transportEmpty = out Bool ()
 
     val parentRequestFire = out Bool ()
     val parentRequestRecord = out Bits (256 bits)
@@ -249,6 +257,13 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.elaboratedChannels := config.channels
   io.structuralLinkBypass := True
   io.prefetchDrainDone := io.prefetchDrain
+  io.prefetchActiveTiles := 0
+  io.prefetchInFlightLines := 0
+  io.prefetchValidLines := 0
+  io.prefetchWaiterLines := 0
+  io.creditsBalanced := True
+  io.transportEmpty := True
+  io.memoryReorderOccupancy := mainArea.memory.io.reorderOccupancy
   io.measurementComplete := mainArea.measurement.io.intervalComplete
   io.ordinalExhausted := mainArea.ordinalExhausted
   io.acceptedRequests := mainArea.accepted

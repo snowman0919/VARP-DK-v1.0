@@ -423,6 +423,10 @@ case class MemoryFpgaPipelineIo(
   val prefetchIdExhausted = out UInt (32 bits)
   val prefetchPeakTiles = out UInt (2 bits)
   val prefetchErrors = out UInt (32 bits)
+  val prefetchActiveTiles = out UInt (2 bits)
+  val prefetchInFlightLines = out UInt (7 bits)
+  val prefetchValidLines = out UInt (7 bits)
+  val prefetchWaiterLines = out UInt (7 bits)
 }
 
 abstract class MemoryFpgaPipelineBase(
@@ -627,5 +631,9 @@ class MemoryFpgaPipeline(
   io.prefetchIdExhausted := 0
   io.prefetchPeakTiles := 0
   io.prefetchErrors := 0
+  io.prefetchActiveTiles := 0
+  io.prefetchInFlightLines := 0
+  io.prefetchValidLines := 0
+  io.prefetchWaiterLines := 0
   io.prefetchDrainDone := io.prefetchDrain
 }
