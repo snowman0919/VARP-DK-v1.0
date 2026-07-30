@@ -1165,7 +1165,7 @@ class G10RawEvidenceTests(unittest.TestCase):
                         "fixed_latency_cycles": 2,
                         "fifo_depth": 4,
                         "credit_depth": 2,
-                        "credit_return_cycles": 1,
+                        "credit_return_cycles": 2,
                         "run_phase": 4,
                     }
                 )

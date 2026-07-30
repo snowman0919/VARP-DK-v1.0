@@ -1453,7 +1453,7 @@ def _validate_link(
             < int(enqueue[0]["link_cycle"])
             or int(returned[0]["link_cycle"])
             - int(dequeue[0]["link_cycle"])
-            != credit_return + 1
+            != credit_return
         ):
             raise ValueError("G10 link packet lifecycle mismatch")
         packet_counts[direction] += 1

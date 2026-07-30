@@ -335,16 +335,16 @@ class G10CosimTopSpec extends AnyFunSuite {
     val linkedTarget = "build/g10-unified-linked-spec"
     val linked = GenerateG10CosimTop.linked(
       G10LinkedConfig(
-        channels = 2,
+        channels = 4,
         queueKey = "fifo",
-        mapperKey = "burst_interleaved",
-        prefetchKey = "sequential_next_tile",
+        mapperKey = "linear",
+        prefetchKey = "none",
         prefetchDistanceTiles = 1,
         linkCount = 2,
-        linkWidthBits = 64,
+        linkWidthBits = 128,
         fixedLatencyCycles = 2,
-        linkFifoDepth = 4,
-        creditDepth = 2,
+        linkFifoDepth = 16,
+        creditDepth = 16,
         creditReturnCycles = 2,
         memoryQueueDepth = 8,
         tileStrideBytes = 4096,
@@ -352,7 +352,7 @@ class G10CosimTopSpec extends AnyFunSuite {
         consumerNumerator = 16,
         consumerDenominator = 1,
         workloadLineCount = 32,
-        enableEPrefetchBuffer = true
+        enableEPrefetchBuffer = false
       ),
       linkedTarget
     )
@@ -360,7 +360,7 @@ class G10CosimTopSpec extends AnyFunSuite {
     val linkedVerilog =
       Files.readString(Paths.get(linkedTarget, "G10CosimTop.v"))
     assert(linkedVerilog.contains("module G10CosimTop"))
-    assert(linkedVerilog.contains("PrefetchTileBuffer"))
+    assert(!linkedVerilog.contains("PrefetchTileBuffer"))
     assert(
       linkedVerilog.contains(
         "assign io_structuralLinkBypass = 1'b0;"
@@ -374,6 +374,15 @@ class G10CosimTopSpec extends AnyFunSuite {
     assert(linkedVerilog.contains("io_elaboratedReorderDepth"))
     assert(linkedVerilog.contains("io_elaboratedMappingPolicyId"))
     assert(linkedVerilog.contains("io_elaboratedPrefetchPolicyId"))
+    assert(
+      linkedVerilog.contains("assign io_elaboratedChannels = 3'b100;")
+    )
+    assert(
+      linkedVerilog.contains("assign io_elaboratedLinkWidthBits = 9'h080;")
+    )
+    assert(
+      linkedVerilog.contains("assign io_elaboratedCreditDepth = 6'h10;")
+    )
     assert(linkedVerilog.contains("io_creditsBalanced"))
     assert(linkedVerilog.contains("io_transportEmpty"))
     assert(linkedVerilog.contains("io_memoryReorderOccupancy"))
