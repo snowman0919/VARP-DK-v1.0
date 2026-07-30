@@ -4,7 +4,11 @@ import shutil
 import tempfile
 import unittest
 
-from varp.g10_profiles import EXPECTED_RATES, load_and_validate
+from varp.g10_profiles import (
+    EXPECTED_RATES,
+    derive_channel_profile,
+    load_and_validate,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +63,42 @@ class G10ProfileTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "locked profile digest"):
                 load_and_validate(fixture)
+
+    def test_channel_profiles_change_exactly_one_registered_line(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            destination_root = Path(directory)
+            for rate in EXPECTED_RATES:
+                for channels in (1, 2, 4):
+                    with self.subTest(rate=rate, channels=channels):
+                        destination = (
+                            destination_root / f"{rate}-{channels}.ini"
+                        )
+                        proof = derive_channel_profile(
+                            ROOT, destination, rate, channels
+                        )
+                        self.assertEqual(
+                            proof["normalized_sha256"],
+                            proof["source_sha256"],
+                        )
+                        self.assertEqual(
+                            destination.read_text(encoding="utf-8").count(
+                                f"channels = {channels}"
+                            ),
+                            1,
+                        )
+                        self.assertEqual(
+                            derive_channel_profile(
+                                ROOT, destination, rate, channels
+                            ),
+                            proof,
+                        )
+
+    def test_channel_profile_rejects_conflicting_destination(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "profile.ini"
+            destination.write_text("conflict\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "conflicts"):
+                derive_channel_profile(ROOT, destination, 1600, 4)
 
 
 if __name__ == "__main__":

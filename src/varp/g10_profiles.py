@@ -275,3 +275,60 @@ def load_and_validate(root: Path) -> dict[str, Any]:
     if shared_observed != {expected_shared}:
         raise ValueError("G10 DRAM profiles do not have one matched geometry")
     return registry
+
+
+def derive_channel_profile(
+    root: Path,
+    destination: Path,
+    rate_mtps: int,
+    channels: int,
+) -> dict[str, Any]:
+    """Derive a runtime INI by changing only the registered channel count."""
+
+    if (
+        isinstance(rate_mtps, bool)
+        or rate_mtps not in EXPECTED_RATES
+        or isinstance(channels, bool)
+        or channels not in (1, 2, 4)
+    ):
+        raise ValueError("invalid G10 channel-profile level")
+    registry = load_and_validate(root)
+    profile = next(
+        row for row in registry["profiles"] if row["rate_mtps"] == rate_mtps
+    )
+    source = root / profile["path"]
+    base = source.read_bytes()
+    marker = b"channels = 1"
+    if base.count(marker) != 1:
+        raise ValueError("G10 profile channel marker is not unique")
+    replacement = f"channels = {channels}".encode("ascii")
+    derived = base.replace(marker, replacement)
+    normalized = derived.replace(replacement, marker)
+    if (
+        normalized != base
+        or hashlib.sha256(normalized).hexdigest() != profile["sha256"]
+    ):
+        raise ValueError("G10 derived profile changes registered bytes")
+    if destination.exists():
+        if not destination.is_file() or destination.read_bytes() != derived:
+            raise ValueError("G10 derived profile destination conflicts")
+    else:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(derived)
+    lines = base.splitlines()
+    marker_line = lines.index(marker) + 1
+    return {
+        "schema_version": "varp.g10.derived-channel-profile.v1",
+        "rate_mtps": rate_mtps,
+        "channels": channels,
+        "source_path": profile["path"],
+        "source_sha256": profile["sha256"],
+        "derived_path": str(destination),
+        "derived_sha256": hashlib.sha256(derived).hexdigest(),
+        "normalized_sha256": hashlib.sha256(normalized).hexdigest(),
+        "difference": {
+            "line": marker_line,
+            "source": marker.decode("ascii"),
+            "derived": replacement.decode("ascii"),
+        },
+    }
