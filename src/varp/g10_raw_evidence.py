@@ -375,7 +375,11 @@ def _rows(
     unsigned: re.Pattern[str],
     signed: re.Pattern[str],
 ) -> Iterator[dict[str, int | str]]:
-    path = root / name
+    primary = root / name
+    archived = root / "simulator" / "files" / "raw" / name
+    if primary.exists() and archived.exists():
+        raise ValueError(f"duplicate G10 raw-evidence ledger: {name}")
+    path = primary if primary.exists() else archived
     if not path.is_file():
         raise ValueError(f"missing G10 raw-evidence ledger: {name}")
     with path.open("r", encoding="utf-8", newline="") as stream:

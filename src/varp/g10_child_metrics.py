@@ -32,7 +32,11 @@ ADDITION_ORDER = (
 
 
 def _read(root: Path, name: str) -> list[dict[str, str]]:
-    path = root / name
+    primary = root / name
+    archived = root / "simulator" / "files" / "raw" / name
+    if primary.exists() and archived.exists():
+        raise ValueError(f"duplicate G10 metric ledger: {name}")
+    path = primary if primary.exists() else archived
     with path.open("r", encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, strict=True)
         if not reader.fieldnames:
