@@ -56,6 +56,21 @@ target_compile_options(
 )
 add_test(NAME varp_g10_adapter_test COMMAND varp_g10_adapter_test)
 
+add_executable(
+  varp_g10_workload_test
+  native/g06_adapter.cpp
+  native/g10_adapter.cpp
+  native/g10_workload.cpp
+  native/g10_workload_test.cpp
+)
+target_include_directories(
+  varp_g10_workload_test PRIVATE "${CMAKE_SOURCE_DIR}/native"
+)
+target_compile_options(
+  varp_g10_workload_test PRIVATE -Wall -Wextra -Wpedantic -Werror
+)
+add_test(NAME varp_g10_workload_test COMMAND varp_g10_workload_test)
+
 set(G06_RTL_SOURCE "" CACHE FILEPATH "Generated G06CosimTop Verilog")
 set(G06_CHANNELS "" CACHE STRING "Elaborated G06 channel count")
 if(G06_RTL_SOURCE)
