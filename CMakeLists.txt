@@ -27,6 +27,66 @@ if(EXISTS "${DRAMSIM3_ROOT}/CMakeLists.txt")
   add_subdirectory("${DRAMSIM3_ROOT}" "${CMAKE_BINARY_DIR}/dramsim3")
 endif()
 
+set(G10_RTL_SOURCE "" CACHE FILEPATH "Generated G10CosimTop Verilog")
+set(G10_CHANNELS "" CACHE STRING "Elaborated G10 channel count")
+set(G10_TOPOLOGY "" CACHE STRING "G10 topology: direct or linked")
+if(G10_RTL_SOURCE)
+  if(NOT EXISTS "${G10_RTL_SOURCE}")
+    message(FATAL_ERROR "G10_RTL_SOURCE does not exist: ${G10_RTL_SOURCE}")
+  endif()
+  if(NOT G10_CHANNELS MATCHES "^(1|2|4)$")
+    message(FATAL_ERROR "G10_CHANNELS must be 1, 2, or 4")
+  endif()
+  if(NOT G10_TOPOLOGY MATCHES "^(direct|linked)$")
+    message(FATAL_ERROR "G10_TOPOLOGY must be direct or linked")
+  endif()
+  if(NOT TARGET dramsim3)
+    message(FATAL_ERROR "G10 requires the pinned DRAMsim3 target")
+  endif()
+  find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+  find_package(verilator REQUIRED HINTS "/usr/share/verilator")
+  if(G10_TOPOLOGY STREQUAL "linked")
+    set(G10_LINKED_VALUE 1)
+  else()
+    set(G10_LINKED_VALUE 0)
+  endif()
+  add_executable(
+    varp_g10_cosim
+    native/g06_adapter.cpp
+    native/g10_adapter.cpp
+    native/g10_workload.cpp
+    native/g10_manager_core.cpp
+    native/g10_cosim.cpp
+  )
+  target_include_directories(
+    varp_g10_cosim PRIVATE
+    "${CMAKE_SOURCE_DIR}/native"
+    "${DRAMSIM3_ROOT}/src"
+    "${DRAMSIM3_ROOT}/ext/headers"
+    "${DRAMSIM3_ROOT}/ext/fmt/include"
+  )
+  target_compile_definitions(
+    varp_g10_cosim PRIVATE
+    "VARP_G10_CHANNELS=${G10_CHANNELS}"
+    "VARP_G10_LINKED=${G10_LINKED_VALUE}"
+  )
+  target_compile_options(
+    varp_g10_cosim PRIVATE
+    "-ffile-prefix-map=${CMAKE_SOURCE_DIR}=/varp/source"
+    "-ffile-prefix-map=${CMAKE_BINARY_DIR}=/varp/build"
+  )
+  set_source_files_properties(
+    native/g10_cosim.cpp
+    PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic;-Werror"
+  )
+  target_link_libraries(varp_g10_cosim PRIVATE dramsim3 OpenSSL::Crypto)
+  verilate(
+    varp_g10_cosim
+    SOURCES "${G10_RTL_SOURCE}"
+    VERILATOR_ARGS --threads 1 -Wno-fatal
+  )
+endif()
+
 if(EXISTS "${CMAKE_SOURCE_DIR}/native/g06_adapter_test.cpp")
   add_executable(
     varp_g06_adapter_test

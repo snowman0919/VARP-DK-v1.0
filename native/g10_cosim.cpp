@@ -1,0 +1,1053 @@
+#include "g06_adapter.hpp"
+#include "g10_adapter.hpp"
+#include "g10_manager_core.hpp"
+
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpedantic"
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#endif
+#include "VG10CosimTop.h"
+#include "memory_system.h"
+#include <openssl/evp.h>
+#include "verilated.h"
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cmath>
+#include <cstdint>
+#include <deque>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <limits>
+#include <map>
+#include <memory>
+#include <optional>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+#ifndef VARP_G10_CHANNELS
+#error "VARP_G10_CHANNELS must be defined by CMake"
+#endif
+
+#ifndef VARP_G10_LINKED
+#error "VARP_G10_LINKED must be defined by CMake"
+#endif
+
+namespace {
+
+using varp::g06::CommandCompletion;
+using varp::g06::CommandKey;
+using varp::g06::CommandSnapshot;
+using varp::g06::CompletionAggregator;
+using varp::g06::DerivedGeometry;
+using varp::g06::NativeIdentity;
+using varp::g06::NativeTransaction;
+using varp::g06::Operation;
+using varp::g10::DrainState;
+using varp::g10::OrderedCallbackTable;
+using varp::g10::RunManagerCore;
+using varp::g10::RunPhase;
+using varp::g10::ScheduledRequest;
+
+constexpr std::uint32_t kChannels = VARP_G10_CHANNELS;
+constexpr bool kLinked = VARP_G10_LINKED != 0;
+constexpr std::uint64_t kDefaultMaxTimeFs = 10'000'000'000'000ull;
+constexpr std::uint64_t kDefaultDeadlockFs = 5'000'000'000ull;
+
+struct Options {
+  std::filesystem::path config;
+  std::filesystem::path output_dir;
+  std::filesystem::path summary;
+  std::uint32_t profile_rate{};
+  std::string config_sha256;
+  varp::g10::WorkloadKind workload{varp::g10::WorkloadKind::kAttention};
+  std::uint32_t seed{7u};
+  std::uint32_t max_in_flight{16u};
+  std::uint64_t main_period_fs{10'000'000u};
+  std::uint64_t main_phase_fs{};
+  std::uint64_t link_period_fs{14'000'000u};
+  std::uint64_t link_phase_fs{};
+  std::uint64_t memory_period_fs{11'000'000u};
+  std::uint64_t memory_phase_fs{};
+  std::uint64_t dram_phase_fs{};
+  std::uint64_t max_time_fs{kDefaultMaxTimeFs};
+  std::uint64_t deadlock_fs{kDefaultDeadlockFs};
+  bool main_period_supplied{};
+  bool main_phase_supplied{};
+  bool link_period_supplied{};
+  bool link_phase_supplied{};
+  bool memory_period_supplied{};
+  bool memory_phase_supplied{};
+  bool dram_phase_supplied{};
+};
+
+struct LockedProfile {
+  std::uint32_t rate_mtps{};
+  std::uint64_t tck_fs{};
+  const char* base_sha256{};
+};
+
+constexpr std::array<LockedProfile, 4> kLockedProfiles{{
+    {800u,
+     2'500'000u,
+     "fb12bf95ca2d38bc4361d38ef019924d463f15550c62d9162a84ecf9a8af8383"},
+    {1066u,
+     1'875'000u,
+     "2b50496998305abbb422d40d845e6385087384807087f9308bb8208ee838d729"},
+    {1333u,
+     1'500'000u,
+     "b948e1530e62b663333896bc8cccb31ea2ee85b3bf8abfc73b1b64872eebaa94"},
+    {1600u,
+     1'250'000u,
+     "aa322d3b2ec00df7afeb8a574c235b3978bb3f9094bd3dfbe2658fe80a19c370"},
+}};
+
+std::uint64_t parse_u64(const std::string& text, const char* name) {
+  std::size_t consumed = 0u;
+  const auto value = std::stoull(text, &consumed, 10);
+  if (consumed != text.size()) {
+    throw std::invalid_argument(std::string(name) + " must be an integer");
+  }
+  return value;
+}
+
+std::uint32_t parse_u32(const std::string& text, const char* name) {
+  const auto value = parse_u64(text, name);
+  if (value > std::numeric_limits<std::uint32_t>::max()) {
+    throw std::invalid_argument(std::string(name) + " exceeds u32");
+  }
+  return static_cast<std::uint32_t>(value);
+}
+
+Options parse_options(int argc, char** argv) {
+  Options result;
+  for (int index = 1; index < argc; ++index) {
+    const std::string argument = argv[index];
+    const auto value = [&](const char* name) -> std::string {
+      if (++index >= argc) {
+        throw std::invalid_argument(std::string(name) + " requires a value");
+      }
+      return argv[index];
+    };
+    if (argument == "--config") {
+      result.config = value("--config");
+    } else if (argument == "--profile-rate") {
+      result.profile_rate =
+          parse_u32(value("--profile-rate"), "--profile-rate");
+    } else if (argument == "--config-sha256") {
+      result.config_sha256 = value("--config-sha256");
+    } else if (argument == "--output-dir") {
+      result.output_dir = value("--output-dir");
+    } else if (argument == "--summary") {
+      result.summary = value("--summary");
+    } else if (argument == "--workload") {
+      result.workload = varp::g10::parse_workload(value("--workload"));
+    } else if (argument == "--seed") {
+      result.seed = parse_u32(value("--seed"), "--seed");
+    } else if (argument == "--max-in-flight") {
+      result.max_in_flight =
+          parse_u32(value("--max-in-flight"), "--max-in-flight");
+    } else if (argument == "--main-period-fs") {
+      result.main_period_fs =
+          parse_u64(value("--main-period-fs"), "--main-period-fs");
+      result.main_period_supplied = true;
+    } else if (argument == "--main-phase-fs") {
+      result.main_phase_fs =
+          parse_u64(value("--main-phase-fs"), "--main-phase-fs");
+      result.main_phase_supplied = true;
+    } else if (argument == "--link-period-fs") {
+      result.link_period_fs =
+          parse_u64(value("--link-period-fs"), "--link-period-fs");
+      result.link_period_supplied = true;
+    } else if (argument == "--link-phase-fs") {
+      result.link_phase_fs =
+          parse_u64(value("--link-phase-fs"), "--link-phase-fs");
+      result.link_phase_supplied = true;
+    } else if (argument == "--memory-period-fs") {
+      result.memory_period_fs =
+          parse_u64(value("--memory-period-fs"), "--memory-period-fs");
+      result.memory_period_supplied = true;
+    } else if (argument == "--memory-phase-fs") {
+      result.memory_phase_fs =
+          parse_u64(value("--memory-phase-fs"), "--memory-phase-fs");
+      result.memory_phase_supplied = true;
+    } else if (argument == "--dram-phase-fs") {
+      result.dram_phase_fs =
+          parse_u64(value("--dram-phase-fs"), "--dram-phase-fs");
+      result.dram_phase_supplied = true;
+    } else if (argument == "--max-time-fs") {
+      result.max_time_fs =
+          parse_u64(value("--max-time-fs"), "--max-time-fs");
+    } else if (argument == "--deadlock-fs") {
+      result.deadlock_fs =
+          parse_u64(value("--deadlock-fs"), "--deadlock-fs");
+    } else {
+      throw std::invalid_argument("unknown argument: " + argument);
+    }
+  }
+  if (result.config.empty() || result.output_dir.empty() ||
+      result.summary.empty() || result.profile_rate == 0u ||
+      result.config_sha256.empty()) {
+    throw std::invalid_argument(
+        "usage: varp_g10_cosim --config INI --output-dir DIR "
+        "--summary JSON --profile-rate MTPS --config-sha256 HEX "
+        "--workload NAME --seed N and all period/phase options");
+  }
+  const bool all_schedule_fields_supplied =
+      result.main_period_supplied && result.main_phase_supplied &&
+      result.link_period_supplied && result.link_phase_supplied &&
+      result.memory_period_supplied && result.memory_phase_supplied &&
+      result.dram_phase_supplied;
+  if (!all_schedule_fields_supplied) {
+    throw std::invalid_argument(
+        "G10 requires explicit main/link/memory periods and phases "
+        "and the DRAM phase");
+  }
+  if (result.config_sha256.size() != 64u ||
+      !std::all_of(
+          result.config_sha256.begin(),
+          result.config_sha256.end(),
+          [](unsigned char character) {
+            return std::isdigit(character) ||
+                   (character >= 'a' && character <= 'f');
+          })) {
+    throw std::invalid_argument(
+        "--config-sha256 must be 64 lowercase hexadecimal characters");
+  }
+  const bool known_profile = std::any_of(
+      kLockedProfiles.begin(),
+      kLockedProfiles.end(),
+      [&result](const LockedProfile& profile) {
+        return profile.rate_mtps == result.profile_rate;
+      });
+  if (!known_profile) {
+    throw std::invalid_argument(
+        "--profile-rate must be 800, 1066, 1333, or 1600");
+  }
+  const auto validate_clock = [](std::uint64_t period,
+                                 std::uint64_t phase,
+                                 const char* name) {
+    if (period == 0u || period % 2u != 0u || phase >= period) {
+      throw std::invalid_argument(
+          std::string(name) + " period must be positive/even and phase < period");
+    }
+  };
+  validate_clock(
+      result.main_period_fs, result.main_phase_fs, "main clock");
+  validate_clock(
+      result.link_period_fs, result.link_phase_fs, "link clock");
+  validate_clock(
+      result.memory_period_fs, result.memory_phase_fs, "memory clock");
+  if (result.deadlock_fs == 0u ||
+      result.deadlock_fs >= result.max_time_fs) {
+    throw std::invalid_argument(
+        "--deadlock-fs must be positive and below --max-time-fs");
+  }
+  return result;
+}
+
+std::string sha256(const std::string& bytes) {
+  std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> context(
+      EVP_MD_CTX_new(), &EVP_MD_CTX_free);
+  if (!context ||
+      EVP_DigestInit_ex(context.get(), EVP_sha256(), nullptr) != 1 ||
+      EVP_DigestUpdate(context.get(), bytes.data(), bytes.size()) != 1) {
+    throw std::runtime_error("cannot initialize SHA-256");
+  }
+  std::array<unsigned char, EVP_MAX_MD_SIZE> digest{};
+  unsigned int digest_length = 0u;
+  if (EVP_DigestFinal_ex(
+          context.get(), digest.data(), &digest_length) != 1 ||
+      digest_length != 32u) {
+    throw std::runtime_error("cannot finalize SHA-256");
+  }
+  constexpr char kHex[] = "0123456789abcdef";
+  std::string result(digest_length * 2u, '0');
+  for (unsigned int index = 0u; index < digest_length; ++index) {
+    result[index * 2u] = kHex[digest[index] >> 4u];
+    result[index * 2u + 1u] = kHex[digest[index] & 0x0fu];
+  }
+  return result;
+}
+
+std::string read_binary(const std::filesystem::path& path) {
+  std::ifstream stream(path, std::ios::binary);
+  if (!stream) {
+    throw std::runtime_error("cannot read G10 DRAM INI");
+  }
+  return std::string(
+      std::istreambuf_iterator<char>(stream),
+      std::istreambuf_iterator<char>());
+}
+
+template <typename Wide>
+void set_wide(Wide& destination, const varp::contract::PackedRecord& record) {
+  for (std::size_t word = 0u; word < 8u; ++word) {
+    std::uint32_t value = 0u;
+    for (std::size_t byte = 0u; byte < 4u; ++byte) {
+      value |= static_cast<std::uint32_t>(record[word * 4u + byte])
+               << (byte * 8u);
+    }
+    destination[word] = value;
+  }
+}
+
+template <typename Wide>
+varp::contract::PackedRecord get_wide(const Wide& source) {
+  varp::contract::PackedRecord result{};
+  for (std::size_t word = 0u; word < 8u; ++word) {
+    for (std::size_t byte = 0u; byte < 4u; ++byte) {
+      result[word * 4u + byte] = static_cast<std::uint8_t>(
+          (source[word] >> (byte * 8u)) & 0xffu);
+    }
+  }
+  return result;
+}
+
+struct Clock {
+  std::uint64_t half_period_fs{};
+  std::uint64_t next_edge_fs{};
+  std::uint64_t rising_cycles{};
+  bool high{};
+};
+
+struct PendingNative {
+  CommandSnapshot command{};
+  NativeTransaction transaction{};
+  std::uint64_t eligible_after_fs{};
+};
+
+struct CompletionEnvelope {
+  CommandCompletion completion{};
+  std::uint64_t visible_after_fs{};
+};
+
+struct CompletionSemantics {
+  std::uint64_t data_tag{};
+  std::uint8_t flags{};
+};
+
+std::uint64_t next_time(
+    const Clock& main,
+    const Clock& link,
+    const Clock& memory,
+    std::uint64_t dram_fs) {
+  return std::min(
+      std::min(main.next_edge_fs, link.next_edge_fs),
+      std::min(memory.next_edge_fs, dram_fs));
+}
+
+CommandKey key(const CommandSnapshot& command) {
+  return CommandKey{
+      command.epoch, command.request_id, command.internal_burst_index};
+}
+
+CommandKey key(const NativeIdentity& identity) {
+  return CommandKey{
+      identity.epoch,
+      identity.request_id,
+      identity.internal_burst_index};
+}
+
+class Simulation {
+ public:
+  explicit Simulation(Options options)
+      : options_(std::move(options)),
+        manager_(
+            options_.workload,
+            options_.seed,
+            options_.max_in_flight),
+        geometry_(kChannels),
+        issue_queues_(kChannels),
+        context_(std::make_unique<VerilatedContext>()),
+        model_(std::make_unique<VG10CosimTop>(context_.get())) {
+    initialize_ports();
+    validate_paths();
+    validate_locked_profile();
+    memory_ = std::make_unique<dramsim3::MemorySystem>(
+        options_.config.string(),
+        options_.output_dir.string(),
+        [this](std::uint64_t address) {
+          callbacks_.capture(false, address);
+        },
+        [this](std::uint64_t address) {
+          callbacks_.capture(true, address);
+        });
+    const auto dram_period_fs = static_cast<std::uint64_t>(
+        std::llround(memory_->GetTCK() * 1'000'000.0));
+    if (dram_period_fs == 0u) {
+      throw std::runtime_error("DRAMsim3 returned an invalid tCK");
+    }
+    dram_period_fs_ = dram_period_fs;
+    if (dram_period_fs_ != locked_profile().tck_fs ||
+        options_.dram_phase_fs >= dram_period_fs_ ||
+        memory_->GetBusBits() != 64 ||
+        memory_->GetBurstLength() != 8 ||
+        memory_->GetQueueSize() != 32) {
+      throw std::runtime_error("G10 DRAM runtime tuple mismatch");
+    }
+  }
+
+  int run() {
+    Clock main{
+        options_.main_period_fs / 2u,
+        options_.main_phase_fs,
+        0u,
+        false};
+    Clock link{
+        options_.link_period_fs / 2u,
+        options_.link_phase_fs,
+        0u,
+        false};
+    Clock memory{
+        options_.memory_period_fs / 2u,
+        options_.memory_phase_fs,
+        0u,
+        false};
+    std::uint64_t next_dram_fs = options_.dram_phase_fs;
+    std::uint64_t last_progress_fs = 0u;
+
+    while (manager_.phase() != RunPhase::kComplete) {
+      time_fs_ = next_time(main, link, memory, next_dram_fs);
+      if (time_fs_ > options_.max_time_fs) {
+        throw std::runtime_error("G10 simulation timeout");
+      }
+      bool progress = false;
+
+      if (time_fs_ == next_dram_fs) {
+        progress |= issue_dram_transactions();
+        callbacks_.begin_edge(dram_cycles_);
+        memory_->ClockTick();
+        for (const auto& callback : callbacks_.release_edge()) {
+          accept_callback(callback.identity);
+          progress = true;
+        }
+        ++dram_cycles_;
+        next_dram_fs += dram_period_fs_;
+      }
+
+      drive_inputs();
+      model_->eval();
+
+      const bool main_due = time_fs_ == main.next_edge_fs;
+      const bool link_due = time_fs_ == link.next_edge_fs;
+      const bool memory_due = time_fs_ == memory.next_edge_fs;
+      const bool main_rising = main_due && !main.high;
+      const bool memory_rising = memory_due && !memory.high;
+      const bool command_rising = kLinked ? memory_rising : main_rising;
+
+      const bool request_fire =
+          main_rising && model_->io_request_valid &&
+          model_->io_request_ready;
+      const bool terminal_fire =
+          main_rising && model_->io_terminal_valid &&
+          model_->io_terminal_ready;
+      const bool command_fire =
+          command_rising && model_->io_command_valid &&
+          model_->io_command_ready;
+      const bool completion_fire =
+          command_rising && model_->io_completion_valid &&
+          model_->io_completion_ready;
+
+      std::optional<varp::contract::Request> accepted_request;
+      if (request_fire) {
+        accepted_request = varp::contract::unpack_request(
+            get_wide(model_->io_request_payload));
+      }
+      std::optional<CommandSnapshot> command;
+      if (command_fire) {
+        command = snapshot_command();
+      }
+      std::optional<varp::contract::Response> response;
+      std::uint32_t response_epoch = 0u;
+      std::uint32_t response_ordinal = 0u;
+      std::uint32_t response_payload_bytes = 0u;
+      bool response_crc_bad = false;
+      if (terminal_fire) {
+        response = varp::contract::unpack_response(
+            get_wide(model_->io_terminal_payload_record));
+        response_epoch = model_->io_terminal_payload_epoch;
+        response_ordinal =
+            model_->io_terminal_payload_transportOrdinal;
+        response_payload_bytes =
+            model_->io_terminal_payload_payloadBytes;
+        response_crc_bad = model_->io_terminal_payload_crcBad;
+      }
+
+      toggle(main_due, main, model_->io_mainClock);
+      toggle(link_due, link, model_->io_linkClock);
+      toggle(memory_due, memory, model_->io_memoryClock);
+      model_->eval();
+      measurement_complete_seen_ =
+          measurement_complete_seen_ || model_->io_measurementComplete;
+      context_->time(time_fs_);
+
+      if (!reset_released_ && main.rising_cycles >= 4u &&
+          link.rising_cycles >= 4u && memory.rising_cycles >= 4u) {
+        model_->io_mainReset = 0u;
+        model_->io_linkReset = 0u;
+        model_->io_memoryReset = 0u;
+        model_->io_consumerEnable = 1u;
+        manager_.start();
+        reset_released_ = true;
+        last_progress_fs = time_fs_;
+        progress = true;
+      }
+      if (accepted_request) {
+        const auto& held = manager_.offer();
+        if (!held) {
+          throw std::logic_error("RTL accepted without a manager offer");
+        }
+        manager_.accept_offer(
+            model_->io_currentEpoch,
+            held->transport_ordinal,
+            *accepted_request);
+        progress = true;
+      }
+      if (command) {
+        accept_command(*command);
+        progress = true;
+      }
+      if (completion_fire) {
+        if (completion_queue_.empty()) {
+          throw std::logic_error("RTL consumed a missing completion");
+        }
+        completion_queue_.pop_front();
+        progress = true;
+      }
+      if (response) {
+        if (response_crc_bad ||
+            response->channel_id >= kChannels ||
+            response_payload_bytes != response->length_bytes) {
+          throw std::logic_error(
+              "G10 terminal sideband semantics mismatch");
+        }
+        manager_.terminal(
+            response_epoch, response_ordinal, *response);
+        progress = true;
+      }
+
+      progress |= advance_phase();
+      if (progress) {
+        last_progress_fs = time_fs_;
+      }
+      if (reset_released_ &&
+          time_fs_ - last_progress_fs > options_.deadlock_fs) {
+        const auto state = drain_state();
+        std::ostringstream message;
+        message
+            << "G10 deadlock detector fired"
+            << " phase=" << static_cast<unsigned>(manager_.phase())
+            << " offered=" << manager_.measured_offered()
+            << " accepted=" << manager_.measured_accepted()
+            << " terminal=" << manager_.measured_terminal()
+            << " manager_outstanding=" << manager_.outstanding()
+            << " request_queue=" << state.request_queue_entries
+            << " link_fifo=" << state.link_fifo_entries
+            << " reorder=" << state.reorder_entries
+            << " token=" << state.token_entries
+            << " native_issue=" << state.native_issue_entries
+            << " native_callbacks=" << state.native_callbacks
+            << " dram_pending=" << state.dram_pending
+            << " prefetch_inflight=" << state.prefetch_inflight
+            << " prefetch_waiters=" << state.prefetch_waiters
+            << " prefetch_valid=" << state.prefetch_valid_lines
+            << " credits_balanced=" << state.credits_balanced
+            << " rtl_accepted=" << model_->io_acceptedRequests
+            << " rtl_parent_issued=" << model_->io_parentRequestsIssued
+            << " rtl_bursts=" << model_->io_internalBurstsIssued
+            << " rtl_completed=" << model_->io_completedRequests
+            << " rtl_measurement_accepted="
+            << model_->io_measurementAccepted
+            << " rtl_measurement_terminal="
+            << model_->io_measurementTerminal
+#if VARP_G10_LINKED
+            << " ingress_duplicates="
+            << model_->io_memoryIngressDuplicates
+            << " ingress_invalid="
+            << model_->io_memoryIngressInvalidPackets
+            << " ingress_old_epoch="
+            << model_->io_memoryIngressOldEpochPackets
+            << " main_duplicates="
+            << model_->io_mainDuplicateResponses
+            << " main_invalid="
+            << model_->io_mainInvalidResponses
+            << " main_old_epoch="
+            << model_->io_mainOldEpochResponses
+            << " prefetch_errors=" << model_->io_prefetchErrors
+#endif
+            ;
+        throw std::runtime_error(message.str());
+      }
+    }
+
+    callbacks_.require_conserved();
+    aggregator_.require_drained();
+    require_rtl_clean();
+    memory_->PrintStats();
+    model_->final();
+    write_summary(main.rising_cycles, link.rising_cycles, memory.rising_cycles);
+    return 0;
+  }
+
+ private:
+  void validate_paths() const {
+    if (!std::filesystem::is_regular_file(options_.config)) {
+      throw std::invalid_argument("G10 DRAM INI does not exist");
+    }
+    if (!std::filesystem::is_directory(options_.output_dir) ||
+        !std::filesystem::is_empty(options_.output_dir)) {
+      throw std::invalid_argument(
+          "G10 DRAM output directory must exist and be empty");
+    }
+    if (!options_.summary.parent_path().empty()) {
+      std::filesystem::create_directories(
+          options_.summary.parent_path());
+    }
+  }
+
+  const LockedProfile& locked_profile() const {
+    const auto profile = std::find_if(
+        kLockedProfiles.begin(),
+        kLockedProfiles.end(),
+        [this](const LockedProfile& candidate) {
+          return candidate.rate_mtps == options_.profile_rate;
+        });
+    if (profile == kLockedProfiles.end()) {
+      throw std::logic_error("unknown validated G10 profile");
+    }
+    return *profile;
+  }
+
+  void validate_locked_profile() {
+    const std::string bytes = read_binary(options_.config);
+    actual_config_sha256_ = sha256(bytes);
+    if (actual_config_sha256_ != options_.config_sha256) {
+      throw std::runtime_error(
+          "G10 INI SHA-256 differs from --config-sha256");
+    }
+
+    std::istringstream stream(bytes);
+    std::ostringstream normalized;
+    std::string line;
+    std::optional<std::uint32_t> observed;
+    while (std::getline(stream, line)) {
+      const bool had_carriage_return =
+          !line.empty() && line.back() == '\r';
+      if (had_carriage_return) {
+        line.pop_back();
+      }
+      const std::string prefix = "channels = ";
+      if (line.rfind(prefix, 0u) == 0u) {
+        if (observed) {
+          throw std::runtime_error("G10 INI repeats channels");
+        }
+        observed = parse_u32(line.substr(prefix.size()), "INI channels");
+        line = "channels = 1";
+      }
+      normalized << line;
+      if (had_carriage_return) {
+        normalized << '\r';
+      }
+      if (!stream.eof()) {
+        normalized << '\n';
+      }
+    }
+    if (!observed || *observed != kChannels) {
+      throw std::runtime_error(
+          "G10 INI channels differ from compiled RTL");
+    }
+    normalized_config_sha256_ = sha256(normalized.str());
+    if (normalized_config_sha256_ != locked_profile().base_sha256) {
+      throw std::runtime_error(
+          "G10 INI is not the selected locked profile "
+          "(only the channels field may differ)");
+    }
+  }
+
+  void initialize_ports() {
+    model_->io_mainClock = 0u;
+    model_->io_linkClock = 0u;
+    model_->io_memoryClock = 0u;
+    model_->io_mainReset = 1u;
+    model_->io_linkReset = 1u;
+    model_->io_memoryReset = 1u;
+    model_->io_currentEpoch = 0u;
+    model_->io_prefetchDrain = 0u;
+    model_->io_request_valid = 0u;
+    model_->io_command_ready = 0u;
+    model_->io_completion_valid = 0u;
+    model_->io_terminal_ready = 1u;
+    model_->io_consumerEnable = 0u;
+    model_->io_measurementEnable = 0u;
+    model_->eval();
+    if (model_->io_elaboratedChannels != kChannels) {
+      throw std::runtime_error(
+          "G10 generated RTL channel count mismatch");
+    }
+    const bool rtl_link_bypass = model_->io_structuralLinkBypass != 0u;
+    if (rtl_link_bypass != !kLinked) {
+      throw std::runtime_error(
+          "G10 generated RTL topology differs from G10_TOPOLOGY");
+    }
+  }
+
+  void drive_inputs() {
+    const bool running = reset_released_;
+    model_->io_currentEpoch =
+        manager_.phase() <= RunPhase::kWarmupBoundary ? 0u : 1u;
+    model_->io_measurementEnable =
+        manager_.phase() >= RunPhase::kMeasurementOffering ? 1u : 0u;
+    model_->io_prefetchDrain =
+        manager_.prefetch_drain_requested() ? 1u : 0u;
+    const auto& offer = manager_.offer();
+    model_->io_request_valid = running && offer ? 1u : 0u;
+    if (offer) {
+      set_wide(
+          model_->io_request_payload,
+          varp::contract::pack(offer->request));
+    }
+    model_->io_command_ready = running ? 1u : 0u;
+    model_->io_completion_valid = 0u;
+    if (!completion_queue_.empty() &&
+        completion_queue_.front().visible_after_fs < time_fs_) {
+      const auto& completion = completion_queue_.front().completion;
+      model_->io_completion_valid = 1u;
+      model_->io_completion_payload_requestId =
+          completion.key.request_id;
+      model_->io_completion_payload_epoch = completion.key.epoch;
+      model_->io_completion_payload_internalBurstIndex =
+          completion.key.internal_burst_index;
+      model_->io_completion_payload_channel =
+          static_cast<std::uint8_t>(completion.channel);
+      model_->io_completion_payload_status = completion.status;
+      model_->io_completion_payload_flags = completion.flags;
+      model_->io_completion_payload_errorCode = completion.error_code;
+      model_->io_completion_payload_requestDataTag =
+          completion.request_data_tag;
+    }
+  }
+
+  static void toggle(bool due, Clock& clock, CData& signal) {
+    if (!due) {
+      return;
+    }
+    clock.high = !clock.high;
+    signal = clock.high;
+    clock.next_edge_fs += clock.half_period_fs;
+    if (clock.high) {
+      ++clock.rising_cycles;
+    }
+  }
+
+  CommandSnapshot snapshot_command() const {
+    CommandSnapshot result;
+    result.request = get_wide(model_->io_command_payload_request);
+    const auto request = varp::contract::unpack_request(result.request);
+    result.epoch = model_->io_command_payload_epoch;
+    result.request_id = request.request_id;
+    result.internal_burst_index =
+        model_->io_command_payload_internalBurstIndex;
+    result.internal_burst_count =
+        model_->io_command_payload_internalBurstCount;
+    result.address_bytes = model_->io_command_payload_addressBytes;
+    result.length_bytes = model_->io_command_payload_lengthBytes;
+    result.operation =
+        static_cast<Operation>(model_->io_command_payload_operation);
+    result.traffic_class =
+        model_->io_command_payload_trafficClass;
+    result.channel = model_->io_command_payload_channel;
+    result.rank = model_->io_command_payload_rank;
+    result.bank = model_->io_command_payload_bank;
+    result.row = model_->io_command_payload_row;
+    result.column = model_->io_command_payload_column;
+    return result;
+  }
+
+  void accept_command(const CommandSnapshot& command) {
+    if (command.operation != Operation::kRead) {
+      throw std::runtime_error("G10 workload emitted a non-read command");
+    }
+    const auto request = varp::contract::unpack_request(command.request);
+    const auto transactions =
+        varp::g06::make_native_transactions(command, geometry_);
+    aggregator_.begin(
+        command, static_cast<std::uint32_t>(transactions.size()));
+    if (!completion_semantics_
+             .emplace(
+                 key(command),
+                 CompletionSemantics{
+                     varp::g10::expected_payload_tag(
+                         options_.seed,
+                         request.address_bytes,
+                         request.length_bytes),
+                     request.flags})
+             .second) {
+      throw std::logic_error("G10 duplicate command semantics");
+    }
+    for (const auto& transaction : transactions) {
+      issue_queues_.at(transaction.coordinate.channel)
+          .push_back(PendingNative{command, transaction, time_fs_});
+    }
+  }
+
+  bool issue_dram_transactions() {
+    if (!reset_released_) {
+      return false;
+    }
+    bool progress = false;
+    for (std::uint32_t channel = 0u; channel < kChannels; ++channel) {
+      auto& queue = issue_queues_[channel];
+      if (queue.empty() || queue.front().eligible_after_fs >= time_fs_) {
+        continue;
+      }
+      const auto& pending = queue.front();
+      const auto address = pending.transaction.dram_address_bytes;
+      const auto is_write = pending.transaction.is_write;
+      if (!memory_->WillAcceptTransaction(address, is_write)) {
+        continue;
+      }
+      if (!memory_->AddTransaction(address, is_write)) {
+        throw std::logic_error(
+            "G10 AddTransaction failed after WillAcceptTransaction");
+      }
+      NativeIdentity identity{
+          pending.command.epoch,
+          pending.command.request_id,
+          pending.command.internal_burst_index,
+          pending.transaction.line.index,
+          pending.transaction.line.count,
+          pending.transaction.coordinate.channel,
+          pending.command.operation,
+          pending.transaction.line.logical_line_address_bytes,
+          address,
+          is_write,
+          0u,
+          pending.transaction.line.logical_line_address_bytes +
+              pending.transaction.line.useful_offset_bytes,
+          pending.transaction.line.useful_bytes,
+      };
+      callbacks_.enqueue(identity);
+      queue.pop_front();
+      progress = true;
+    }
+    return progress;
+  }
+
+  void accept_callback(const NativeIdentity& identity) {
+    auto completion = aggregator_.record(identity);
+    if (!completion) {
+      return;
+    }
+    const auto found = completion_semantics_.find(key(identity));
+    if (found == completion_semantics_.end()) {
+      throw std::logic_error("G10 callback lacks completion semantics");
+    }
+    completion->request_data_tag = found->second.data_tag;
+    completion->flags = found->second.flags;
+    completion_semantics_.erase(found);
+    completion_queue_.push_back(
+        CompletionEnvelope{*completion, time_fs_});
+  }
+
+  DrainState drain_state() const {
+    std::uint64_t issue_entries = completion_queue_.size();
+    for (const auto& queue : issue_queues_) {
+      issue_entries += queue.size();
+    }
+    return DrainState{
+        model_->io_memoryQueueOccupancy,
+        model_->io_transportEmpty ? 0u : 1u,
+        static_cast<std::uint64_t>(
+            model_->io_outstandingOccupancy +
+            model_->io_memoryReorderOccupancy
+#if VARP_G10_LINKED
+            + model_->io_memoryIngressOccupancy
+#endif
+            ),
+        model_->io_tokenOccupancy,
+        issue_entries + aggregator_.pending_commands(),
+        callbacks_.captured(),
+        callbacks_.outstanding(),
+        model_->io_prefetchInFlightLines,
+        model_->io_prefetchWaiterLines,
+        model_->io_prefetchValidLines,
+        model_->io_creditsBalanced != 0u,
+    };
+  }
+
+  bool advance_phase() {
+    const auto state = drain_state();
+    if (manager_.phase() == RunPhase::kWarmupBoundary &&
+        state.fully_drained()) {
+      manager_.confirm_warmup_boundary(
+          state,
+          varp::g10::DramBaseline{
+              dram_cycles_,
+              {callbacks_.accepted_count(), callbacks_.callback_count()}});
+      warmup_boundary_dram_cycle_ = dram_cycles_;
+      return true;
+    }
+    if (manager_.phase() == RunPhase::kMeasurementQuiescent &&
+        state.quiescent_except_valid_prefetch()) {
+      manager_.confirm_measurement_quiescent(state);
+      return true;
+    }
+    if (manager_.phase() == RunPhase::kPrefetchDraining &&
+        model_->io_prefetchDrainDone && state.fully_drained()) {
+      manager_.confirm_prefetch_drained(state);
+      return true;
+    }
+    return false;
+  }
+
+  void require_rtl_clean() const {
+    if (model_->io_ordinalExhausted ||
+        model_->io_measurementAccepted != manager_.measured_accepted() ||
+        model_->io_measurementTerminal != manager_.measured_terminal() ||
+        model_->io_measurementBufferedBytes != 0u ||
+        !measurement_complete_seen_ ||
+        !model_->io_transportEmpty ||
+        !model_->io_creditsBalanced ||
+        model_->io_memoryQueueOccupancy != 0u ||
+        model_->io_memoryReorderOccupancy != 0u ||
+        model_->io_outstandingOccupancy != 0u ||
+        model_->io_tokenOccupancy != 0u ||
+        model_->io_prefetchActiveTiles != 0u ||
+        model_->io_prefetchInFlightLines != 0u ||
+        model_->io_prefetchValidLines != 0u ||
+        model_->io_prefetchWaiterLines != 0u) {
+      std::ostringstream message;
+      message
+          << "G10 final RTL conservation failed"
+          << " ordinal_exhausted="
+          << static_cast<unsigned>(model_->io_ordinalExhausted)
+          << " measurement_accepted=" << model_->io_measurementAccepted
+          << " measurement_terminal=" << model_->io_measurementTerminal
+          << " measurement_buffered="
+          << model_->io_measurementBufferedBytes
+          << " measurement_complete_seen="
+          << measurement_complete_seen_
+          << " transport_empty="
+          << static_cast<unsigned>(model_->io_transportEmpty)
+          << " credits_balanced="
+          << static_cast<unsigned>(model_->io_creditsBalanced)
+          << " memory_queue="
+          << static_cast<unsigned>(model_->io_memoryQueueOccupancy)
+          << " memory_reorder="
+          << static_cast<unsigned>(model_->io_memoryReorderOccupancy)
+          << " outstanding="
+          << static_cast<unsigned>(model_->io_outstandingOccupancy)
+          << " token="
+          << static_cast<unsigned>(model_->io_tokenOccupancy)
+          << " prefetch_active="
+          << static_cast<unsigned>(model_->io_prefetchActiveTiles)
+          << " prefetch_inflight="
+          << static_cast<unsigned>(model_->io_prefetchInFlightLines)
+          << " prefetch_valid="
+          << static_cast<unsigned>(model_->io_prefetchValidLines)
+          << " prefetch_waiters="
+          << static_cast<unsigned>(model_->io_prefetchWaiterLines);
+      throw std::logic_error(message.str());
+    }
+#if VARP_G10_LINKED
+    if (model_->io_memoryIngressOccupancy != 0u ||
+        model_->io_memoryIngressDuplicates != 0u ||
+        model_->io_memoryIngressInvalidPackets != 0u ||
+        model_->io_memoryIngressOldEpochPackets != 0u ||
+        model_->io_mainDuplicateResponses != 0u ||
+        model_->io_mainInvalidResponses != 0u ||
+        model_->io_mainOldEpochResponses != 0u ||
+        model_->io_prefetchErrors != 0u) {
+      throw std::logic_error("G10 linked RTL reported a correctness error");
+    }
+#endif
+    if (!completion_semantics_.empty() || !completion_queue_.empty()) {
+      throw std::logic_error("G10 native completion state is not empty");
+    }
+  }
+
+  void write_summary(
+      std::uint64_t main_cycles,
+      std::uint64_t link_cycles,
+      std::uint64_t memory_cycles) const {
+    std::ofstream stream(options_.summary);
+    if (!stream) {
+      throw std::runtime_error("cannot create G10 summary");
+    }
+    stream << "{\n"
+           << "  \"status\": \"succeeded_component\",\n"
+           << "  \"topology\": \"" << (kLinked ? "linked" : "direct")
+           << "\",\n"
+           << "  \"channels\": " << kChannels << ",\n"
+           << "  \"profile_rate_mtps\": " << options_.profile_rate << ",\n"
+           << "  \"config_sha256\": \"" << actual_config_sha256_ << "\",\n"
+           << "  \"normalized_profile_sha256\": \""
+           << normalized_config_sha256_ << "\",\n"
+           << "  \"main_period_fs\": " << options_.main_period_fs << ",\n"
+           << "  \"main_phase_fs\": " << options_.main_phase_fs << ",\n"
+           << "  \"link_period_fs\": " << options_.link_period_fs << ",\n"
+           << "  \"link_phase_fs\": " << options_.link_phase_fs << ",\n"
+           << "  \"memory_period_fs\": " << options_.memory_period_fs << ",\n"
+           << "  \"memory_phase_fs\": " << options_.memory_phase_fs << ",\n"
+           << "  \"dram_period_fs\": " << dram_period_fs_ << ",\n"
+           << "  \"dram_phase_fs\": " << options_.dram_phase_fs << ",\n"
+           << "  \"workload\": \""
+           << varp::g10::workload_name(options_.workload) << "\",\n"
+           << "  \"seed\": " << options_.seed << ",\n"
+           << "  \"warmup_requests\": 1,\n"
+           << "  \"measured_requests\": "
+           << manager_.measured_terminal() << ",\n"
+           << "  \"measured_payload_bytes\": "
+           << manager_.measured_payload_bytes() << ",\n"
+           << "  \"warmup_boundary_dram_cycle\": "
+           << warmup_boundary_dram_cycle_ << ",\n"
+           << "  \"final_dram_cycle\": " << dram_cycles_ << ",\n"
+           << "  \"main_cycles\": " << main_cycles << ",\n"
+           << "  \"link_cycles\": " << link_cycles << ",\n"
+           << "  \"memory_cycles\": " << memory_cycles << "\n"
+           << "}\n";
+  }
+
+  Options options_;
+  RunManagerCore manager_;
+  DerivedGeometry geometry_;
+  std::vector<std::deque<PendingNative>> issue_queues_;
+  OrderedCallbackTable callbacks_;
+  CompletionAggregator aggregator_;
+  std::map<CommandKey, CompletionSemantics> completion_semantics_;
+  std::deque<CompletionEnvelope> completion_queue_;
+  std::unique_ptr<VerilatedContext> context_;
+  std::unique_ptr<VG10CosimTop> model_;
+  std::unique_ptr<dramsim3::MemorySystem> memory_;
+  std::uint64_t time_fs_{};
+  std::uint64_t dram_period_fs_{};
+  std::uint64_t dram_cycles_{};
+  std::uint64_t warmup_boundary_dram_cycle_{};
+  std::string actual_config_sha256_;
+  std::string normalized_config_sha256_;
+  bool reset_released_{};
+  bool measurement_complete_seen_{};
+};
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  try {
+    Simulation simulation(parse_options(argc, argv));
+    return simulation.run();
+  } catch (const std::exception& error) {
+    std::cerr << "G10_COSIM_ERROR: " << error.what() << '\n';
+    return 1;
+  }
+}
