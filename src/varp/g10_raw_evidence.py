@@ -35,6 +35,8 @@ BACKEND_KEYS = {
     "dram_phase_fs",
     "workload",
     "seed",
+    "max_in_flight",
+    "native_bridge_capacity",
     "warmup_requests",
     "measured_requests",
     "measured_payload_bytes",
@@ -155,6 +157,8 @@ def _load_backend(root: Path) -> dict[str, Any]:
         or backend["profile_rate_mtps"] not in (800, 1066, 1333, 1600)
         or backend["workload"] not in ("attention", "lm_head", "mlp")
         or backend["seed"] not in (7, 19, 43)
+        or not 0 < backend["max_in_flight"] <= 1_000_000
+        or backend["native_bridge_capacity"] != 2
         or not digest.fullmatch(backend["config_sha256"])
         or not digest.fullmatch(backend["normalized_profile_sha256"])
         or backend["warmup_requests"] != 1

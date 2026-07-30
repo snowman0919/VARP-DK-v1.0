@@ -64,6 +64,10 @@ using varp::g10::ScheduledRequest;
 
 constexpr std::uint32_t kChannels = VARP_G10_CHANNELS;
 constexpr bool kLinked = VARP_G10_LINKED != 0;
+// One RTL command expands atomically into at most two 64-byte native
+// transactions.  Keep exactly one command of elastic storage in the native
+// bridge so DRAMsim3 service pressure reaches the RTL memory queue.
+constexpr std::uint64_t kNativeBridgeCapacity = 2u;
 constexpr std::uint64_t kDefaultMaxTimeFs = 10'000'000'000'000ull;
 constexpr std::uint64_t kDefaultDeadlockFs = 5'000'000'000ull;
 
@@ -76,7 +80,7 @@ struct Options {
   std::string config_sha256;
   varp::g10::WorkloadKind workload{varp::g10::WorkloadKind::kAttention};
   std::uint32_t seed{7u};
-  std::uint32_t max_in_flight{16u};
+  std::uint32_t max_in_flight{64u};
   std::uint64_t main_period_fs{10'000'000u};
   std::uint64_t main_phase_fs{};
   std::uint64_t link_period_fs{14'000'000u};
@@ -1512,7 +1516,15 @@ class Simulation {
           model_->io_request_payload,
           varp::contract::pack(offer->request));
     }
-    model_->io_command_ready = running ? 1u : 0u;
+    // The native bridge is finite: every accepted transaction occupies a slot
+    // until its DRAMsim3 completion callback. Reserve the maximum two 64-byte
+    // transactions carried by one 128-byte RTL command before asserting ready.
+    model_->io_command_ready =
+        running &&
+                resident_native_transactions() + 2u <=
+                    kNativeBridgeCapacity
+            ? 1u
+            : 0u;
     model_->io_completion_valid = 0u;
     if (!completion_queue_.empty() &&
         completion_queue_.front().visible_after_fs < time_fs_) {
@@ -1594,6 +1606,10 @@ class Simulation {
       issue_queues_.at(transaction.coordinate.channel)
           .push_back(PendingNative{command, transaction, time_fs_});
     }
+    if (resident_native_transactions() > kNativeBridgeCapacity) {
+      throw std::logic_error(
+          "G10 native bridge capacity exceeded");
+    }
   }
 
   bool issue_dram_transactions() {
@@ -1660,6 +1676,14 @@ class Simulation {
       progress = true;
     }
     return progress;
+  }
+
+  std::uint64_t resident_native_transactions() const {
+    std::uint64_t result = 0u;
+    for (const auto& queue : issue_queues_) {
+      result += queue.size();
+    }
+    return result + callbacks_.outstanding();
   }
 
   void accept_callback(const NativeIdentity& identity) {
@@ -1825,6 +1849,9 @@ class Simulation {
            << "  \"workload\": \""
            << varp::g10::workload_name(options_.workload) << "\",\n"
            << "  \"seed\": " << options_.seed << ",\n"
+           << "  \"max_in_flight\": " << options_.max_in_flight << ",\n"
+           << "  \"native_bridge_capacity\": "
+           << kNativeBridgeCapacity << ",\n"
            << "  \"warmup_requests\": 1,\n"
            << "  \"measured_requests\": "
            << manager_.measured_terminal() << ",\n"

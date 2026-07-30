@@ -42,6 +42,8 @@ class RawEvidenceFixture:
             "dram_phase_fs": 0,
             "workload": "attention",
             "seed": 7,
+            "max_in_flight": 64,
+            "native_bridge_capacity": 2,
             "warmup_requests": 1,
             "measured_requests": 1,
             "measured_payload_bytes": 128,
@@ -408,6 +410,8 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("clock_period", "clock sequence"),
             ("summary_final", "final clock aggregate"),
             ("boolean_summary", "backend integer"),
+            ("inflight_window", "invalid G10 backend summary"),
+            ("bridge_capacity", "invalid G10 backend summary"),
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
             ("warmup_phase", "warmup lifecycle phase"),
@@ -465,6 +469,8 @@ class G10RawEvidenceTests(unittest.TestCase):
                     "summary_count",
                     "summary_final",
                     "boolean_summary",
+                    "inflight_window",
+                    "bridge_capacity",
                 ):
                     backend = json.loads(
                         (Path(temporary.name) / "backend.json").read_text(
@@ -475,8 +481,12 @@ class G10RawEvidenceTests(unittest.TestCase):
                         backend["scheduler_measured_transactions"] = 3
                     elif mutation == "summary_final":
                         backend["main_cycles"] = 13
-                    else:
+                    elif mutation == "boolean_summary":
                         backend["warmup_requests"] = True
+                    elif mutation == "inflight_window":
+                        backend["max_in_flight"] = 0
+                    else:
+                        backend["native_bridge_capacity"] = 3
                     fixture.write_backend(backend)
                 elif mutation == "relabel_direct":
                     rows = fixture.read("burst_events.csv")
