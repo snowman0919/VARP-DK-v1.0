@@ -10,6 +10,7 @@ import re
 from typing import Any, Iterable, Iterator
 
 from varp.g10_g07_evidence import validate_g07_evidence
+from varp.g10_profiles import EXPECTED_RATES, load_and_validate
 from varp.workbench_support import strict_json_bytes
 
 
@@ -1634,6 +1635,47 @@ def validate_qd_factor(
     }
 
 
+def validate_r_factor(
+    project_root: Path,
+    raw_report: dict[str, Any],
+    expected_rate_mtps: int,
+) -> dict[str, Any]:
+    """Bind one R child to its complete registered profile digest."""
+
+    if (
+        isinstance(expected_rate_mtps, bool)
+        or expected_rate_mtps not in EXPECTED_RATES
+    ):
+        raise ValueError("unknown G10 R level")
+    registry = load_and_validate(project_root)
+    profile = next(
+        row
+        for row in registry["profiles"]
+        if row["rate_mtps"] == expected_rate_mtps
+    )
+    tck_parts = profile["tck_ns"].split(".")
+    tck_fs = int(tck_parts[0]) * 1_000_000
+    if len(tck_parts) == 2:
+        tck_fs += int(tck_parts[1].ljust(6, "0"))
+    if (
+        raw_report.get("profile_rate_mtps") != expected_rate_mtps
+        or raw_report.get("normalized_profile_sha256")
+        != profile["sha256"]
+        or raw_report.get("dram_period_fs") != tck_fs
+    ):
+        raise ValueError("G10 R registered profile identity mismatch")
+    return {
+        "schema_version": "varp.g10.r-factor-validation.v1",
+        "profile_rate_mtps": expected_rate_mtps,
+        "profile_path": profile["path"],
+        "profile_sha256": profile["sha256"],
+        "dram_period_fs": tck_fs,
+        "shared_geometry": registry["shared"],
+        "timing_cycles": profile["timing_cycles"],
+        "valid": True,
+    }
+
+
 def validate_mapping_factor(
     raw_report: dict[str, Any],
     expected_policy: str,
@@ -1859,6 +1901,12 @@ def validate_raw_evidence(
         "schema_version": "varp.g10.raw-evidence-validation.v1",
         "topology": backend["topology"],
         "channels": backend["channels"],
+        "profile_rate_mtps": backend["profile_rate_mtps"],
+        "config_sha256": backend["config_sha256"],
+        "normalized_profile_sha256": backend[
+            "normalized_profile_sha256"
+        ],
+        "dram_period_fs": backend["dram_period_fs"],
         "measured_requests": len(demand_rows),
         "measured_bursts": len(burst_rows),
         "measured_native_transactions": len(mapping_rows),

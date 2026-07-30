@@ -15,6 +15,7 @@ from varp.g10_raw_evidence import (
     _validate_queue,
     validate_mapping_factor,
     validate_qd_factor,
+    validate_r_factor,
     validate_raw_evidence,
     validate_qp_factor,
 )
@@ -464,6 +465,41 @@ class G10RawEvidenceTests(unittest.TestCase):
                             "measured_mapping_observations": observations,
                         },
                         policy,
+                    )
+
+    def test_registered_profile_factor_binds_all_four_levels(self) -> None:
+        expected_periods = {
+            800: 2_500_000,
+            1066: 1_875_000,
+            1333: 1_500_000,
+            1600: 1_250_000,
+        }
+        profiles = json.loads(
+            (ROOT / "configs/dram/g10_profiles.json").read_text(
+                encoding="utf-8"
+            )
+        )["profiles"]
+        for profile in profiles:
+            rate = profile["rate_mtps"]
+            with self.subTest(rate=rate):
+                report = {
+                    "profile_rate_mtps": rate,
+                    "normalized_profile_sha256": profile["sha256"],
+                    "dram_period_fs": expected_periods[rate],
+                }
+                proof = validate_r_factor(ROOT, report, rate)
+                self.assertTrue(proof["valid"])
+                self.assertEqual(
+                    proof["timing_cycles"], profile["timing_cycles"]
+                )
+                with self.assertRaisesRegex(ValueError, "identity"):
+                    validate_r_factor(
+                        ROOT,
+                        {
+                            **report,
+                            "normalized_profile_sha256": "0" * 64,
+                        },
+                        rate,
                     )
 
     def test_registry_digest_is_pinned(self) -> None:
