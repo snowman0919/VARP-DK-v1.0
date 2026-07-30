@@ -19,7 +19,7 @@
   "scala_key": "varp.plugins.AdaptiveThresholdPrefetchProvider",
   "source_digests": [
     {"path": "src/varp/plugins/prefetch.py", "sha256": "e99e2e471dc6ba4e0f2de1fe86142ac69df940812fa4bf9184776a8bab57f246"},
-    {"path": "hw/src/main/scala/varp/plugins/PolicySdk.scala", "sha256": "4906d918f2d8fddcffecfe80e79dcf202e7cb46e911256664b166bf02a371cad"},
+    {"path": "hw/src/main/scala/varp/plugins/PolicySdk.scala", "sha256": "1169b892154ea954008c95bd147c5f54cb541f5b00b7e03b005d0b1f55edab38"},
     {"path": "hw/src/main/scala/varp/plugins/PolicyRtl.scala", "sha256": "a13318c792e836389e54a35aaad9a5c4975955da23e2a652d19ba931a96228b9"}
   ]
 }

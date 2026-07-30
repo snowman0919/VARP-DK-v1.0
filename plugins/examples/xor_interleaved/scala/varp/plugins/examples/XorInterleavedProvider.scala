@@ -5,6 +5,7 @@ import varp.plugins._
 import spinal.core._
 
 final class XorInterleavedProvider extends MapperProvider {
+  override val rtlMode: Int = 5
   override val mapper: AddressMapper = new AddressMapper {
     override def map(
         request: VarpContract.Request,

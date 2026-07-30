@@ -4,6 +4,7 @@ import varp.generated.VarpContract
 import spinal.core._
 
 final class BankAwareMapperProvider extends MapperProvider {
+  override val rtlMode: Int = 4
   override val mapper: AddressMapper = new AddressMapper {
     override def map(
         request: VarpContract.Request,

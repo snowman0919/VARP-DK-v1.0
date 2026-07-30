@@ -43,6 +43,7 @@ BACKEND_KEYS = {
     "consumer_denominator",
     "consumer_fifo_depth",
     "reorder_depth",
+    "mapping_policy_id",
     "prefetch_policy_id",
     "prefetch_distance_tiles",
     "double_buffer_depth",
@@ -188,6 +189,7 @@ def _load_backend(root: Path) -> dict[str, Any]:
         not in ((3, 2), (16, 1), (48, 1))
         or backend["consumer_fifo_depth"] != 16
         or backend["reorder_depth"] != 16
+        or backend["mapping_policy_id"] not in range(5)
         or (
             backend["prefetch_policy_id"],
             backend["prefetch_distance_tiles"],
@@ -1810,6 +1812,107 @@ def validate_p_factor(
     }
 
 
+def validate_s_factor(
+    project_root: Path,
+    raw_report: dict[str, Any],
+    expected_structure: str,
+) -> dict[str, Any]:
+    """Validate one atomic A--E structure preset from raw execution."""
+
+    presets = {
+        "A": ("direct", 1, 0, "none"),
+        "B": ("direct", 4, 0, "none"),
+        "C": ("linked", 4, 1, "none"),
+        "D": ("linked", 4, 2, "none"),
+        "E": ("linked", 4, 2, "sequential_next_tile"),
+    }
+    if expected_structure not in presets:
+        raise ValueError("unknown G10 S level")
+    topology, channels, links, prefetch = presets[expected_structure]
+    if (
+        raw_report.get("topology") != topology
+        or raw_report.get("channels") != channels
+    ):
+        raise ValueError("G10 S topology or channel identity mismatch")
+    transactions = raw_report.get("measured_channel_transactions")
+    schedules = raw_report.get("measured_channel_schedules")
+    if (
+        not isinstance(transactions, list)
+        or schedules != transactions
+        or len(transactions) != channels
+        or any(
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or value <= 0
+            for value in transactions
+        )
+    ):
+        raise ValueError("G10 S lacks active-channel transaction coverage")
+    if (
+        raw_report.get("main_period_fs") != 10_000_000
+        or raw_report.get("link_period_fs") != 10_000_000
+        or raw_report.get("memory_period_fs") != 10_000_000
+        or raw_report.get("dram_period_fs") != 1_250_000
+        or any(
+            raw_report.get(key) != 0
+            for key in (
+                "main_phase_fs",
+                "link_phase_fs",
+                "memory_phase_fs",
+                "dram_phase_fs",
+            )
+        )
+    ):
+        raise ValueError("G10 S clock anchor mismatch")
+    validate_r_factor(project_root, raw_report, 1600)
+    validate_qd_factor(raw_report, 8)
+    validate_cr_factor(raw_report, 16, 1)
+    validate_p_factor(raw_report, prefetch)
+    if raw_report.get("measured_queue_policy_id") != 0:
+        raise ValueError("G10 S queue anchor is not FIFO")
+    matching = raw_report.get("measured_mapping_matching_policies")
+    observations = raw_report.get("measured_mapping_observations")
+    if (
+        not isinstance(matching, list)
+        or "linear" not in matching
+        or raw_report.get("mapping_policy_id") != 0
+        or isinstance(observations, bool)
+        or not isinstance(observations, int)
+        or observations <= 0
+    ):
+        raise ValueError("G10 S mapping anchor lacks linear evidence")
+    configuration = raw_report.get("measured_link_configuration")
+    link_events = raw_report.get("measured_link_event_counts")
+    if topology == "direct":
+        if configuration is not None or link_events != {}:
+            raise ValueError("G10 direct S contains link evidence")
+    else:
+        expected_link = {
+            "link_count": links,
+            "link_width_bits": 128,
+            "fixed_latency_cycles": 2,
+            "fifo_depth": 16,
+            "credit_depth": 16,
+            "credit_return_cycles": 2,
+        }
+        if configuration != expected_link or not isinstance(
+            link_events, dict
+        ) or not link_events:
+            raise ValueError("G10 linked S link anchor mismatch")
+    return {
+        "schema_version": "varp.g10.s-factor-validation.v1",
+        "structure": expected_structure,
+        "topology": topology,
+        "channels": channels,
+        "links": links,
+        "mapping_policy": "linear",
+        "prefetch_policy": prefetch,
+        "double_buffer_depth": 2 if expected_structure == "E" else 0,
+        "measured_channel_transactions": transactions,
+        "valid": True,
+    }
+
+
 def _require_link_configuration(
     raw_report: dict[str, Any],
 ) -> dict[str, int]:
@@ -1981,7 +2084,17 @@ def validate_mapping_factor(
     if expected_policy not in MAPPING_POLICIES:
         raise ValueError(f"unknown G10 mapping policy: {expected_policy}")
     matching = raw_report.get("measured_mapping_matching_policies")
-    if matching != [expected_policy]:
+    policy_ids = {
+        "linear": 0,
+        "burst_interleaved": 1,
+        "output_partition": 2,
+        "lane_affine": 3,
+        "bank_aware": 4,
+    }
+    if (
+        matching != [expected_policy]
+        or raw_report.get("mapping_policy_id") != policy_ids[expected_policy]
+    ):
         raise ValueError(
             "G10 M does not uniquely identify the expected mapping policy"
         )
@@ -1995,6 +2108,7 @@ def validate_mapping_factor(
     return {
         "schema_version": "varp.g10.mapping-factor-validation.v1",
         "mapping_policy": expected_policy,
+        "mapping_policy_id": policy_ids[expected_policy],
         "measured_mapping_observations": observations,
         "valid": True,
     }
@@ -2217,9 +2331,17 @@ def validate_raw_evidence(
         "consumer_denominator": backend["consumer_denominator"],
         "consumer_fifo_depth": backend["consumer_fifo_depth"],
         "reorder_depth": backend["reorder_depth"],
+        "mapping_policy_id": backend["mapping_policy_id"],
         "prefetch_policy_id": backend["prefetch_policy_id"],
         "prefetch_distance_tiles": backend["prefetch_distance_tiles"],
         "double_buffer_depth": backend["double_buffer_depth"],
+        "main_period_fs": backend["main_period_fs"],
+        "main_phase_fs": backend["main_phase_fs"],
+        "link_period_fs": backend["link_period_fs"],
+        "link_phase_fs": backend["link_phase_fs"],
+        "memory_period_fs": backend["memory_period_fs"],
+        "memory_phase_fs": backend["memory_phase_fs"],
+        "dram_phase_fs": backend["dram_phase_fs"],
         "measured_consumer_events": len(consumer_rows),
         "measured_channel_transactions": channel_transactions,
         "measured_channel_schedules": channel_schedules,

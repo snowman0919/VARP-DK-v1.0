@@ -12,8 +12,8 @@
   "scala_key": "varp.plugins.BankAwareMapperProvider",
   "source_digests": [
     {"path": "src/varp/plugins/mapping.py", "sha256": "6a5bf55a4a89f39220cae1bfff3c33b22c59cb16463fbe5e6a57b3111c25fe29"},
-    {"path": "hw/src/main/scala/varp/plugins/PolicySdk.scala", "sha256": "4906d918f2d8fddcffecfe80e79dcf202e7cb46e911256664b166bf02a371cad"},
+    {"path": "hw/src/main/scala/varp/plugins/PolicySdk.scala", "sha256": "1169b892154ea954008c95bd147c5f54cb541f5b00b7e03b005d0b1f55edab38"},
     {"path": "hw/src/main/scala/varp/plugins/PolicyRtl.scala", "sha256": "a13318c792e836389e54a35aaad9a5c4975955da23e2a652d19ba931a96228b9"},
-    {"path": "plugins/mapping/bank_aware/scala/varp/plugins/BankAwareMapperProvider.scala", "sha256": "7a9b9016a7203534e8ef54896a30176d936c2e8d4e5aca0909966f7de689e864"}
+    {"path": "plugins/mapping/bank_aware/scala/varp/plugins/BankAwareMapperProvider.scala", "sha256": "f21e3ce91aaf8877d741448507d1fd841e59dee86eec7ee1505d9e680c572f45"}
   ]
 }

@@ -11,6 +11,7 @@ trait QueueProvider extends PluginProvider {
 }
 trait MapperProvider extends PluginProvider {
   def mapper: AddressMapper
+  def rtlMode: Int
   def rtlChannel(burst: UInt, geometry: Geometry): UInt
   def rtlChannelForRequest(
       burst: UInt,
@@ -180,6 +181,7 @@ object LinearMapper extends AddressMapper {
 
 final class LinearMapperProvider extends MapperProvider {
   override val mapper: AddressMapper = LinearMapper
+  override val rtlMode: Int = 0
   override def rtlChannel(burst: UInt, geometry: Geometry): UInt =
     ((burst / (geometry.columns * geometry.banks)) % geometry.channels)
       .resize(math.max(1, log2Up(geometry.channels)))
@@ -207,6 +209,7 @@ object BurstInterleavedMapper extends AddressMapper {
 
 final class BurstInterleavedMapperProvider extends MapperProvider {
   override val mapper: AddressMapper = BurstInterleavedMapper
+  override val rtlMode: Int = 1
   override def rtlChannel(burst: UInt, geometry: Geometry): UInt =
     (burst % geometry.channels)
       .resize(math.max(1, log2Up(geometry.channels)))

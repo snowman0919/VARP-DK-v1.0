@@ -126,6 +126,7 @@ class G06CosimTop(
     val elaboratedConsumerDenominator = out UInt (32 bits)
     val elaboratedConsumerFifoDepth = out UInt (6 bits)
     val elaboratedReorderDepth = out UInt (6 bits)
+    val elaboratedMappingPolicyId = out UInt (3 bits)
     val elaboratedPrefetchPolicyId = out UInt (2 bits)
     val elaboratedPrefetchDistance = out UInt (4 bits)
     val elaboratedDoubleBufferDepth = out UInt (2 bits)
@@ -366,6 +367,7 @@ class G06CosimTop(
   io.elaboratedConsumerDenominator := consumerDenominator
   io.elaboratedConsumerFifoDepth := WeightFifoDepth
   io.elaboratedReorderDepth := ReorderDepth
+  io.elaboratedMappingPolicyId := mapperProvider.rtlMode
   io.elaboratedPrefetchPolicyId := prefetchProvider.rtlMode
   io.elaboratedPrefetchDistance :=
     (if (prefetchProvider.rtlEnabled) prefetchProvider.rtlDistance else 0)

@@ -12,8 +12,8 @@
   "scala_key": "varp.plugins.LaneAffineMapperProvider",
   "source_digests": [
     {"path": "src/varp/plugins/mapping.py", "sha256": "6a5bf55a4a89f39220cae1bfff3c33b22c59cb16463fbe5e6a57b3111c25fe29"},
-    {"path": "hw/src/main/scala/varp/plugins/PolicySdk.scala", "sha256": "4906d918f2d8fddcffecfe80e79dcf202e7cb46e911256664b166bf02a371cad"},
+    {"path": "hw/src/main/scala/varp/plugins/PolicySdk.scala", "sha256": "1169b892154ea954008c95bd147c5f54cb541f5b00b7e03b005d0b1f55edab38"},
     {"path": "hw/src/main/scala/varp/plugins/PolicyRtl.scala", "sha256": "a13318c792e836389e54a35aaad9a5c4975955da23e2a652d19ba931a96228b9"},
-    {"path": "plugins/mapping/lane_affine/scala/varp/plugins/LaneAffineMapperProvider.scala", "sha256": "5fc4cf64640ca93b556783279f0c75c91b2c93115e88c7b678f87c8fc047dcb4"}
+    {"path": "plugins/mapping/lane_affine/scala/varp/plugins/LaneAffineMapperProvider.scala", "sha256": "ded5cdd39e908f99df7e3d9d7d8913225e47e490c30d36510910fc8b95272c98"}
   ]
 }

@@ -1297,6 +1297,10 @@ class Simulation {
       throw std::runtime_error(
           "G10 generated RTL prefetch configuration mismatch");
     }
+    if (model_->io_elaboratedMappingPolicyId > 4u) {
+      throw std::runtime_error(
+          "G10 generated RTL mapping configuration mismatch");
+    }
     const bool rtl_link_bypass = model_->io_structuralLinkBypass != 0u;
     if (rtl_link_bypass != !kLinked) {
       throw std::runtime_error(
@@ -1886,6 +1890,10 @@ class Simulation {
            << ",\n"
            << "  \"reorder_depth\": "
            << static_cast<unsigned>(model_->io_elaboratedReorderDepth)
+           << ",\n"
+           << "  \"mapping_policy_id\": "
+           << static_cast<unsigned>(
+                  model_->io_elaboratedMappingPolicyId)
            << ",\n"
            << "  \"prefetch_policy_id\": "
            << static_cast<unsigned>(

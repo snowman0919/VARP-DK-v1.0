@@ -98,6 +98,7 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val elaboratedConsumerDenominator = out UInt (32 bits)
     val elaboratedConsumerFifoDepth = out UInt (6 bits)
     val elaboratedReorderDepth = out UInt (6 bits)
+    val elaboratedMappingPolicyId = out UInt (3 bits)
     val elaboratedPrefetchPolicyId = out UInt (2 bits)
     val elaboratedPrefetchDistance = out UInt (4 bits)
     val elaboratedDoubleBufferDepth = out UInt (2 bits)
@@ -223,10 +224,11 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     config = ClockDomainConfig(resetKind = ASYNC)
   )
 
+  val mapperProvider = PolicyRegistry.mapperProvider(config.mapperKey)
   val mainArea = new ClockingArea(mainClockDomain) {
     val memory = new MemoryFpgaPipeline(
       PolicyRegistry.queueProvider(config.queueKey),
-      PolicyRegistry.mapperProvider(config.mapperKey),
+      mapperProvider,
       PolicyRegistry.prefetchProvider("none"),
       geometry,
       queueDepth = config.memoryQueueDepth,
@@ -360,6 +362,7 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.elaboratedConsumerDenominator := config.consumerDenominator
   io.elaboratedConsumerFifoDepth := config.consumerFifoDepth
   io.elaboratedReorderDepth := config.reorderDepth
+  io.elaboratedMappingPolicyId := mapperProvider.rtlMode
   io.elaboratedPrefetchPolicyId := 0
   io.elaboratedPrefetchDistance := 0
   io.elaboratedDoubleBufferDepth := 0

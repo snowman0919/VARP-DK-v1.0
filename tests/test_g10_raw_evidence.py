@@ -25,6 +25,7 @@ from varp.g10_raw_evidence import (
     validate_r_factor,
     validate_raw_evidence,
     validate_qp_factor,
+    validate_s_factor,
 )
 from varp.generated_contract import Request
 from varp.plugins.api import Geometry
@@ -63,6 +64,7 @@ class RawEvidenceFixture:
             "consumer_denominator": 1,
             "consumer_fifo_depth": 16,
             "reorder_depth": 16,
+            "mapping_policy_id": 0,
             "prefetch_policy_id": 0,
             "prefetch_distance_tiles": 0,
             "double_buffer_depth": 0,
@@ -422,6 +424,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             "lane_affine",
             "bank_aware",
         )
+        policy_ids = {name: index for index, name in enumerate(policies)}
         demands: dict[int, dict[str, int]] = {}
         requests: dict[int, Request] = {}
         for request_id in range(1_024):
@@ -465,6 +468,7 @@ class G10RawEvidenceTests(unittest.TestCase):
                 report = {
                     "measured_mapping_matching_policies": list(matching),
                     "measured_mapping_observations": observations,
+                    "mapping_policy_id": policy_ids[policy],
                 }
                 self.assertEqual(matching, (policy,))
                 self.assertTrue(
@@ -641,6 +645,148 @@ class G10RawEvidenceTests(unittest.TestCase):
                         distance_tiles=distance,
                     )
 
+    def test_structure_factor_binds_atomic_a_through_e_presets(self) -> None:
+        common = {
+            "profile_rate_mtps": 1600,
+            "normalized_profile_sha256":
+                "aa322d3b2ec00df7afeb8a574c235b3978bb3f9094bd3dfbe2658fe80a19c370",
+            "dram_period_fs": 1_250_000,
+            "main_period_fs": 10_000_000,
+            "link_period_fs": 10_000_000,
+            "memory_period_fs": 10_000_000,
+            "main_phase_fs": 0,
+            "link_phase_fs": 0,
+            "memory_phase_fs": 0,
+            "dram_phase_fs": 0,
+            "memory_queue_depth": 8,
+            "measured_queue_events": 2,
+            "measured_queue_peak_occupancy": 1,
+            "measured_queue_policy_id": 0,
+            "consumer_numerator": 16,
+            "consumer_denominator": 1,
+            "consumer_fifo_depth": 16,
+            "reorder_depth": 16,
+            "measured_requests": 1,
+            "measured_consumer_events": 1,
+            "measured_mapping_matching_policies": ["linear"],
+            "measured_mapping_observations": 1,
+            "mapping_policy_id": 0,
+        }
+        linked = {
+            "link_width_bits": 128,
+            "fixed_latency_cycles": 2,
+            "fifo_depth": 16,
+            "credit_depth": 16,
+            "credit_return_cycles": 2,
+        }
+        for structure, topology, channels, links, prefetch in (
+            ("A", "direct", 1, 0, (0, 0, 0)),
+            ("B", "direct", 4, 0, (0, 0, 0)),
+            ("C", "linked", 4, 1, (0, 0, 0)),
+            ("D", "linked", 4, 2, (0, 0, 0)),
+            ("E", "linked", 4, 2, (1, 1, 2)),
+        ):
+            with self.subTest(structure=structure):
+                report = {
+                    **common,
+                    "topology": topology,
+                    "channels": channels,
+                    "measured_channel_transactions": [1] * channels,
+                    "measured_channel_schedules": [1] * channels,
+                    "prefetch_policy_id": prefetch[0],
+                    "prefetch_distance_tiles": prefetch[1],
+                    "double_buffer_depth": prefetch[2],
+                    "measured_prefetch_event_counts": (
+                        {}
+                        if structure != "E"
+                        else {"command": 1, "result": 1, "issue": 1}
+                    ),
+                    "measured_link_configuration": (
+                        None
+                        if topology == "direct"
+                        else {"link_count": links, **linked}
+                    ),
+                    "measured_link_event_counts": (
+                        {} if topology == "direct" else {"debit": 2}
+                    ),
+                }
+                proof = validate_s_factor(ROOT, report, structure)
+                self.assertTrue(proof["valid"])
+                self.assertEqual(proof["structure"], structure)
+                with self.assertRaisesRegex(ValueError, "clock anchor"):
+                    validate_s_factor(
+                        ROOT,
+                        {**report, "main_period_fs": 9_000_000},
+                        structure,
+                    )
+
+    def test_structure_factor_rejects_cross_preset_mutations(self) -> None:
+        report = {
+            "topology": "linked",
+            "channels": 4,
+            "measured_channel_transactions": [1, 1, 1, 1],
+            "measured_channel_schedules": [1, 1, 1, 1],
+            "main_period_fs": 10_000_000,
+            "link_period_fs": 10_000_000,
+            "memory_period_fs": 10_000_000,
+            "dram_period_fs": 1_250_000,
+            "main_phase_fs": 0,
+            "link_phase_fs": 0,
+            "memory_phase_fs": 0,
+            "dram_phase_fs": 0,
+            "profile_rate_mtps": 1600,
+            "normalized_profile_sha256":
+                "aa322d3b2ec00df7afeb8a574c235b3978bb3f9094bd3dfbe2658fe80a19c370",
+            "memory_queue_depth": 8,
+            "measured_queue_events": 2,
+            "measured_queue_peak_occupancy": 1,
+            "measured_queue_policy_id": 0,
+            "consumer_numerator": 16,
+            "consumer_denominator": 1,
+            "consumer_fifo_depth": 16,
+            "reorder_depth": 16,
+            "measured_requests": 1,
+            "measured_consumer_events": 1,
+            "prefetch_policy_id": 0,
+            "prefetch_distance_tiles": 0,
+            "double_buffer_depth": 0,
+            "measured_prefetch_event_counts": {},
+            "measured_mapping_matching_policies": ["linear"],
+            "measured_mapping_observations": 1,
+            "mapping_policy_id": 0,
+            "measured_link_configuration": {
+                "link_count": 2,
+                "link_width_bits": 128,
+                "fixed_latency_cycles": 2,
+                "fifo_depth": 16,
+                "credit_depth": 16,
+                "credit_return_cycles": 2,
+            },
+            "measured_link_event_counts": {"debit": 2},
+        }
+        mutations = (
+            ("channels", 2, "channel identity"),
+            ("measured_queue_policy_id", 1, "not FIFO"),
+            (
+                "measured_mapping_matching_policies",
+                ["burst_interleaved"],
+                "linear evidence",
+            ),
+        )
+        for key, value, message in mutations:
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(ValueError, message):
+                    validate_s_factor(ROOT, {**report, key: value}, "D")
+        changed_link = {
+            **report,
+            "measured_link_configuration": {
+                **report["measured_link_configuration"],
+                "link_count": 1,
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "link anchor"):
+            validate_s_factor(ROOT, changed_link, "D")
+
     def test_registry_digest_is_pinned(self) -> None:
         temporary, _fixture = self.fixture()
         self.addCleanup(temporary.cleanup)
@@ -694,6 +840,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("bridge_capacity", "invalid G10 backend summary"),
             ("queue_depth_summary", "invalid G10 backend summary"),
             ("consumer_config", "invalid G10 backend summary"),
+            ("mapping_config", "invalid G10 backend summary"),
             ("prefetch_config", "invalid G10 backend summary"),
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
@@ -761,6 +908,7 @@ class G10RawEvidenceTests(unittest.TestCase):
                     "bridge_capacity",
                     "queue_depth_summary",
                     "consumer_config",
+                    "mapping_config",
                     "prefetch_config",
                 ):
                     backend = json.loads(
@@ -782,6 +930,8 @@ class G10RawEvidenceTests(unittest.TestCase):
                         backend["memory_queue_depth"] = 3
                     elif mutation == "consumer_config":
                         backend["consumer_numerator"] = 4
+                    elif mutation == "mapping_config":
+                        backend["mapping_policy_id"] = 5
                     else:
                         backend["prefetch_policy_id"] = 4
                     fixture.write_backend(backend)
