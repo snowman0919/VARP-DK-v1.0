@@ -7,6 +7,7 @@ import csv
 from fractions import Fraction
 import hashlib
 import io
+import os
 from pathlib import Path
 from typing import Any
 
@@ -91,6 +92,8 @@ BACKEND = {
     "rtl_top": "varp.cosim.G10CosimTop",
     "native_manager": "native/g10_cosim.cpp",
     "max_demand_requests": 1_000_000,
+    "max_in_flight": 64,
+    "native_bridge_capacity": 2,
     "warmup_requests": 1,
 }
 RUNTIME_KEYS = {
@@ -821,3 +824,114 @@ def original_to_execution_csv(plan: dict[str, Any]) -> bytes:
     writer.writeheader()
     writer.writerows(plan["cases"])
     return stream.getvalue().encode("utf-8")
+
+
+def native_runtime_command(
+    row: dict[str, Any],
+    executable: Path,
+    derived_config: Path,
+    evidence_dir: Path,
+    dramsim_output_dir: Path,
+) -> tuple[str, ...]:
+    """Materialize the exact output-independent runtime key as native CLI."""
+
+    if set(row) != CASE_KEYS:
+        raise ValueError("G10 native runtime case record is not closed")
+    config = row["resolved_execution_config"]
+    runtime = row["backend_runtime_key"]
+    if (
+        _digest(config) != row["resolved_execution_config_sha256"]
+        or runtime_key_sha256(runtime)
+        != row["backend_runtime_key_sha256"]
+        or runtime["resolved_execution_config_sha256"]
+        != row["resolved_execution_config_sha256"]
+        or runtime["backend_elaboration_key_sha256"]
+        != row["backend_elaboration_key_sha256"]
+        or runtime["original_case_id"] != row["original_case_id"]
+        or config["original"]["case_id"] != row["original_case_id"]
+    ):
+        raise ValueError("G10 native runtime case binding mismatch")
+    if (
+        not executable.is_file()
+        or executable.is_symlink()
+        or not os.access(executable, os.X_OK)
+    ):
+        raise ValueError("G10 native executable is not a regular file")
+    profile = config["dram_profile"]
+    if (
+        not derived_config.is_file()
+        or derived_config.is_symlink()
+        or sha256_file(derived_config) != profile["derived_sha256"]
+    ):
+        raise ValueError("G10 derived runtime profile mismatch")
+    if (
+        not evidence_dir.is_dir()
+        or evidence_dir.is_symlink()
+        or any(evidence_dir.iterdir())
+        or not dramsim_output_dir.is_dir()
+        or dramsim_output_dir.is_symlink()
+        or any(dramsim_output_dir.iterdir())
+    ):
+        raise ValueError("G10 runtime output roots must exist and be empty")
+    experiment = config["experiment"]
+    clocks = experiment["clocks"]
+    run = experiment["run"]
+    max_time_fs = run["max_cycles"] * clocks["main"]["period_fs"]
+    deadlock_fs = (
+        run["deadlock_no_progress_cycles"]
+        * clocks["main"]["period_fs"]
+    )
+    if max_time_fs > (1 << 64) - 1 or deadlock_fs > (1 << 64) - 1:
+        raise ValueError("G10 runtime limit exceeds u64 femtoseconds")
+    summary = evidence_dir / "backend.json"
+    return (
+        str(executable),
+        "--config",
+        str(derived_config),
+        "--evidence-dir",
+        str(evidence_dir),
+        "--profile-rate",
+        str(profile["rate_mtps"]),
+        "--config-sha256",
+        profile["derived_sha256"],
+        "--output-dir",
+        str(dramsim_output_dir),
+        "--summary",
+        str(summary),
+        "--execution-case-id",
+        row["execution_case_id"],
+        "--original-case-id",
+        row["original_case_id"],
+        "--resolved-config-sha256",
+        row["resolved_execution_config_sha256"],
+        "--elaboration-key-sha256",
+        row["backend_elaboration_key_sha256"],
+        "--runtime-key-sha256",
+        row["backend_runtime_key_sha256"],
+        "--repetition",
+        str(config["original"]["repetition"]),
+        "--workload",
+        experiment["workload"]["name"],
+        "--seed",
+        str(run["seed"]),
+        "--max-in-flight",
+        str(config["backend"]["max_in_flight"]),
+        "--main-period-fs",
+        str(clocks["main"]["period_fs"]),
+        "--main-phase-fs",
+        str(clocks["main"]["phase_fs"]),
+        "--link-period-fs",
+        str(clocks["link"]["period_fs"]),
+        "--link-phase-fs",
+        str(clocks["link"]["phase_fs"]),
+        "--memory-period-fs",
+        str(clocks["memory_fpga"]["period_fs"]),
+        "--memory-phase-fs",
+        str(clocks["memory_fpga"]["phase_fs"]),
+        "--dram-phase-fs",
+        str(clocks["dram"]["phase_fs"]),
+        "--max-time-fs",
+        str(max_time_fs),
+        "--deadlock-fs",
+        str(deadlock_fs),
+    )

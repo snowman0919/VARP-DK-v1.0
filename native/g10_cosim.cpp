@@ -78,6 +78,12 @@ struct Options {
   std::filesystem::path summary;
   std::uint32_t profile_rate{};
   std::string config_sha256;
+  std::string execution_case_id;
+  std::string original_case_id;
+  std::string resolved_config_sha256;
+  std::string elaboration_key_sha256;
+  std::string runtime_key_sha256;
+  std::uint32_t repetition{};
   varp::g10::WorkloadKind workload{varp::g10::WorkloadKind::kAttention};
   std::uint32_t seed{7u};
   std::uint32_t max_in_flight{64u};
@@ -97,6 +103,7 @@ struct Options {
   bool memory_period_supplied{};
   bool memory_phase_supplied{};
   bool dram_phase_supplied{};
+  bool repetition_supplied{};
 };
 
 struct LockedProfile {
@@ -156,6 +163,22 @@ Options parse_options(int argc, char** argv) {
           parse_u32(value("--profile-rate"), "--profile-rate");
     } else if (argument == "--config-sha256") {
       result.config_sha256 = value("--config-sha256");
+    } else if (argument == "--execution-case-id") {
+      result.execution_case_id = value("--execution-case-id");
+    } else if (argument == "--original-case-id") {
+      result.original_case_id = value("--original-case-id");
+    } else if (argument == "--resolved-config-sha256") {
+      result.resolved_config_sha256 =
+          value("--resolved-config-sha256");
+    } else if (argument == "--elaboration-key-sha256") {
+      result.elaboration_key_sha256 =
+          value("--elaboration-key-sha256");
+    } else if (argument == "--runtime-key-sha256") {
+      result.runtime_key_sha256 = value("--runtime-key-sha256");
+    } else if (argument == "--repetition") {
+      result.repetition =
+          parse_u32(value("--repetition"), "--repetition");
+      result.repetition_supplied = true;
     } else if (argument == "--output-dir") {
       result.output_dir = value("--output-dir");
     } else if (argument == "--summary") {
@@ -208,11 +231,18 @@ Options parse_options(int argc, char** argv) {
   if (result.config.empty() || result.evidence_dir.empty() ||
       result.output_dir.empty() ||
       result.summary.empty() || result.profile_rate == 0u ||
-      result.config_sha256.empty()) {
+      result.config_sha256.empty() || result.execution_case_id.empty() ||
+      result.original_case_id.empty() ||
+      result.resolved_config_sha256.empty() ||
+      result.elaboration_key_sha256.empty() ||
+      result.runtime_key_sha256.empty() || !result.repetition_supplied) {
     throw std::invalid_argument(
         "usage: varp_g10_cosim --config INI --output-dir DIR "
         "--evidence-dir DIR --summary JSON --profile-rate MTPS "
-        "--config-sha256 HEX "
+        "--config-sha256 HEX --execution-case-id HEX "
+        "--original-case-id HEX --resolved-config-sha256 HEX "
+        "--elaboration-key-sha256 HEX --runtime-key-sha256 HEX "
+        "--repetition N "
         "--workload NAME --seed N and all period/phase options");
   }
   const bool all_schedule_fields_supplied =
@@ -225,16 +255,27 @@ Options parse_options(int argc, char** argv) {
         "G10 requires explicit main/link/memory periods and phases "
         "and the DRAM phase");
   }
-  if (result.config_sha256.size() != 64u ||
-      !std::all_of(
-          result.config_sha256.begin(),
-          result.config_sha256.end(),
-          [](unsigned char character) {
-            return std::isdigit(character) ||
-                   (character >= 'a' && character <= 'f');
-          })) {
+  const auto is_sha256 = [](const std::string& digest) {
+    return digest.size() == 64u &&
+           std::all_of(
+               digest.begin(),
+               digest.end(),
+               [](unsigned char character) {
+                 return std::isdigit(character) ||
+                        (character >= 'a' && character <= 'f');
+               });
+  };
+  if (!is_sha256(result.config_sha256) ||
+      !is_sha256(result.execution_case_id) ||
+      !is_sha256(result.original_case_id) ||
+      !is_sha256(result.resolved_config_sha256) ||
+      !is_sha256(result.elaboration_key_sha256) ||
+      !is_sha256(result.runtime_key_sha256)) {
     throw std::invalid_argument(
-        "--config-sha256 must be 64 lowercase hexadecimal characters");
+        "G10 identities must be 64 lowercase hexadecimal characters");
+  }
+  if (result.repetition > 4u) {
+    throw std::invalid_argument("--repetition must be in 0..4");
   }
   const bool known_profile = std::any_of(
       kLockedProfiles.begin(),
@@ -1868,6 +1909,17 @@ class Simulation {
     }
     stream << "{\n"
            << "  \"status\": \"succeeded_component\",\n"
+           << "  \"execution_case_id\": \""
+           << options_.execution_case_id << "\",\n"
+           << "  \"original_case_id\": \""
+           << options_.original_case_id << "\",\n"
+           << "  \"resolved_execution_config_sha256\": \""
+           << options_.resolved_config_sha256 << "\",\n"
+           << "  \"backend_elaboration_key_sha256\": \""
+           << options_.elaboration_key_sha256 << "\",\n"
+           << "  \"backend_runtime_key_sha256\": \""
+           << options_.runtime_key_sha256 << "\",\n"
+           << "  \"repetition\": " << options_.repetition << ",\n"
            << "  \"topology\": \"" << (kLinked ? "linked" : "direct")
            << "\",\n"
            << "  \"channels\": " << kChannels << ",\n"

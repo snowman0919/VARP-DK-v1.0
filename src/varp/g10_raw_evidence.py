@@ -11,7 +11,7 @@ from typing import Any, Iterable, Iterator
 
 from varp.g10_g07_evidence import validate_g07_evidence
 from varp.g10_profiles import EXPECTED_RATES, load_and_validate
-from varp.workbench_support import strict_json_bytes
+from varp.workbench_support import canonical_json, strict_json_bytes
 
 
 REGISTRY = Path("schemas/g10/raw_evidence_registry.json")
@@ -21,6 +21,12 @@ REGISTRY_SHA256 = (
 UINT64_MAX = (1 << 64) - 1
 BACKEND_KEYS = {
     "status",
+    "execution_case_id",
+    "original_case_id",
+    "resolved_execution_config_sha256",
+    "backend_elaboration_key_sha256",
+    "backend_runtime_key_sha256",
+    "repetition",
     "topology",
     "channels",
     "profile_rate_mtps",
@@ -162,6 +168,11 @@ def _load_backend(root: Path) -> dict[str, Any]:
     integer_keys = BACKEND_KEYS - {
         "status",
         "topology",
+        "execution_case_id",
+        "original_case_id",
+        "resolved_execution_config_sha256",
+        "backend_elaboration_key_sha256",
+        "backend_runtime_key_sha256",
         "config_sha256",
         "normalized_profile_sha256",
         "workload",
@@ -178,6 +189,17 @@ def _load_backend(root: Path) -> dict[str, Any]:
     digest = re.compile(r"^[0-9a-f]{64}$")
     if (
         backend["status"] != "succeeded_component"
+        or any(
+            not digest.fullmatch(backend[name])
+            for name in (
+                "execution_case_id",
+                "original_case_id",
+                "resolved_execution_config_sha256",
+                "backend_elaboration_key_sha256",
+                "backend_runtime_key_sha256",
+            )
+        )
+        or backend["repetition"] not in range(5)
         or backend["topology"] not in ("direct", "linked")
         or backend["channels"] <= 0
         or backend["profile_rate_mtps"] not in (800, 1066, 1333, 1600)
@@ -2365,6 +2387,18 @@ def validate_raw_evidence(
         raise ValueError("G10 per-channel lifecycle counts differ")
     return {
         "schema_version": "varp.g10.raw-evidence-validation.v1",
+        "execution_case_id": backend["execution_case_id"],
+        "original_case_id": backend["original_case_id"],
+        "resolved_execution_config_sha256": backend[
+            "resolved_execution_config_sha256"
+        ],
+        "backend_elaboration_key_sha256": backend[
+            "backend_elaboration_key_sha256"
+        ],
+        "backend_runtime_key_sha256": backend[
+            "backend_runtime_key_sha256"
+        ],
+        "repetition": backend["repetition"],
         "topology": backend["topology"],
         "channels": backend["channels"],
         "consumer_numerator": backend["consumer_numerator"],
@@ -2424,3 +2458,109 @@ def validate_raw_evidence(
         "g07_replay": g07_report,
         "valid": True,
     }
+
+
+def validate_raw_evidence_for_case(
+    project_root: Path,
+    evidence_root: Path,
+    execution_case: dict[str, Any],
+) -> dict[str, Any]:
+    """Bind a semantically valid raw tree to one exact successor child."""
+
+    from varp.g10_execution import CASE_KEYS, runtime_key_sha256
+    from varp.g10_variant import elaboration_key_sha256
+
+    if (
+        set(execution_case) != CASE_KEYS
+        or hashlib.sha256(
+            canonical_json(execution_case["resolved_execution_config"])
+        ).hexdigest()
+        != execution_case["resolved_execution_config_sha256"]
+        or elaboration_key_sha256(
+            execution_case["backend_elaboration_key"]
+        )
+        != execution_case["backend_elaboration_key_sha256"]
+        or runtime_key_sha256(execution_case["backend_runtime_key"])
+        != execution_case["backend_runtime_key_sha256"]
+    ):
+        raise ValueError("G10 raw evidence execution case mismatch")
+    report = validate_raw_evidence(project_root, evidence_root)
+    config = execution_case["resolved_execution_config"]
+    experiment = config["experiment"]
+    elaboration = execution_case["backend_elaboration_key"]
+    runtime = execution_case["backend_runtime_key"]
+    expected_identity = {
+        "execution_case_id": execution_case["execution_case_id"],
+        "original_case_id": execution_case["original_case_id"],
+        "resolved_execution_config_sha256": execution_case[
+            "resolved_execution_config_sha256"
+        ],
+        "backend_elaboration_key_sha256": execution_case[
+            "backend_elaboration_key_sha256"
+        ],
+        "backend_runtime_key_sha256": execution_case[
+            "backend_runtime_key_sha256"
+        ],
+        "repetition": config["original"]["repetition"],
+    }
+    if any(report[name] != value for name, value in expected_identity.items()):
+        raise ValueError("G10 raw evidence successor identity mismatch")
+    mapping_ids = {
+        "linear": 0,
+        "burst_interleaved": 1,
+        "output_partition": 2,
+        "lane_affine": 3,
+        "bank_aware": 4,
+    }
+    prefetch_ids = {
+        "none": 0,
+        "sequential_next_tile": 1,
+        "fixed_distance": 2,
+        "adaptive_threshold": 3,
+    }
+    prefetch = experiment["policies"]["prefetch"]
+    expected_distance = (
+        prefetch["params"]["distance_tiles"]
+        if prefetch["name"] == "fixed_distance"
+        else 1 if prefetch["name"] != "none" else 0
+    )
+    clocks = experiment["clocks"]
+    expected = {
+        "topology": elaboration["topology"],
+        "channels": experiment["memory"]["channels"],
+        "consumer_numerator": experiment["consumer"][
+            "bytes_per_main_cycle_numerator"
+        ],
+        "consumer_denominator": experiment["consumer"][
+            "bytes_per_main_cycle_denominator"
+        ],
+        "consumer_fifo_depth": experiment["consumer"]["fifo_depth"],
+        "reorder_depth": experiment["links"]["reorder_depth"],
+        "mapping_policy_id": mapping_ids[
+            experiment["policies"]["mapping"]["name"]
+        ],
+        "prefetch_policy_id": prefetch_ids[prefetch["name"]],
+        "prefetch_distance_tiles": expected_distance,
+        "double_buffer_depth": experiment["architecture"][
+            "double_buffer_depth"
+        ],
+        "main_period_fs": clocks["main"]["period_fs"],
+        "main_phase_fs": clocks["main"]["phase_fs"],
+        "link_period_fs": clocks["link"]["period_fs"],
+        "link_phase_fs": clocks["link"]["phase_fs"],
+        "memory_period_fs": clocks["memory_fpga"]["period_fs"],
+        "memory_phase_fs": clocks["memory_fpga"]["phase_fs"],
+        "dram_period_fs": clocks["dram"]["period_fs"],
+        "dram_phase_fs": clocks["dram"]["phase_fs"],
+        "profile_rate_mtps": experiment["memory"]["data_rate_mtps"],
+        "config_sha256": config["dram_profile"]["derived_sha256"],
+        "normalized_profile_sha256": config["dram_profile"][
+            "source_sha256"
+        ],
+        "memory_queue_depth": experiment["memory"]["queue_depth"],
+    }
+    if any(report[name] != value for name, value in expected.items()):
+        raise ValueError("G10 raw evidence config consumption mismatch")
+    if runtime["original_case_id"] != report["original_case_id"]:
+        raise ValueError("G10 raw evidence runtime binding mismatch")
+    return report

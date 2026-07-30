@@ -68,6 +68,8 @@
         "rtl_top": "varp.cosim.G10CosimTop",
         "native_manager": "native/g10_cosim.cpp",
         "max_demand_requests": 1000000,
+        "max_in_flight": 64,
+        "native_bridge_capacity": 2,
         "warmup_requests": 1
       }
     }

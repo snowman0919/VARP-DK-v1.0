@@ -2,16 +2,19 @@ from copy import deepcopy
 from collections import Counter
 import hashlib
 from pathlib import Path
+import tempfile
 import unittest
 
 from varp.g10_execution import (
     build_successor_plan,
+    native_runtime_command,
     original_to_execution_csv,
     validate_resolved_execution_config,
     validate_runtime_key,
     validate_successor_plan,
     validate_successor_plan_against_root,
 )
+from varp.g10_profiles import derive_channel_profile
 from varp.workbench_support import canonical_json
 
 
@@ -253,6 +256,53 @@ class G10ExecutionTests(unittest.TestCase):
         self.assertEqual(len(lines), 991)
         self.assertTrue(lines[1].startswith("0,"))
         self.assertTrue(lines[-1].startswith("989,"))
+
+    def test_native_command_binds_one_fresh_physical_observation(self) -> None:
+        row = self.row("R", "800", seed=19, repetition=4)
+        profile = row["resolved_execution_config"]["dram_profile"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            executable = root / "varp_g10_cosim"
+            executable.write_bytes(b"fixture")
+            executable.chmod(0o700)
+            derived = root / "profile.ini"
+            derive_channel_profile(
+                ROOT,
+                derived,
+                profile["rate_mtps"],
+                profile["channels"],
+            )
+            evidence = root / "evidence"
+            output = root / "dramsim"
+            evidence.mkdir()
+            output.mkdir()
+            command = native_runtime_command(
+                row, executable, derived, evidence, output
+            )
+            pairs = dict(
+                zip(command[1::2], command[2::2], strict=True)
+            )
+            self.assertEqual(
+                pairs["--execution-case-id"],
+                row["execution_case_id"],
+            )
+            self.assertEqual(
+                pairs["--runtime-key-sha256"],
+                row["backend_runtime_key_sha256"],
+            )
+            self.assertEqual(pairs["--repetition"], "4")
+            self.assertEqual(pairs["--seed"], "19")
+            self.assertEqual(pairs["--profile-rate"], "800")
+            self.assertEqual(
+                pairs["--summary"], str(evidence / "backend.json")
+            )
+            (output / "shared-state").write_text(
+                "not empty\n", encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "empty"):
+                native_runtime_command(
+                    row, executable, derived, evidence, output
+                )
 
 
 if __name__ == "__main__":

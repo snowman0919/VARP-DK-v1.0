@@ -42,6 +42,12 @@ class RawEvidenceFixture:
         self.schemas = registry["ledgers"]
         backend = {
             "status": "succeeded_component",
+            "execution_case_id": "1" * 64,
+            "original_case_id": "2" * 64,
+            "resolved_execution_config_sha256": "3" * 64,
+            "backend_elaboration_key_sha256": "4" * 64,
+            "backend_runtime_key_sha256": "5" * 64,
+            "repetition": 0,
             "topology": "direct",
             "channels": 1,
             "profile_rate_mtps": 1600,
@@ -855,6 +861,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("mapping_config", "invalid G10 backend summary"),
             ("prefetch_config", "invalid G10 backend summary"),
             ("link_framing", "invalid G10 backend summary"),
+            ("case_identity", "invalid G10 backend summary"),
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
             ("burst_coordinate_range", "invalid G10 burst evidence"),
@@ -924,6 +931,7 @@ class G10RawEvidenceTests(unittest.TestCase):
                     "mapping_config",
                     "prefetch_config",
                     "link_framing",
+                    "case_identity",
                 ):
                     backend = json.loads(
                         (Path(temporary.name) / "backend.json").read_text(
@@ -948,8 +956,10 @@ class G10RawEvidenceTests(unittest.TestCase):
                         backend["mapping_policy_id"] = 5
                     elif mutation == "prefetch_config":
                         backend["prefetch_policy_id"] = 4
-                    else:
+                    elif mutation == "link_framing":
                         backend["link_header_bytes"] = 8
+                    else:
+                        backend["execution_case_id"] = "not-a-digest"
                     fixture.write_backend(backend)
                 elif mutation == "relabel_direct":
                     rows = fixture.read("burst_events.csv")
