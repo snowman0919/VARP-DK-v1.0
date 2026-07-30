@@ -55,10 +55,11 @@ class G10CosimTopSpec extends AnyFunSuite {
         prefetchKey = "fixed_distance",
         prefetchDistanceTiles = 8,
         linkCount = 4,
-        linkWidthBits = 32,
+        linkWidthBits = 256,
         fixedLatencyCycles = 8,
         linkFifoDepth = 16,
-        creditDepth = 2,
+        creditDepth = 16,
+        creditReturnCycles = 2,
         memoryQueueDepth = 32,
         tileStrideBytes = 4608,
         addressLimit = BigInt(1) << 64,
@@ -82,6 +83,15 @@ class G10CosimTopSpec extends AnyFunSuite {
     assert(verilog.contains("io_queueOccupancyAfter"))
     assert(verilog.contains("io_prefetchCommandFire"))
     assert(verilog.contains("io_prefetchResultValid"))
+    assert(
+      verilog.contains("assign io_elaboratedLinkWidthBits = 9'h100;")
+    )
+    assert(verilog.contains("assign io_elaboratedCreditDepth = 6'h10;"))
+    assert(
+      verilog.contains(
+        "assign io_elaboratedCreditReturnCycles = 16'h0002;"
+      )
+    )
   }
 
   test("non-E linked top structurally contains no tile buffer") {
@@ -98,6 +108,7 @@ class G10CosimTopSpec extends AnyFunSuite {
         fixedLatencyCycles = 2,
         linkFifoDepth = 4,
         creditDepth = 2,
+        creditReturnCycles = 2,
         memoryQueueDepth = 8,
         tileStrideBytes = 4096,
         addressLimit = BigInt(1) << 64,
@@ -334,6 +345,7 @@ class G10CosimTopSpec extends AnyFunSuite {
         fixedLatencyCycles = 2,
         linkFifoDepth = 4,
         creditDepth = 2,
+        creditReturnCycles = 2,
         memoryQueueDepth = 8,
         tileStrideBytes = 4096,
         addressLimit = 1 << 20,

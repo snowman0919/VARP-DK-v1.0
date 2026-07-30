@@ -57,6 +57,7 @@ class G06CosimTop(
     fixedLatencyCycles: Int = 1,
     linkFifoDepth: Int = 4,
     creditDepth: Int = 2,
+    creditReturnCycles: Int = 1,
     memoryQueueDepth: Int = G06CosimTop.MemoryQueueDepth,
     tileStrideBytes: BigInt = 128,
     addressLimit: BigInt = BigInt(1) << 64,
@@ -321,7 +322,7 @@ class G06CosimTop(
     fixedLatencyCycles = fixedLatencyCycles,
     fifoDepth = linkFifoDepth,
     creditDepth = creditDepth,
-    creditReturnCycles = 1,
+    creditReturnCycles = creditReturnCycles,
     cdcDepth = 4,
     reorderDepth = ReorderDepth,
     headerBytes = 8,
@@ -361,7 +362,7 @@ class G06CosimTop(
   io.elaboratedFixedLatencyCycles := fixedLatencyCycles
   io.elaboratedLinkFifoDepth := linkFifoDepth
   io.elaboratedCreditDepth := creditDepth
-  io.elaboratedCreditReturnCycles := 1
+  io.elaboratedCreditReturnCycles := creditReturnCycles
   io.elaboratedMemoryQueueDepth := memoryQueueDepth
   io.elaboratedConsumerNumerator := consumerNumerator
   io.elaboratedConsumerDenominator := consumerDenominator

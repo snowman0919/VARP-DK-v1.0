@@ -19,6 +19,7 @@ final case class G10LinkedConfig(
     fixedLatencyCycles: Int,
     linkFifoDepth: Int,
     creditDepth: Int,
+    creditReturnCycles: Int,
     memoryQueueDepth: Int,
     tileStrideBytes: BigInt,
     addressLimit: BigInt,
@@ -30,8 +31,8 @@ final case class G10LinkedConfig(
   require(Set(1, 2, 4).contains(channels), "channels must be 1, 2, or 4")
   require(Set(1, 2, 4).contains(linkCount), "link count must be 1, 2, or 4")
   require(
-    Set(32, 64, 128).contains(linkWidthBits),
-    "link width must be 32, 64, or 128 bits"
+    Set(32, 64, 128, 256).contains(linkWidthBits),
+    "link width must be 32, 64, 128, or 256 bits"
   )
   require(
     Set(1, 2, 4, 8).contains(fixedLatencyCycles),
@@ -41,7 +42,15 @@ final case class G10LinkedConfig(
     Set(2, 4, 8, 16).contains(linkFifoDepth),
     "link FIFO depth must be 2, 4, 8, or 16"
   )
-  require(creditDepth == 2, "G10 fixes link credit depth at two")
+  require(
+    Set(2, 4, 8, 16).contains(creditDepth) &&
+      creditDepth <= linkFifoDepth,
+    "link credit depth must be 2, 4, 8, or 16 and not exceed FIFO depth"
+  )
+  require(
+    creditReturnCycles == 2,
+    "G10 fixes credit return at two cycles"
+  )
   require(
     Set(4, 8, 16, 32).contains(memoryQueueDepth),
     "memory queue depth must be 4, 8, 16, or 32"
@@ -79,6 +88,7 @@ class G10LinkedCosimTop(config: G10LinkedConfig)
       fixedLatencyCycles = config.fixedLatencyCycles,
       linkFifoDepth = config.linkFifoDepth,
       creditDepth = config.creditDepth,
+      creditReturnCycles = config.creditReturnCycles,
       memoryQueueDepth = config.memoryQueueDepth,
       tileStrideBytes = config.tileStrideBytes,
       addressLimit = config.addressLimit,
