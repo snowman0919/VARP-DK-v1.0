@@ -22,9 +22,40 @@ set(
   CACHE PATH
   "Pinned DRAMsim3 checkout"
 )
+option(
+  VARP_G10_DRAMSIM_INSTRUMENTATION
+  "Use the exact locally patched G10 DRAMsim3 worktree"
+  OFF
+)
 if(EXISTS "${DRAMSIM3_ROOT}/CMakeLists.txt")
   set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
   add_subdirectory("${DRAMSIM3_ROOT}" "${CMAKE_BINARY_DIR}/dramsim3")
+endif()
+
+if(TARGET dramsim3 AND VARP_G10_DRAMSIM_INSTRUMENTATION)
+  add_executable(
+    varp_g10_dramsim_instrumentation_test
+    native/g10_dramsim_instrumentation_test.cpp
+  )
+  target_include_directories(
+    varp_g10_dramsim_instrumentation_test PRIVATE
+    "${DRAMSIM3_ROOT}/src"
+    "${DRAMSIM3_ROOT}/ext/headers"
+    "${DRAMSIM3_ROOT}/ext/fmt/include"
+  )
+  target_compile_options(
+    varp_g10_dramsim_instrumentation_test PRIVATE
+    -Wall -Wextra -Wpedantic -Werror
+  )
+  target_link_libraries(
+    varp_g10_dramsim_instrumentation_test PRIVATE dramsim3
+  )
+  add_test(
+    NAME varp_g10_dramsim_instrumentation_test
+    COMMAND
+      varp_g10_dramsim_instrumentation_test
+      "${CMAKE_SOURCE_DIR}/configs/dram/g10_ddr3l_4gb_x8_1600.ini"
+  )
 endif()
 
 set(G10_RTL_SOURCE "" CACHE FILEPATH "Generated G10CosimTop Verilog")
@@ -42,6 +73,16 @@ if(G10_RTL_SOURCE)
   endif()
   if(NOT TARGET dramsim3)
     message(FATAL_ERROR "G10 requires the pinned DRAMsim3 target")
+  endif()
+  if(NOT VARP_G10_DRAMSIM_INSTRUMENTATION)
+    message(
+      FATAL_ERROR
+      "G10 requires VARP_G10_DRAMSIM_INSTRUMENTATION=ON "
+      "and the patched DRAMsim3-g10 root"
+    )
+  endif()
+  if(NOT CMD_TRACE)
+    message(FATAL_ERROR "G10 scientific cosim requires CMD_TRACE=ON")
   endif()
   find_package(OpenSSL REQUIRED COMPONENTS Crypto)
   find_package(verilator REQUIRED HINTS "/usr/share/verilator")

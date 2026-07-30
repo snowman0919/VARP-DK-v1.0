@@ -1,0 +1,242 @@
+diff --git a/src/common.h b/src/common.h
+index 2f3f044..08dcce2 100644
+--- a/src/common.h
++++ b/src/common.h
+@@ -2,6 +2,7 @@
+ #define __COMMON_H
+ 
+ #include <stdint.h>
++#include <functional>
+ #include <iostream>
+ #include <vector>
+ 
+@@ -104,22 +105,63 @@ struct Command {
+     friend std::ostream& operator<<(std::ostream& os, const Command& cmd);
+ };
+ 
++struct SchedulerEvent {
++    uint64_t cycle;
++    uint64_t native_transaction_id;
++    uint8_t traffic_class;
++    int channel;
++    int rank;
++    int bankgroup;
++    int bank;
++    int target_row;
++    bool open_valid;
++    int open_row;
++    bool first_conflict;
++};
++
++using SchedulerCallback = std::function<void(const SchedulerEvent&)>;
++
+ struct Transaction {
+-    Transaction() {}
++    Transaction()
++        : addr(0),
++          added_cycle(0),
++          complete_cycle(0),
++          is_write(false),
++          native_transaction_id(0),
++          traffic_class(0),
++          instrumentation_valid(false) {}
+     Transaction(uint64_t addr, bool is_write)
+         : addr(addr),
+           added_cycle(0),
+           complete_cycle(0),
+-          is_write(is_write) {}
++          is_write(is_write),
++          native_transaction_id(0),
++          traffic_class(0),
++          instrumentation_valid(false) {}
++    Transaction(uint64_t addr, bool is_write, uint64_t native_transaction_id,
++                uint8_t traffic_class)
++        : addr(addr),
++          added_cycle(0),
++          complete_cycle(0),
++          is_write(is_write),
++          native_transaction_id(native_transaction_id),
++          traffic_class(traffic_class),
++          instrumentation_valid(true) {}
+     Transaction(const Transaction& tran)
+         : addr(tran.addr),
+           added_cycle(tran.added_cycle),
+           complete_cycle(tran.complete_cycle),
+-          is_write(tran.is_write) {}
++          is_write(tran.is_write),
++          native_transaction_id(tran.native_transaction_id),
++          traffic_class(tran.traffic_class),
++          instrumentation_valid(tran.instrumentation_valid) {}
+     uint64_t addr;
+     uint64_t added_cycle;
+     uint64_t complete_cycle;
+     bool is_write;
++    uint64_t native_transaction_id;
++    uint8_t traffic_class;
++    bool instrumentation_valid;
+ 
+     friend std::ostream& operator<<(std::ostream& os, const Transaction& trans);
+     friend std::istream& operator>>(std::istream& is, Transaction& trans);
+diff --git a/src/controller.cc b/src/controller.cc
+index a582dcc..4f98158 100644
+--- a/src/controller.cc
++++ b/src/controller.cc
+@@ -219,6 +219,24 @@ void Controller::ScheduleTransaction() {
+                 }
+                 write_draining_ -= 1;
+             }
++            if (it->instrumentation_valid && scheduler_callback_) {
++                const bool open_valid = channel_state_.IsRowOpen(
++                    cmd.Rank(), cmd.Bankgroup(), cmd.Bank());
++                const int open_row = channel_state_.OpenRow(
++                    cmd.Rank(), cmd.Bankgroup(), cmd.Bank());
++                scheduler_callback_(SchedulerEvent{
++                    clk_,
++                    it->native_transaction_id,
++                    it->traffic_class,
++                    channel_id_,
++                    cmd.Rank(),
++                    cmd.Bankgroup(),
++                    cmd.Bank(),
++                    cmd.Row(),
++                    open_valid,
++                    open_row,
++                    open_valid && open_row != cmd.Row()});
++            }
+             cmd_queue_.AddCommand(cmd);
+             queue.erase(it);
+             break;
+diff --git a/src/controller.h b/src/controller.h
+index 77bd6af..942d0a8 100644
+--- a/src/controller.h
++++ b/src/controller.h
+@@ -30,6 +30,9 @@ class Controller {
+     void ClockTick();
+     bool WillAcceptTransaction(uint64_t hex_addr, bool is_write) const;
+     bool AddTransaction(Transaction trans);
++    void RegisterSchedulerCallback(SchedulerCallback callback) {
++        scheduler_callback_ = callback;
++    }
+     int QueueUsage() const;
+     // Stats output
+     void PrintEpochStats();
+@@ -76,6 +79,7 @@ class Controller {
+ 
+     // transaction queueing
+     int write_draining_;
++    SchedulerCallback scheduler_callback_;
+     void ScheduleTransaction();
+     void IssueCommand(const Command &tmp_cmd);
+     Command TransToCommand(const Transaction &trans);
+diff --git a/src/dram_system.cc b/src/dram_system.cc
+index 86f35f8..4723e32 100644
+--- a/src/dram_system.cc
++++ b/src/dram_system.cc
+@@ -126,18 +126,38 @@ bool JedecDRAMSystem::WillAcceptTransaction(uint64_t hex_addr,
+ }
+ 
+ bool JedecDRAMSystem::AddTransaction(uint64_t hex_addr, bool is_write) {
++    return AddTransactionRecord(Transaction(hex_addr, is_write));
++}
++
++bool JedecDRAMSystem::AddInstrumentedTransaction(
++    uint64_t hex_addr, bool is_write, uint64_t native_transaction_id,
++    uint8_t traffic_class) {
++    return AddTransactionRecord(Transaction(hex_addr, is_write,
++                                            native_transaction_id,
++                                            traffic_class));
++}
++
++void JedecDRAMSystem::RegisterSchedulerCallback(
++    SchedulerCallback callback) {
++    for (auto* controller : ctrls_) {
++        controller->RegisterSchedulerCallback(callback);
++    }
++}
++
++bool JedecDRAMSystem::AddTransactionRecord(Transaction trans) {
+ // Record trace - Record address trace for debugging or other purposes
+ #ifdef ADDR_TRACE
+-    address_trace_ << std::hex << hex_addr << std::dec << " "
+-                   << (is_write ? "WRITE " : "READ ") << clk_ << std::endl;
++    address_trace_ << std::hex << trans.addr << std::dec << " "
++                   << (trans.is_write ? "WRITE " : "READ ") << clk_
++                   << std::endl;
+ #endif
+ 
+-    int channel = GetChannel(hex_addr);
+-    bool ok = ctrls_[channel]->WillAcceptTransaction(hex_addr, is_write);
++    int channel = GetChannel(trans.addr);
++    bool ok = ctrls_[channel]->WillAcceptTransaction(
++        trans.addr, trans.is_write);
+ 
+     assert(ok);
+     if (ok) {
+-        Transaction trans = Transaction(hex_addr, is_write);
+         ctrls_[channel]->AddTransaction(trans);
+     }
+     last_req_clk_ = clk_;
+diff --git a/src/dram_system.h b/src/dram_system.h
+index 7864b2c..f5088bf 100644
+--- a/src/dram_system.h
++++ b/src/dram_system.h
+@@ -66,7 +66,14 @@ class JedecDRAMSystem : public BaseDRAMSystem {
+     ~JedecDRAMSystem();
+     bool WillAcceptTransaction(uint64_t hex_addr, bool is_write) const override;
+     bool AddTransaction(uint64_t hex_addr, bool is_write) override;
++    bool AddInstrumentedTransaction(uint64_t hex_addr, bool is_write,
++                                    uint64_t native_transaction_id,
++                                    uint8_t traffic_class);
++    void RegisterSchedulerCallback(SchedulerCallback callback);
+     void ClockTick() override;
++
++   private:
++    bool AddTransactionRecord(Transaction trans);
+ };
+ 
+ // Model a memorysystem with an infinite bandwidth and a fixed latency (possibly
+diff --git a/src/memory_system.cc b/src/memory_system.cc
+index 739ea1a..0385410 100644
+--- a/src/memory_system.cc
++++ b/src/memory_system.cc
+@@ -46,6 +46,25 @@ bool MemorySystem::AddTransaction(uint64_t hex_addr, bool is_write) {
+     return dram_system_->AddTransaction(hex_addr, is_write);
+ }
+ 
++bool MemorySystem::AddInstrumentedTransaction(
++    uint64_t hex_addr, bool is_write, uint64_t native_transaction_id,
++    uint8_t traffic_class) {
++    if (config_->IsHMC()) {
++        return false;
++    }
++    return static_cast<JedecDRAMSystem*>(dram_system_)
++        ->AddInstrumentedTransaction(hex_addr, is_write,
++                                     native_transaction_id, traffic_class);
++}
++
++void MemorySystem::RegisterSchedulerCallback(SchedulerCallback callback) {
++    if (config_->IsHMC()) {
++        return;
++    }
++    static_cast<JedecDRAMSystem*>(dram_system_)
++        ->RegisterSchedulerCallback(callback);
++}
++
+ void MemorySystem::PrintStats() const { dram_system_->PrintStats(); }
+ 
+ void MemorySystem::ResetStats() { dram_system_->ResetStats(); }
+diff --git a/src/memory_system.h b/src/memory_system.h
+index 57eeca1..d00c504 100644
+--- a/src/memory_system.h
++++ b/src/memory_system.h
+@@ -29,6 +29,10 @@ class MemorySystem {
+ 
+     bool WillAcceptTransaction(uint64_t hex_addr, bool is_write) const;
+     bool AddTransaction(uint64_t hex_addr, bool is_write);
++    bool AddInstrumentedTransaction(uint64_t hex_addr, bool is_write,
++                                    uint64_t native_transaction_id,
++                                    uint8_t traffic_class);
++    void RegisterSchedulerCallback(SchedulerCallback callback);
+ 
+    private:
+     // These have to be pointers because Gem5 will try to push this object

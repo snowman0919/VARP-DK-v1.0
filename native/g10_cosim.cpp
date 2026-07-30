@@ -32,6 +32,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -50,6 +51,7 @@ using varp::g06::CommandKey;
 using varp::g06::CommandSnapshot;
 using varp::g06::CompletionAggregator;
 using varp::g06::DerivedGeometry;
+using varp::g06::DramCoordinate;
 using varp::g06::NativeIdentity;
 using varp::g06::NativeTransaction;
 using varp::g06::Operation;
@@ -337,6 +339,23 @@ struct CompletionSemantics {
   std::uint8_t flags{};
 };
 
+struct SchedulerExpectation {
+  NativeIdentity identity{};
+  DramCoordinate coordinate{};
+  std::uint8_t traffic_class{};
+};
+
+struct CommandTraceRow {
+  std::uint64_t cycle{};
+  std::string command;
+  int channel{};
+  int rank{};
+  int bankgroup{};
+  int bank{};
+  int row{};
+  int column{};
+};
+
 std::uint64_t next_time(
     const Clock& main,
     const Clock& link,
@@ -396,6 +415,11 @@ class Simulation {
         memory_->GetQueueSize() != 32) {
       throw std::runtime_error("G10 DRAM runtime tuple mismatch");
     }
+    open_scheduler_ledgers();
+    memory_->RegisterSchedulerCallback(
+        [this](const dramsim3::SchedulerEvent& event) {
+          accept_scheduler_event(event);
+        });
   }
 
   int run() {
@@ -593,6 +617,12 @@ class Simulation {
 
     callbacks_.require_conserved();
     aggregator_.require_drained();
+    if (!scheduler_expectations_.empty() ||
+        scheduler_event_count_ != callbacks_.accepted_count()) {
+      throw std::logic_error(
+          "G10 scheduler instrumentation is not conserved");
+    }
+    validate_scheduler_against_command_traces();
     require_rtl_clean();
     memory_->PrintStats();
     model_->final();
@@ -700,6 +730,217 @@ class Simulation {
       throw std::runtime_error(
           "G10 generated RTL topology differs from G10_TOPOLOGY");
     }
+  }
+
+  void open_scheduler_ledgers() {
+    constexpr const char* kHeader =
+        "cycle,native_transaction_id,epoch,request_id,"
+        "internal_burst_index,native_line_index,traffic_class,"
+        "channel,rank,bankgroup,bank,target_row,open_valid,"
+        "open_row,first_conflict\n";
+    scheduler_warmup_.open(
+        options_.output_dir / "g10_scheduler_warmup.csv");
+    scheduler_measured_.open(
+        options_.output_dir / "g10_scheduler_measured.csv");
+    if (!scheduler_warmup_ || !scheduler_measured_) {
+      throw std::runtime_error(
+          "cannot create G10 scheduler instrumentation ledgers");
+    }
+    scheduler_warmup_ << kHeader;
+    scheduler_measured_ << kHeader;
+  }
+
+  void accept_scheduler_event(
+      const dramsim3::SchedulerEvent& event) {
+    const auto found =
+        scheduler_expectations_.find(event.native_transaction_id);
+    if (found == scheduler_expectations_.end()) {
+      throw std::logic_error(
+          "G10 scheduler emitted an unknown or duplicate transaction");
+    }
+    const auto& expected = found->second;
+    if (event.cycle != dram_cycles_ ||
+        event.traffic_class != expected.traffic_class ||
+        event.channel !=
+            static_cast<int>(expected.coordinate.channel) ||
+        event.rank != static_cast<int>(expected.coordinate.rank) ||
+        event.bankgroup != 0 ||
+        event.bank != static_cast<int>(expected.coordinate.bank) ||
+        event.target_row != static_cast<int>(expected.coordinate.row) ||
+        event.open_valid != (event.open_row >= 0) ||
+        event.first_conflict !=
+            (event.open_valid &&
+             event.open_row != event.target_row)) {
+      throw std::logic_error(
+          "G10 scheduler instrumentation disagrees with native identity");
+    }
+    std::ofstream* ledger = nullptr;
+    if (expected.identity.epoch == 0u) {
+      ledger = &scheduler_warmup_;
+      ++scheduler_warmup_count_;
+    } else if (expected.identity.epoch == 1u) {
+      ledger = &scheduler_measured_;
+      ++scheduler_measured_count_;
+      if (event.first_conflict) {
+        ++measured_bank_conflicts_;
+      }
+    } else {
+      throw std::logic_error(
+          "G10 scheduler event has an unsupported epoch");
+    }
+    *ledger << event.cycle << ','
+            << event.native_transaction_id << ','
+            << expected.identity.epoch << ','
+            << expected.identity.request_id << ','
+            << expected.identity.internal_burst_index << ','
+            << expected.identity.native_index << ','
+            << static_cast<unsigned>(event.traffic_class) << ','
+            << event.channel << ',' << event.rank << ','
+            << event.bankgroup << ',' << event.bank << ','
+            << event.target_row << ','
+            << (event.open_valid ? 1 : 0) << ','
+            << event.open_row << ','
+            << (event.first_conflict ? 1 : 0) << '\n';
+    if (!*ledger) {
+      throw std::runtime_error(
+          "cannot write G10 scheduler instrumentation ledger");
+    }
+    ++scheduler_event_count_;
+    scheduler_audit_events_.push_back(event);
+    scheduler_expectations_.erase(found);
+  }
+
+  static int parse_trace_coordinate(
+      const std::string& text,
+      const char* field) {
+    std::size_t consumed = 0u;
+    const auto value = std::stoll(text, &consumed, 0);
+    if (consumed != text.size() ||
+        value < std::numeric_limits<int>::min() ||
+        value > std::numeric_limits<int>::max()) {
+      throw std::runtime_error(
+          std::string("invalid DRAM command trace ") + field);
+    }
+    return static_cast<int>(value);
+  }
+
+  std::vector<CommandTraceRow> read_command_trace(
+      std::uint32_t channel) const {
+    const auto path =
+        options_.output_dir /
+        ("dramsim3ch_" + std::to_string(channel) + "cmd.trace");
+    std::ifstream stream(path);
+    if (!stream) {
+      throw std::runtime_error(
+          "missing G10 DRAM command trace for active channel");
+    }
+    std::vector<CommandTraceRow> rows;
+    std::string line;
+    while (std::getline(stream, line)) {
+      std::istringstream fields(line);
+      CommandTraceRow row;
+      std::string row_text;
+      std::string column_text;
+      if (!(fields >> row.cycle >> row.command >> row.channel >>
+            row.rank >> row.bankgroup >> row.bank >> row_text >>
+            column_text)) {
+        throw std::runtime_error("malformed G10 DRAM command trace");
+      }
+      std::string trailing;
+      if (fields >> trailing) {
+        throw std::runtime_error(
+            "G10 DRAM command trace has trailing fields");
+      }
+      row.row = parse_trace_coordinate(row_text, "row");
+      row.column = parse_trace_coordinate(column_text, "column");
+      if (!rows.empty() && row.cycle < rows.back().cycle) {
+        throw std::runtime_error(
+            "G10 DRAM command trace cycles are not monotonic");
+      }
+      rows.push_back(std::move(row));
+    }
+    if (rows.empty()) {
+      throw std::runtime_error("G10 DRAM command trace is empty");
+    }
+    return rows;
+  }
+
+  void validate_scheduler_against_command_traces() {
+    using BankKey = std::tuple<int, int, int>;
+    std::uint64_t traced_transactions = 0u;
+    std::uint64_t audited_events = 0u;
+    for (std::uint32_t channel = 0u; channel < kChannels; ++channel) {
+      const auto trace = read_command_trace(channel);
+      std::map<BankKey, int> open_rows;
+      std::size_t trace_index = 0u;
+      std::uint64_t channel_transactions = 0u;
+
+      const auto apply = [&open_rows, &channel_transactions](
+                             const CommandTraceRow& row) {
+        const BankKey key{row.rank, row.bankgroup, row.bank};
+        if (row.command == "activate") {
+          open_rows[key] = row.row;
+        } else if (
+            row.command == "precharge" ||
+            row.command == "refresh_bank" ||
+            row.command == "read_p" ||
+            row.command == "write_p") {
+          open_rows.erase(key);
+        } else if (
+            row.command == "refresh" ||
+            row.command == "self_refresh_enter") {
+          for (auto it = open_rows.begin(); it != open_rows.end();) {
+            if (std::get<0>(it->first) == row.rank) {
+              it = open_rows.erase(it);
+            } else {
+              ++it;
+            }
+          }
+        }
+        if (row.command == "read" || row.command == "write" ||
+            row.command == "read_p" || row.command == "write_p") {
+          ++channel_transactions;
+        }
+      };
+
+      for (const auto& event : scheduler_audit_events_) {
+        if (event.channel != static_cast<int>(channel)) {
+          continue;
+        }
+        while (trace_index < trace.size() &&
+               trace[trace_index].cycle <= event.cycle) {
+          apply(trace[trace_index]);
+          ++trace_index;
+        }
+        const BankKey key{
+            event.rank, event.bankgroup, event.bank};
+        const auto open = open_rows.find(key);
+        const bool reconstructed_valid = open != open_rows.end();
+        const int reconstructed_row =
+            reconstructed_valid ? open->second : -1;
+        if (event.open_valid != reconstructed_valid ||
+            event.open_row != reconstructed_row ||
+            event.first_conflict !=
+                (reconstructed_valid &&
+                 reconstructed_row != event.target_row)) {
+          throw std::logic_error(
+              "G10 scheduler event disagrees with command-trace "
+              "open-row reconstruction");
+        }
+        ++audited_events;
+      }
+      while (trace_index < trace.size()) {
+        apply(trace[trace_index]);
+        ++trace_index;
+      }
+      traced_transactions += channel_transactions;
+    }
+    if (audited_events != scheduler_event_count_ ||
+        traced_transactions != scheduler_event_count_) {
+      throw std::logic_error(
+          "G10 command traces do not conserve scheduler transactions");
+    }
+    scheduler_trace_validated_ = true;
   }
 
   void drive_inputs() {
@@ -817,10 +1058,6 @@ class Simulation {
       if (!memory_->WillAcceptTransaction(address, is_write)) {
         continue;
       }
-      if (!memory_->AddTransaction(address, is_write)) {
-        throw std::logic_error(
-            "G10 AddTransaction failed after WillAcceptTransaction");
-      }
       NativeIdentity identity{
           pending.command.epoch,
           pending.command.request_id,
@@ -837,7 +1074,27 @@ class Simulation {
               pending.transaction.line.useful_offset_bytes,
           pending.transaction.line.useful_bytes,
       };
-      callbacks_.enqueue(identity);
+      identity = callbacks_.enqueue(identity);
+      if (!scheduler_expectations_
+               .emplace(
+                   identity.issue_serial,
+                   SchedulerExpectation{
+                       identity,
+                       pending.transaction.coordinate,
+                       pending.command.traffic_class})
+               .second) {
+        throw std::logic_error(
+            "G10 duplicate scheduler instrumentation identity");
+      }
+      if (!memory_->AddInstrumentedTransaction(
+              address,
+              is_write,
+              identity.issue_serial,
+              pending.command.traffic_class)) {
+        throw std::logic_error(
+            "G10 instrumented AddTransaction failed after "
+            "WillAcceptTransaction");
+      }
       queue.pop_front();
       progress = true;
     }
@@ -1010,6 +1267,14 @@ class Simulation {
            << manager_.measured_terminal() << ",\n"
            << "  \"measured_payload_bytes\": "
            << manager_.measured_payload_bytes() << ",\n"
+           << "  \"scheduler_warmup_transactions\": "
+           << scheduler_warmup_count_ << ",\n"
+           << "  \"scheduler_measured_transactions\": "
+           << scheduler_measured_count_ << ",\n"
+           << "  \"measured_bank_conflicts\": "
+           << measured_bank_conflicts_ << ",\n"
+           << "  \"scheduler_trace_validated\": "
+           << (scheduler_trace_validated_ ? "true" : "false") << ",\n"
            << "  \"warmup_boundary_dram_cycle\": "
            << warmup_boundary_dram_cycle_ << ",\n"
            << "  \"final_dram_cycle\": " << dram_cycles_ << ",\n"
@@ -1026,6 +1291,9 @@ class Simulation {
   OrderedCallbackTable callbacks_;
   CompletionAggregator aggregator_;
   std::map<CommandKey, CompletionSemantics> completion_semantics_;
+  std::map<std::uint64_t, SchedulerExpectation>
+      scheduler_expectations_;
+  std::vector<dramsim3::SchedulerEvent> scheduler_audit_events_;
   std::deque<CompletionEnvelope> completion_queue_;
   std::unique_ptr<VerilatedContext> context_;
   std::unique_ptr<VG10CosimTop> model_;
@@ -1034,6 +1302,13 @@ class Simulation {
   std::uint64_t dram_period_fs_{};
   std::uint64_t dram_cycles_{};
   std::uint64_t warmup_boundary_dram_cycle_{};
+  std::uint64_t scheduler_event_count_{};
+  std::uint64_t scheduler_warmup_count_{};
+  std::uint64_t scheduler_measured_count_{};
+  std::uint64_t measured_bank_conflicts_{};
+  std::ofstream scheduler_warmup_;
+  std::ofstream scheduler_measured_;
+  bool scheduler_trace_validated_{};
   std::string actual_config_sha256_;
   std::string normalized_config_sha256_;
   bool reset_released_{};

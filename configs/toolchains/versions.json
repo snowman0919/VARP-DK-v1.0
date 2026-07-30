@@ -20,6 +20,8 @@
     "license": "MIT",
     "license_sha256": "afe41cc4cd7926ab3ca4ef0aae9171a65ad60d0c14539ea7a3ce6df9bb024b89",
     "api_sha256": "d6bef9cc4422fbf8aa00283d4c2731ee06e980cd47ea9dd0f2877456fe4e3d19",
+    "g10_instrumentation_patch": "patches/dramsim3/g10_scheduler_instrumentation.patch",
+    "g10_instrumentation_patch_sha256": "3c269667e0aad27e9ce5d805ea833ab9f0fa48b4fd48cdf3e8b64325153f18e3",
     "reference_config": "configs/DDR3_4Gb_x8_1600.ini",
     "reference_config_sha256": "cf97f4dc11301d070e5f83a46a24d98fc63246eb791e80cb5ce20af6924f0d25"
   }
