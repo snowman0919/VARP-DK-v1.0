@@ -47,6 +47,10 @@ BACKEND_KEYS = {
     "prefetch_policy_id",
     "prefetch_distance_tiles",
     "double_buffer_depth",
+    "link_header_bytes",
+    "link_crc_bytes",
+    "link_error_rate_ppm",
+    "link_error_seed",
     "warmup_requests",
     "measured_requests",
     "measured_payload_bytes",
@@ -203,6 +207,26 @@ def _load_backend(root: Path) -> dict[str, Any]:
             (2, 8, 2),
             (3, 1, 2),
         }
+        or (
+            backend["topology"] == "direct"
+            and (
+                backend["link_header_bytes"],
+                backend["link_crc_bytes"],
+                backend["link_error_rate_ppm"],
+                backend["link_error_seed"],
+            )
+            != (0, 0, 0, 0)
+        )
+        or (
+            backend["topology"] == "linked"
+            and (
+                backend["link_header_bytes"],
+                backend["link_crc_bytes"],
+                backend["link_error_rate_ppm"],
+                backend["link_error_seed"],
+            )
+            != (8, 0, 0, 1)
+        )
         or not digest.fullmatch(backend["config_sha256"])
         or not digest.fullmatch(backend["normalized_profile_sha256"])
         or backend["warmup_requests"] != 1
@@ -1894,6 +1918,10 @@ def validate_s_factor(
             "fifo_depth": 16,
             "credit_depth": 16,
             "credit_return_cycles": 2,
+            "header_bytes": 8,
+            "crc_bytes": 0,
+            "error_rate_ppm": 0,
+            "error_seed": 1,
         }
         if configuration != expected_link or not isinstance(
             link_events, dict
@@ -1928,6 +1956,10 @@ def _require_link_configuration(
             "fifo_depth",
             "credit_depth",
             "credit_return_cycles",
+            "header_bytes",
+            "crc_bytes",
+            "error_rate_ppm",
+            "error_seed",
         }
         or any(
             isinstance(value, bool) or not isinstance(value, int)
@@ -2250,6 +2282,14 @@ def validate_raw_evidence(
     )
     if warmup_link_config != link_config:
         raise ValueError("G10 warmup/measured link configuration differs")
+    if link_config is not None:
+        link_config = {
+            **link_config,
+            "header_bytes": backend["link_header_bytes"],
+            "crc_bytes": backend["link_crc_bytes"],
+            "error_rate_ppm": backend["link_error_rate_ppm"],
+            "error_seed": backend["link_error_seed"],
+        }
     _merge_clock_keys(required, link_keys)
     native_keys, burst_completion = _validate_native_lifecycle(
         mapping_rows, dram_rows, bursts, backend

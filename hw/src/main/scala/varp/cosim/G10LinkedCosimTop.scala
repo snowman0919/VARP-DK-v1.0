@@ -20,6 +20,10 @@ final case class G10LinkedConfig(
     linkFifoDepth: Int,
     creditDepth: Int,
     creditReturnCycles: Int,
+    headerBytes: Int,
+    crcBytes: Int,
+    errorRatePpm: Int,
+    errorSeed: BigInt,
     memoryQueueDepth: Int,
     tileStrideBytes: BigInt,
     addressLimit: BigInt,
@@ -51,6 +55,10 @@ final case class G10LinkedConfig(
     creditReturnCycles == 2,
     "G10 fixes credit return at two cycles"
   )
+  require(headerBytes == 8, "G10 fixes the link header at eight bytes")
+  require(crcBytes == 0, "G10 disables link CRC")
+  require(errorRatePpm == 0, "G10 disables link error injection")
+  require(errorSeed == 1, "G10 fixes the inactive error seed at one")
   require(
     Set(4, 8, 16, 32).contains(memoryQueueDepth),
     "memory queue depth must be 4, 8, 16, or 32"
@@ -89,6 +97,10 @@ class G10LinkedCosimTop(config: G10LinkedConfig)
       linkFifoDepth = config.linkFifoDepth,
       creditDepth = config.creditDepth,
       creditReturnCycles = config.creditReturnCycles,
+      headerBytes = config.headerBytes,
+      crcBytes = config.crcBytes,
+      errorRatePpm = config.errorRatePpm,
+      errorSeed = config.errorSeed,
       memoryQueueDepth = config.memoryQueueDepth,
       tileStrideBytes = config.tileStrideBytes,
       addressLimit = config.addressLimit,

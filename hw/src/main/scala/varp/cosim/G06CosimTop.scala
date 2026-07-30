@@ -58,6 +58,10 @@ class G06CosimTop(
     linkFifoDepth: Int = 4,
     creditDepth: Int = 2,
     creditReturnCycles: Int = 1,
+    headerBytes: Int = 8,
+    crcBytes: Int = 4,
+    errorRatePpm: Int = 0,
+    errorSeed: BigInt = 0,
     memoryQueueDepth: Int = G06CosimTop.MemoryQueueDepth,
     tileStrideBytes: BigInt = 128,
     addressLimit: BigInt = BigInt(1) << 64,
@@ -122,6 +126,10 @@ class G06CosimTop(
     val elaboratedLinkFifoDepth = out UInt (6 bits)
     val elaboratedCreditDepth = out UInt (6 bits)
     val elaboratedCreditReturnCycles = out UInt (16 bits)
+    val elaboratedHeaderBytes = out UInt (8 bits)
+    val elaboratedCrcBytes = out UInt (4 bits)
+    val elaboratedErrorRatePpm = out UInt (32 bits)
+    val elaboratedErrorSeed = out UInt (64 bits)
     val elaboratedMemoryQueueDepth = out UInt (6 bits)
     val elaboratedConsumerNumerator = out UInt (32 bits)
     val elaboratedConsumerDenominator = out UInt (32 bits)
@@ -325,10 +333,10 @@ class G06CosimTop(
     creditReturnCycles = creditReturnCycles,
     cdcDepth = 4,
     reorderDepth = ReorderDepth,
-    headerBytes = 8,
-    crcBytes = 4,
-    errorRatePpm = 0,
-    errorSeed = 0,
+    headerBytes = headerBytes,
+    crcBytes = crcBytes,
+    errorRatePpm = errorRatePpm,
+    errorSeed = errorSeed,
     weightFifoDepth = WeightFifoDepth,
     consumerNumerator = consumerNumerator,
     consumerDenominator = consumerDenominator,
@@ -363,6 +371,10 @@ class G06CosimTop(
   io.elaboratedLinkFifoDepth := linkFifoDepth
   io.elaboratedCreditDepth := creditDepth
   io.elaboratedCreditReturnCycles := creditReturnCycles
+  io.elaboratedHeaderBytes := headerBytes
+  io.elaboratedCrcBytes := crcBytes
+  io.elaboratedErrorRatePpm := errorRatePpm
+  io.elaboratedErrorSeed := errorSeed
   io.elaboratedMemoryQueueDepth := memoryQueueDepth
   io.elaboratedConsumerNumerator := consumerNumerator
   io.elaboratedConsumerDenominator := consumerDenominator

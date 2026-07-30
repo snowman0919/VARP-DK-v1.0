@@ -68,6 +68,10 @@ class RawEvidenceFixture:
             "prefetch_policy_id": 0,
             "prefetch_distance_tiles": 0,
             "double_buffer_depth": 0,
+            "link_header_bytes": 0,
+            "link_crc_bytes": 0,
+            "link_error_rate_ppm": 0,
+            "link_error_seed": 0,
             "warmup_requests": 1,
             "measured_requests": 1,
             "measured_payload_bytes": 128,
@@ -678,6 +682,10 @@ class G10RawEvidenceTests(unittest.TestCase):
             "fifo_depth": 16,
             "credit_depth": 16,
             "credit_return_cycles": 2,
+            "header_bytes": 8,
+            "crc_bytes": 0,
+            "error_rate_ppm": 0,
+            "error_seed": 1,
         }
         for structure, topology, channels, links, prefetch in (
             ("A", "direct", 1, 0, (0, 0, 0)),
@@ -761,6 +769,10 @@ class G10RawEvidenceTests(unittest.TestCase):
                 "fifo_depth": 16,
                 "credit_depth": 16,
                 "credit_return_cycles": 2,
+                "header_bytes": 8,
+                "crc_bytes": 0,
+                "error_rate_ppm": 0,
+                "error_seed": 1,
             },
             "measured_link_event_counts": {"debit": 2},
         }
@@ -842,6 +854,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("consumer_config", "invalid G10 backend summary"),
             ("mapping_config", "invalid G10 backend summary"),
             ("prefetch_config", "invalid G10 backend summary"),
+            ("link_framing", "invalid G10 backend summary"),
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
             ("burst_coordinate_range", "invalid G10 burst evidence"),
@@ -910,6 +923,7 @@ class G10RawEvidenceTests(unittest.TestCase):
                     "consumer_config",
                     "mapping_config",
                     "prefetch_config",
+                    "link_framing",
                 ):
                     backend = json.loads(
                         (Path(temporary.name) / "backend.json").read_text(
@@ -932,8 +946,10 @@ class G10RawEvidenceTests(unittest.TestCase):
                         backend["consumer_numerator"] = 4
                     elif mutation == "mapping_config":
                         backend["mapping_policy_id"] = 5
-                    else:
+                    elif mutation == "prefetch_config":
                         backend["prefetch_policy_id"] = 4
+                    else:
+                        backend["link_header_bytes"] = 8
                     fixture.write_backend(backend)
                 elif mutation == "relabel_direct":
                     rows = fixture.read("burst_events.csv")
@@ -982,6 +998,8 @@ class G10RawEvidenceTests(unittest.TestCase):
                         )
                     )
                     backend["topology"] = "linked"
+                    backend["link_header_bytes"] = 8
+                    backend["link_error_seed"] = 1
                     fixture.write_backend(backend)
                     rows = fixture.read("burst_events.csv")
                     rows[1][3] = str(1 << 31)
@@ -1181,7 +1199,13 @@ class G10RawEvidenceTests(unittest.TestCase):
         report = {
             "topology": "linked",
             "link_period_fs": 14_000_000,
-            "measured_link_configuration": configuration,
+            "measured_link_configuration": {
+                **configuration,
+                "header_bytes": 8,
+                "crc_bytes": 0,
+                "error_rate_ppm": 0,
+                "error_seed": 1,
+            },
         }
         self.assertTrue(validate_l_factor(report, 1, 64)["valid"])
         self.assertTrue(validate_ll_factor(report, 2)["valid"])

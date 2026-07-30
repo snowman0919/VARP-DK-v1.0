@@ -93,6 +93,10 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val elaboratedLinkFifoDepth = out UInt (6 bits)
     val elaboratedCreditDepth = out UInt (6 bits)
     val elaboratedCreditReturnCycles = out UInt (16 bits)
+    val elaboratedHeaderBytes = out UInt (8 bits)
+    val elaboratedCrcBytes = out UInt (4 bits)
+    val elaboratedErrorRatePpm = out UInt (32 bits)
+    val elaboratedErrorSeed = out UInt (64 bits)
     val elaboratedMemoryQueueDepth = out UInt (6 bits)
     val elaboratedConsumerNumerator = out UInt (32 bits)
     val elaboratedConsumerDenominator = out UInt (32 bits)
@@ -357,6 +361,10 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.elaboratedLinkFifoDepth := 0
   io.elaboratedCreditDepth := 0
   io.elaboratedCreditReturnCycles := 0
+  io.elaboratedHeaderBytes := 0
+  io.elaboratedCrcBytes := 0
+  io.elaboratedErrorRatePpm := 0
+  io.elaboratedErrorSeed := 0
   io.elaboratedMemoryQueueDepth := config.memoryQueueDepth
   io.elaboratedConsumerNumerator := config.consumerNumerator
   io.elaboratedConsumerDenominator := config.consumerDenominator

@@ -60,6 +60,10 @@ class G10CosimTopSpec extends AnyFunSuite {
         linkFifoDepth = 16,
         creditDepth = 16,
         creditReturnCycles = 2,
+        headerBytes = 8,
+        crcBytes = 0,
+        errorRatePpm = 0,
+        errorSeed = 1,
         memoryQueueDepth = 32,
         tileStrideBytes = 4608,
         addressLimit = BigInt(1) << 64,
@@ -109,6 +113,10 @@ class G10CosimTopSpec extends AnyFunSuite {
         linkFifoDepth = 4,
         creditDepth = 2,
         creditReturnCycles = 2,
+        headerBytes = 8,
+        crcBytes = 0,
+        errorRatePpm = 0,
+        errorSeed = 1,
         memoryQueueDepth = 8,
         tileStrideBytes = 4096,
         addressLimit = BigInt(1) << 64,
@@ -346,6 +354,10 @@ class G10CosimTopSpec extends AnyFunSuite {
         linkFifoDepth = 16,
         creditDepth = 16,
         creditReturnCycles = 2,
+        headerBytes = 8,
+        crcBytes = 0,
+        errorRatePpm = 0,
+        errorSeed = 1,
         memoryQueueDepth = 8,
         tileStrideBytes = 4096,
         addressLimit = 1 << 20,
@@ -382,6 +394,17 @@ class G10CosimTopSpec extends AnyFunSuite {
     )
     assert(
       linkedVerilog.contains("assign io_elaboratedCreditDepth = 6'h10;")
+    )
+    assert(
+      linkedVerilog.contains("assign io_elaboratedHeaderBytes = 8'h08;")
+    )
+    assert(
+      linkedVerilog.contains("assign io_elaboratedCrcBytes = 4'b0000;")
+    )
+    assert(
+      linkedVerilog.contains(
+        "assign io_elaboratedErrorSeed = 64'h0000000000000001;"
+      )
     )
     assert(linkedVerilog.contains("io_creditsBalanced"))
     assert(linkedVerilog.contains("io_transportEmpty"))

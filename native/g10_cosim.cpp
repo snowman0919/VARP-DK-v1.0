@@ -1306,6 +1306,19 @@ class Simulation {
       throw std::runtime_error(
           "G10 generated RTL topology differs from G10_TOPOLOGY");
     }
+    if ((kLinked &&
+         (model_->io_elaboratedHeaderBytes != 8u ||
+          model_->io_elaboratedCrcBytes != 0u ||
+          model_->io_elaboratedErrorRatePpm != 0u ||
+          model_->io_elaboratedErrorSeed != 1u)) ||
+        (!kLinked &&
+         (model_->io_elaboratedHeaderBytes != 0u ||
+          model_->io_elaboratedCrcBytes != 0u ||
+          model_->io_elaboratedErrorRatePpm != 0u ||
+          model_->io_elaboratedErrorSeed != 0u))) {
+      throw std::runtime_error(
+          "G10 generated RTL link framing configuration mismatch");
+    }
   }
 
   void open_scheduler_ledgers() {
@@ -1907,6 +1920,16 @@ class Simulation {
            << static_cast<unsigned>(
                   model_->io_elaboratedDoubleBufferDepth)
            << ",\n"
+           << "  \"link_header_bytes\": "
+           << static_cast<unsigned>(model_->io_elaboratedHeaderBytes)
+           << ",\n"
+           << "  \"link_crc_bytes\": "
+           << static_cast<unsigned>(model_->io_elaboratedCrcBytes)
+           << ",\n"
+           << "  \"link_error_rate_ppm\": "
+           << model_->io_elaboratedErrorRatePpm << ",\n"
+           << "  \"link_error_seed\": "
+           << model_->io_elaboratedErrorSeed << ",\n"
            << "  \"warmup_requests\": 1,\n"
            << "  \"measured_requests\": "
            << manager_.measured_terminal() << ",\n"
