@@ -121,6 +121,7 @@ class G06CosimTop(
     val elaboratedLinkFifoDepth = out UInt (6 bits)
     val elaboratedCreditDepth = out UInt (6 bits)
     val elaboratedCreditReturnCycles = out UInt (16 bits)
+    val elaboratedMemoryQueueDepth = out UInt (6 bits)
     val acceptedRequests = out UInt (32 bits)
     val parentRequestsIssued = out UInt (32 bits)
     val internalBurstsIssued = out UInt (32 bits)
@@ -353,6 +354,7 @@ class G06CosimTop(
   io.elaboratedLinkFifoDepth := linkFifoDepth
   io.elaboratedCreditDepth := creditDepth
   io.elaboratedCreditReturnCycles := 1
+  io.elaboratedMemoryQueueDepth := memoryQueueDepth
   io.acceptedRequests := system.io.acceptedRequests
   io.parentRequestsIssued := system.io.parentRequestsIssued
   io.internalBurstsIssued := system.io.internalBurstsIssued

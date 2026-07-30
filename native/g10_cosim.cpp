@@ -1277,6 +1277,13 @@ class Simulation {
       throw std::runtime_error(
           "G10 generated RTL channel count mismatch");
     }
+    if (model_->io_elaboratedMemoryQueueDepth != 4u &&
+        model_->io_elaboratedMemoryQueueDepth != 8u &&
+        model_->io_elaboratedMemoryQueueDepth != 16u &&
+        model_->io_elaboratedMemoryQueueDepth != 32u) {
+      throw std::runtime_error(
+          "G10 generated RTL memory queue depth mismatch");
+    }
     const bool rtl_link_bypass = model_->io_structuralLinkBypass != 0u;
     if (rtl_link_bypass != !kLinked) {
       throw std::runtime_error(
@@ -1852,6 +1859,10 @@ class Simulation {
            << "  \"max_in_flight\": " << options_.max_in_flight << ",\n"
            << "  \"native_bridge_capacity\": "
            << kNativeBridgeCapacity << ",\n"
+           << "  \"memory_queue_depth\": "
+           << static_cast<unsigned>(
+                  model_->io_elaboratedMemoryQueueDepth)
+           << ",\n"
            << "  \"warmup_requests\": 1,\n"
            << "  \"measured_requests\": "
            << manager_.measured_terminal() << ",\n"

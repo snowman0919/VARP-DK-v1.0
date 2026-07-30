@@ -14,6 +14,7 @@ from varp.g10_raw_evidence import (
     _validate_prefetch,
     _validate_queue,
     validate_mapping_factor,
+    validate_qd_factor,
     validate_raw_evidence,
     validate_qp_factor,
 )
@@ -49,6 +50,7 @@ class RawEvidenceFixture:
             "seed": 7,
             "max_in_flight": 64,
             "native_bridge_capacity": 2,
+            "memory_queue_depth": 8,
             "warmup_requests": 1,
             "measured_requests": 1,
             "measured_payload_bytes": 128,
@@ -361,6 +363,18 @@ class G10RawEvidenceTests(unittest.TestCase):
         self.assertEqual(report["measured_native_transactions"], 2)
         self.assertEqual(report["measured_dram_events"], 6)
         self.assertEqual(report["measured_queue_events"], 2)
+        self.assertEqual(report["measured_queue_peak_occupancy"], 1)
+        self.assertTrue(validate_qd_factor(report, 8)["valid"])
+        with self.assertRaisesRegex(ValueError, "elaborated depth"):
+            validate_qd_factor(report, 4)
+        with self.assertRaisesRegex(ValueError, "bounded"):
+            validate_qd_factor(
+                {
+                    **report,
+                    "measured_queue_peak_occupancy": 9,
+                },
+                8,
+            )
         self.assertGreaterEqual(
             len(report["measured_mapping_matching_policies"]), 1
         )
@@ -503,6 +517,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("boolean_summary", "backend integer"),
             ("inflight_window", "invalid G10 backend summary"),
             ("bridge_capacity", "invalid G10 backend summary"),
+            ("queue_depth_summary", "invalid G10 backend summary"),
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
             ("burst_coordinate_range", "invalid G10 burst evidence"),
@@ -567,6 +582,7 @@ class G10RawEvidenceTests(unittest.TestCase):
                     "boolean_summary",
                     "inflight_window",
                     "bridge_capacity",
+                    "queue_depth_summary",
                 ):
                     backend = json.loads(
                         (Path(temporary.name) / "backend.json").read_text(
@@ -581,8 +597,10 @@ class G10RawEvidenceTests(unittest.TestCase):
                         backend["warmup_requests"] = True
                     elif mutation == "inflight_window":
                         backend["max_in_flight"] = 0
-                    else:
+                    elif mutation == "bridge_capacity":
                         backend["native_bridge_capacity"] = 3
+                    else:
+                        backend["memory_queue_depth"] = 3
                     fixture.write_backend(backend)
                 elif mutation == "relabel_direct":
                     rows = fixture.read("burst_events.csv")

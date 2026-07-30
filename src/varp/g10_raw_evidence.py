@@ -37,6 +37,7 @@ BACKEND_KEYS = {
     "seed",
     "max_in_flight",
     "native_bridge_capacity",
+    "memory_queue_depth",
     "warmup_requests",
     "measured_requests",
     "measured_payload_bytes",
@@ -171,6 +172,7 @@ def _load_backend(root: Path) -> dict[str, Any]:
         or backend["seed"] not in (7, 19, 43)
         or not 0 < backend["max_in_flight"] <= 1_000_000
         or backend["native_bridge_capacity"] != 2
+        or backend["memory_queue_depth"] not in (4, 8, 16, 32)
         or not digest.fullmatch(backend["config_sha256"])
         or not digest.fullmatch(backend["normalized_profile_sha256"])
         or backend["warmup_requests"] != 1
@@ -898,6 +900,7 @@ def _validate_queue(
     int,
     int,
     int,
+    int,
 ]:
     domain = "main" if topology == "direct" else "memory"
     clock_keys = {item: set() for item in DOMAINS}
@@ -908,6 +911,7 @@ def _validate_queue(
     count = 0
     contention = 0
     distinct_priority_contention = 0
+    peak_occupancy = 0
     active: list[dict[str, int | str]] = []
     for row in rows:
         key = (
@@ -922,6 +926,7 @@ def _validate_queue(
         eligible = int(row["eligible_count"])
         canonical = _clock_key(row, "domain_cycle")
         state = (before, after, accept_fire, select_fire)
+        peak_occupancy = max(peak_occupancy, before, after)
         if (
             int(row["epoch"]) != epoch
             or int(row["traffic_class"]) not in (0, 1)
@@ -1047,6 +1052,7 @@ def _validate_queue(
         contention,
         distinct_priority_contention,
         next(iter(policy_ids)),
+        peak_occupancy,
     )
 
 
@@ -1591,6 +1597,43 @@ def validate_qp_factor(
     }
 
 
+def validate_qd_factor(
+    raw_report: dict[str, Any],
+    expected_depth: int,
+) -> dict[str, Any]:
+    """Fail closed unless queue events respect the elaborated QD."""
+
+    if isinstance(expected_depth, bool) or expected_depth not in (
+        4,
+        8,
+        16,
+        32,
+    ):
+        raise ValueError("unknown G10 QD level")
+    observed_depth = raw_report.get("memory_queue_depth")
+    events = raw_report.get("measured_queue_events")
+    peak = raw_report.get("measured_queue_peak_occupancy")
+    if observed_depth != expected_depth:
+        raise ValueError("G10 QD elaborated depth mismatch")
+    if (
+        isinstance(events, bool)
+        or not isinstance(events, int)
+        or events <= 0
+        or isinstance(peak, bool)
+        or not isinstance(peak, int)
+        or peak <= 0
+        or peak > expected_depth
+    ):
+        raise ValueError("G10 QD lacks bounded measured queue evidence")
+    return {
+        "schema_version": "varp.g10.qd-factor-validation.v1",
+        "memory_queue_depth": observed_depth,
+        "measured_queue_events": events,
+        "measured_queue_peak_occupancy": peak,
+        "valid": True,
+    }
+
+
 def validate_mapping_factor(
     raw_report: dict[str, Any],
     expected_policy: str,
@@ -1682,6 +1725,7 @@ def validate_raw_evidence(
         warmup_queue_contention,
         warmup_queue_distinct_priority_contention,
         warmup_queue_policy_id,
+        warmup_queue_peak,
     ) = _validate_queue(
         queue_warmup_rows,
         epoch=0,
@@ -1696,6 +1740,7 @@ def validate_raw_evidence(
         queue_contention,
         queue_distinct_priority_contention,
         queue_policy_id,
+        queue_peak,
     ) = (
         _validate_queue(
             queue_rows,
@@ -1704,6 +1749,8 @@ def validate_raw_evidence(
             bursts=bursts,
         )
     )
+    if max(warmup_queue_peak, queue_peak) > backend["memory_queue_depth"]:
+        raise ValueError("G10 queue occupancy exceeds elaborated depth")
     _merge_clock_keys(required, queue_keys)
     prefetch_warmup_keys, _, warmup_prefetch_counts = _validate_prefetch(
         prefetch_warmup_rows, epoch=0
@@ -1823,6 +1870,9 @@ def validate_raw_evidence(
         "measured_queue_events": queue_count,
         "warmup_queue_policy_id": warmup_queue_policy_id,
         "measured_queue_policy_id": queue_policy_id,
+        "memory_queue_depth": backend["memory_queue_depth"],
+        "warmup_queue_peak_occupancy": warmup_queue_peak,
+        "measured_queue_peak_occupancy": queue_peak,
         "warmup_queue_contention_selections": warmup_queue_contention,
         "measured_queue_contention_selections": queue_contention,
         "warmup_queue_distinct_priority_contention_selections": (
