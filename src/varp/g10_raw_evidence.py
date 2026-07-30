@@ -2433,6 +2433,7 @@ def validate_raw_evidence(
         "measured_bursts": len(burst_rows),
         "measured_native_transactions": len(mapping_rows),
         "measured_dram_events": len(dram_rows),
+        "measured_bank_conflicts": backend["measured_bank_conflicts"],
         "measured_mapping_matching_policies": list(mapping_policies),
         "measured_mapping_observations": mapping_observations,
         "occupancy_samples": occupancy_count,
