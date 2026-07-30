@@ -60,7 +60,13 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   val io = new Bundle {
     val mainClock = in Bool ()
     val mainReset = in Bool ()
+    val linkClock = in Bool ()
+    val linkReset = in Bool ()
+    val memoryClock = in Bool ()
+    val memoryReset = in Bool ()
     val currentEpoch = in UInt (32 bits)
+    val prefetchDrain = in Bool ()
+    val prefetchDrainDone = out Bool ()
     val request = slave Stream (Bits(256 bits))
     val command = master Stream (
       DramCommand(
@@ -242,6 +248,7 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
 
   io.elaboratedChannels := config.channels
   io.structuralLinkBypass := True
+  io.prefetchDrainDone := io.prefetchDrain
   io.measurementComplete := mainArea.measurement.io.intervalComplete
   io.ordinalExhausted := mainArea.ordinalExhausted
   io.acceptedRequests := mainArea.accepted

@@ -265,4 +265,59 @@ class G10CosimTopSpec extends AnyFunSuite {
         assert(dut.io.acceptedRequests.toBigInt == 2)
       }
   }
+
+  test("unified generator emits VG10CosimTop for direct and linked forms") {
+    val directTarget = "build/g10-unified-direct-spec"
+    val direct = GenerateG10CosimTop.direct(
+      G10DirectConfig(
+        channels = 1,
+        queueKey = "fifo",
+        mapperKey = "linear",
+        memoryQueueDepth = 8,
+        tileStrideBytes = 4096,
+        addressLimit = 1 << 20,
+        consumerNumerator = 16,
+        consumerDenominator = 1
+      ),
+      directTarget
+    )
+    assert(direct.toplevelName == "G10CosimTop")
+    val directVerilog =
+      Files.readString(Paths.get(directTarget, "G10CosimTop.v"))
+    assert(directVerilog.contains("module G10CosimTop"))
+    assert(directVerilog.contains("io_linkClock"))
+    assert(directVerilog.contains("io_memoryClock"))
+    assert(directVerilog.contains("io_prefetchDrain"))
+    assert(!directVerilog.contains("PacketCreditLink"))
+
+    val linkedTarget = "build/g10-unified-linked-spec"
+    val linked = GenerateG10CosimTop.linked(
+      G10LinkedConfig(
+        channels = 2,
+        queueKey = "fifo",
+        mapperKey = "burst_interleaved",
+        prefetchKey = "sequential_next_tile",
+        prefetchDistanceTiles = 1,
+        linkCount = 2,
+        linkWidthBits = 64,
+        fixedLatencyCycles = 2,
+        linkFifoDepth = 4,
+        creditDepth = 2,
+        memoryQueueDepth = 8,
+        tileStrideBytes = 4096,
+        addressLimit = 1 << 20,
+        consumerNumerator = 16,
+        consumerDenominator = 1,
+        workloadLineCount = 32,
+        enableEPrefetchBuffer = true
+      ),
+      linkedTarget
+    )
+    assert(linked.toplevelName == "G10CosimTop")
+    val linkedVerilog =
+      Files.readString(Paths.get(linkedTarget, "G10CosimTop.v"))
+    assert(linkedVerilog.contains("module G10CosimTop"))
+    assert(linkedVerilog.contains("PrefetchTileBuffer"))
+    assert(linkedVerilog.contains("io_prefetchDrainDone"))
+  }
 }
