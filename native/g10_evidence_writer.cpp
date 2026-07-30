@@ -113,7 +113,23 @@ EvidenceWriter::EvidenceWriter(const std::filesystem::path& root)
           "tile_id,address_bytes,length_bytes,line_index,slot_id,"
           "generation,buffer_operation,accepted,deduplicated,no_slot,"
           "invalid,hit,joined,miss,useful,id_exhausted,drain_violation,"
-          "wasted_lines,external_deduplicate,data_tag,run_phase")) {
+          "wasted_lines,external_deduplicate,data_tag,run_phase")),
+      link_warmup_(open_ledger(
+          root / "link_warmup_events.csv",
+          "event,time_fs,link_cycle,epoch,direction,lane,request_id,"
+          "sequence_id,transport_ordinal,payload_bytes,wire_bytes,"
+          "crc_bad,beat_index,beat_count,credits_before,credits_after,"
+          "rx_fifo_before,rx_fifo_after,link_count,link_width_bits,"
+          "fixed_latency_cycles,fifo_depth,credit_depth,"
+          "credit_return_cycles,run_phase")),
+      link_(open_ledger(
+          root / "link_events.csv",
+          "event,time_fs,link_cycle,epoch,direction,lane,request_id,"
+          "sequence_id,transport_ordinal,payload_bytes,wire_bytes,"
+          "crc_bad,beat_index,beat_count,credits_before,credits_after,"
+          "rx_fifo_before,rx_fifo_after,link_count,link_width_bits,"
+          "fixed_latency_cycles,fifo_depth,credit_depth,"
+          "credit_return_cycles,run_phase")) {
   if (!std::filesystem::is_directory(root)) {
     throw std::invalid_argument(
         "G10 evidence root must be an existing directory");
@@ -680,6 +696,62 @@ void EvidenceWriter::prefetch_event(
   require_stream(stream);
 }
 
+void EvidenceWriter::link_event(
+    const char* event,
+    std::uint64_t time_fs,
+    std::uint64_t link_cycle,
+    std::uint32_t run_phase,
+    const LinkEventSnapshot& snapshot) {
+  const std::string event_name(event);
+  if (event_name != "debit" && event_name != "beat" &&
+      event_name != "rx_enqueue" && event_name != "rx_dequeue" &&
+      event_name != "credit_return") {
+    throw std::logic_error("invalid G10 link event name");
+  }
+  if (snapshot.packet.epoch > 1u || snapshot.direction > 1u ||
+      snapshot.link_count == 0u ||
+      snapshot.lane >= snapshot.link_count ||
+      snapshot.link_width_bits == 0u ||
+      snapshot.link_width_bits % 8u != 0u ||
+      snapshot.fifo_depth == 0u || snapshot.credit_depth == 0u ||
+      snapshot.credit_depth > snapshot.fifo_depth ||
+      snapshot.credits_before > snapshot.credit_depth ||
+      snapshot.credits_after > snapshot.credit_depth ||
+      snapshot.rx_fifo_before > snapshot.fifo_depth ||
+      snapshot.rx_fifo_after > snapshot.fifo_depth ||
+      snapshot.packet.wire_bytes == 0u) {
+    throw std::logic_error("invalid G10 link event evidence");
+  }
+  const auto request_identity =
+      varp::contract::unpack_request(snapshot.packet.record);
+  const auto request_id = request_identity.request_id;
+  const auto sequence_id = request_identity.sequence_id;
+  const auto beat_bytes = snapshot.link_width_bits / 8u;
+  const auto beat_count =
+      (snapshot.packet.wire_bytes + beat_bytes - 1u) / beat_bytes;
+  if (event_name == "beat" && snapshot.beat_index >= beat_count) {
+    throw std::logic_error("invalid G10 link beat index");
+  }
+  auto& stream =
+      snapshot.packet.epoch == 0u ? link_warmup_ : link_;
+  stream << event << ',' << time_fs << ',' << link_cycle << ','
+         << snapshot.packet.epoch << ',' << snapshot.direction << ','
+         << snapshot.lane << ',' << request_id << ',' << sequence_id
+         << ',' << snapshot.packet.transport_ordinal << ','
+         << snapshot.packet.payload_bytes << ','
+         << snapshot.packet.wire_bytes << ','
+         << (snapshot.packet.crc_bad ? 1 : 0) << ','
+         << snapshot.beat_index << ',' << beat_count << ','
+         << snapshot.credits_before << ',' << snapshot.credits_after
+         << ',' << snapshot.rx_fifo_before << ','
+         << snapshot.rx_fifo_after << ',' << snapshot.link_count << ','
+         << snapshot.link_width_bits << ','
+         << snapshot.fixed_latency_cycles << ',' << snapshot.fifo_depth
+         << ',' << snapshot.credit_depth << ','
+         << snapshot.credit_return_cycles << ',' << run_phase << '\n';
+  require_stream(stream);
+}
+
 void EvidenceWriter::require_conserved(
     std::uint64_t expected_measured_requests) {
   flush_and_require(warmup_);
@@ -695,6 +767,8 @@ void EvidenceWriter::require_conserved(
   flush_and_require(queue_);
   flush_and_require(prefetch_warmup_);
   flush_and_require(prefetch_);
+  flush_and_require(link_warmup_);
+  flush_and_require(link_);
   if (!accepted_demands_.empty() || !native_live_.empty() ||
       !queue_live_.empty() || !prefetch_commands_.empty() ||
       measured_accepted_ != expected_measured_requests ||

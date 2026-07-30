@@ -17,6 +17,7 @@ object G06CosimTop {
   val InternalColumns = 64
   val BurstBytes = 128
   val LinkCount = 2
+  val MaxLinks = 4
   val LinkWidthBits = 64
   val MemoryQueueDepth = 8
   val ReorderDepth = 16
@@ -114,6 +115,12 @@ class G06CosimTop(
     val ordinalExhausted = out Bool ()
     val elaboratedChannels = out UInt (3 bits)
     val structuralLinkBypass = out Bool ()
+    val elaboratedLinkCount = out UInt (3 bits)
+    val elaboratedLinkWidthBits = out UInt (9 bits)
+    val elaboratedFixedLatencyCycles = out UInt (16 bits)
+    val elaboratedLinkFifoDepth = out UInt (6 bits)
+    val elaboratedCreditDepth = out UInt (6 bits)
+    val elaboratedCreditReturnCycles = out UInt (16 bits)
     val acceptedRequests = out UInt (32 bits)
     val parentRequestsIssued = out UInt (32 bits)
     val internalBurstsIssued = out UInt (32 bits)
@@ -147,6 +154,32 @@ class G06CosimTop(
     val requestRxFifoStallCycles = out UInt (65 bits)
     val responseRxFifoStallCycles = out UInt (65 bits)
     val totalRxFifoStallCycles = out UInt (66 bits)
+    val requestTxBeatValid = out Vec (Bool(), MaxLinks)
+    val requestTxBeatPacket = out Vec (LinkPacket(), MaxLinks)
+    val requestTxBeatIndex = out Vec (UInt(32 bits), MaxLinks)
+    val responseTxBeatValid = out Vec (Bool(), MaxLinks)
+    val responseTxBeatPacket = out Vec (LinkPacket(), MaxLinks)
+    val responseTxBeatIndex = out Vec (UInt(32 bits), MaxLinks)
+    val requestRxPacketValid = out Vec (Bool(), MaxLinks)
+    val requestRxPacket = out Vec (LinkPacket(), MaxLinks)
+    val responseRxPacketValid = out Vec (Bool(), MaxLinks)
+    val responseRxPacket = out Vec (LinkPacket(), MaxLinks)
+    val requestRxDequeueValid = out Vec (Bool(), MaxLinks)
+    val requestRxDequeuePacket = out Vec (LinkPacket(), MaxLinks)
+    val responseRxDequeueValid = out Vec (Bool(), MaxLinks)
+    val responseRxDequeuePacket = out Vec (LinkPacket(), MaxLinks)
+    val requestCreditDebitValid = out Vec (Bool(), MaxLinks)
+    val requestCreditDebitPacket = out Vec (LinkPacket(), MaxLinks)
+    val responseCreditDebitValid = out Vec (Bool(), MaxLinks)
+    val responseCreditDebitPacket = out Vec (LinkPacket(), MaxLinks)
+    val requestCreditReturnValid = out Vec (Bool(), MaxLinks)
+    val requestCreditReturnPacket = out Vec (LinkPacket(), MaxLinks)
+    val responseCreditReturnValid = out Vec (Bool(), MaxLinks)
+    val responseCreditReturnPacket = out Vec (LinkPacket(), MaxLinks)
+    val requestCredits = out Vec (UInt(6 bits), MaxLinks)
+    val responseCredits = out Vec (UInt(6 bits), MaxLinks)
+    val requestRxFifoOccupancy = out Vec (UInt(6 bits), MaxLinks)
+    val responseRxFifoOccupancy = out Vec (UInt(6 bits), MaxLinks)
 
     val memoryIngressDuplicates = out UInt (32 bits)
     val memoryIngressInvalidPackets = out UInt (32 bits)
@@ -314,6 +347,12 @@ class G06CosimTop(
   io.ordinalExhausted := system.io.ordinalExhausted
   io.elaboratedChannels := channels
   io.structuralLinkBypass := False
+  io.elaboratedLinkCount := linkCount
+  io.elaboratedLinkWidthBits := linkWidthBits
+  io.elaboratedFixedLatencyCycles := fixedLatencyCycles
+  io.elaboratedLinkFifoDepth := linkFifoDepth
+  io.elaboratedCreditDepth := creditDepth
+  io.elaboratedCreditReturnCycles := 1
   io.acceptedRequests := system.io.acceptedRequests
   io.parentRequestsIssued := system.io.parentRequestsIssued
   io.internalBurstsIssued := system.io.internalBurstsIssued
@@ -366,6 +405,89 @@ class G06CosimTop(
       io.requestRxFifoStallCycles,
       io.responseRxFifoStallCycles
     )
+  for (lane <- 0 until MaxLinks) {
+    if (lane < linkCount) {
+      io.requestTxBeatValid(lane) :=
+        system.io.requestTxBeatValid(lane)
+      io.requestTxBeatPacket(lane) :=
+        system.io.requestTxBeatPacket(lane)
+      io.requestTxBeatIndex(lane) :=
+        system.io.requestTxBeatIndex(lane)
+      io.responseTxBeatValid(lane) :=
+        system.io.responseTxBeatValid(lane)
+      io.responseTxBeatPacket(lane) :=
+        system.io.responseTxBeatPacket(lane)
+      io.responseTxBeatIndex(lane) :=
+        system.io.responseTxBeatIndex(lane)
+      io.requestRxPacketValid(lane) :=
+        system.io.requestRxPacketValid(lane)
+      io.requestRxPacket(lane) :=
+        system.io.requestRxPacket(lane)
+      io.responseRxPacketValid(lane) :=
+        system.io.responseRxPacketValid(lane)
+      io.responseRxPacket(lane) :=
+        system.io.responseRxPacket(lane)
+      io.requestRxDequeueValid(lane) :=
+        system.io.requestRxDequeueValid(lane)
+      io.requestRxDequeuePacket(lane) :=
+        system.io.requestRxDequeuePacket(lane)
+      io.responseRxDequeueValid(lane) :=
+        system.io.responseRxDequeueValid(lane)
+      io.responseRxDequeuePacket(lane) :=
+        system.io.responseRxDequeuePacket(lane)
+      io.requestCreditDebitValid(lane) :=
+        system.io.requestCreditDebitValid(lane)
+      io.requestCreditDebitPacket(lane) :=
+        system.io.requestCreditDebitPacket(lane)
+      io.responseCreditDebitValid(lane) :=
+        system.io.responseCreditDebitValid(lane)
+      io.responseCreditDebitPacket(lane) :=
+        system.io.responseCreditDebitPacket(lane)
+      io.requestCreditReturnValid(lane) :=
+        system.io.requestCreditReturnValid(lane)
+      io.requestCreditReturnPacket(lane) :=
+        system.io.requestCreditReturnPacket(lane)
+      io.responseCreditReturnValid(lane) :=
+        system.io.responseCreditReturnValid(lane)
+      io.responseCreditReturnPacket(lane) :=
+        system.io.responseCreditReturnPacket(lane)
+      io.requestCredits(lane) :=
+        system.io.requestCredits(lane).resize(6)
+      io.responseCredits(lane) :=
+        system.io.responseCredits(lane).resize(6)
+      io.requestRxFifoOccupancy(lane) :=
+        system.io.requestRxFifoOccupancy(lane).resize(6)
+      io.responseRxFifoOccupancy(lane) :=
+        system.io.responseRxFifoOccupancy(lane).resize(6)
+    } else {
+      io.requestTxBeatValid(lane) := False
+      io.requestTxBeatPacket(lane) := LinkPacket().getZero
+      io.requestTxBeatIndex(lane) := 0
+      io.responseTxBeatValid(lane) := False
+      io.responseTxBeatPacket(lane) := LinkPacket().getZero
+      io.responseTxBeatIndex(lane) := 0
+      io.requestRxPacketValid(lane) := False
+      io.requestRxPacket(lane) := LinkPacket().getZero
+      io.responseRxPacketValid(lane) := False
+      io.responseRxPacket(lane) := LinkPacket().getZero
+      io.requestRxDequeueValid(lane) := False
+      io.requestRxDequeuePacket(lane) := LinkPacket().getZero
+      io.responseRxDequeueValid(lane) := False
+      io.responseRxDequeuePacket(lane) := LinkPacket().getZero
+      io.requestCreditDebitValid(lane) := False
+      io.requestCreditDebitPacket(lane) := LinkPacket().getZero
+      io.responseCreditDebitValid(lane) := False
+      io.responseCreditDebitPacket(lane) := LinkPacket().getZero
+      io.requestCreditReturnValid(lane) := False
+      io.requestCreditReturnPacket(lane) := LinkPacket().getZero
+      io.responseCreditReturnValid(lane) := False
+      io.responseCreditReturnPacket(lane) := LinkPacket().getZero
+      io.requestCredits(lane) := 0
+      io.responseCredits(lane) := 0
+      io.requestRxFifoOccupancy(lane) := 0
+      io.responseRxFifoOccupancy(lane) := 0
+    }
+  }
 
   io.memoryIngressDuplicates := system.io.memoryIngressDuplicates
   io.memoryIngressInvalidPackets :=

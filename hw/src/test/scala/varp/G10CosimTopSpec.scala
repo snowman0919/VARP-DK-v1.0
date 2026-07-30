@@ -306,6 +306,14 @@ class G10CosimTopSpec extends AnyFunSuite {
     assert(directVerilog.contains("io_creditsBalanced"))
     assert(directVerilog.contains("io_transportEmpty"))
     assert(directVerilog.contains("io_memoryReorderOccupancy"))
+    assert(directVerilog.contains("io_requestRxDequeueValid_3"))
+    assert(directVerilog.contains("io_responseCreditReturnPacket_3"))
+    assert(directVerilog.contains("io_requestRxFifoOccupancy_3"))
+    assert(
+      directVerilog.contains(
+        "assign io_elaboratedLinkCount = 3'b000;"
+      )
+    )
     assert(!directVerilog.contains("PacketCreditLink"))
 
     val linkedTarget = "build/g10-unified-linked-spec"
@@ -347,5 +355,18 @@ class G10CosimTopSpec extends AnyFunSuite {
     assert(linkedVerilog.contains("io_creditsBalanced"))
     assert(linkedVerilog.contains("io_transportEmpty"))
     assert(linkedVerilog.contains("io_memoryReorderOccupancy"))
+    assert(linkedVerilog.contains("io_requestRxDequeueValid_3"))
+    assert(linkedVerilog.contains("io_responseCreditReturnPacket_3"))
+    assert(linkedVerilog.contains("io_requestRxFifoOccupancy_3"))
+    assert(
+      linkedVerilog.contains(
+        "assign io_elaboratedLinkCount = 3'b010;"
+      )
+    )
+    assert(
+      linkedVerilog.contains(
+        "assign io_elaboratedFixedLatencyCycles = 16'h0002;"
+      )
+    )
   }
 }

@@ -224,6 +224,7 @@ class PacketCreditLink(
   private val beatCountWidth = scala.math.max(1, log2Up(maxBeats + 1))
   private val linkWidth = scala.math.max(1, log2Up(linkCount))
   private val creditWidth = log2Up(creditDepth + 1)
+  private val receiverOccupancyWidth = log2Up(fifoDepth + 1)
 
   val io = new Bundle {
     val packetIn = slave Stream (LinkPacket())
@@ -238,6 +239,10 @@ class PacketCreditLink(
     val txBeatIndex = out Vec (UInt(32 bits), linkCount)
     val rxPacketValid = out Vec (Bool(), linkCount)
     val rxPacket = out Vec (LinkPacket(), linkCount)
+    val rxDequeueValid = out Vec (Bool(), linkCount)
+    val rxDequeuePacket = out Vec (LinkPacket(), linkCount)
+    val rxFifoOccupancy =
+      out Vec (UInt(receiverOccupancyWidth bits), linkCount)
     val creditDebitValid = out Vec (Bool(), linkCount)
     val creditDebitPacket = out Vec (LinkPacket(), linkCount)
     val creditReturnValid = out Vec (Bool(), linkCount)
@@ -342,6 +347,9 @@ class PacketCreditLink(
     io.txBeatIndex(lane) := beatIndices(lane)
     io.rxPacketValid(lane) := receiver.io.push.fire
     io.rxPacket(lane) := receiver.io.push.payload
+    io.rxDequeueValid(lane) := receiver.io.pop.fire
+    io.rxDequeuePacket(lane) := receiver.io.pop.payload
+    io.rxFifoOccupancy(lane) := receiver.io.occupancy
     io.creditDebitValid(lane) := debit
     io.creditDebitPacket(lane) := io.packetIn.payload
     io.creditReturnValid(lane) := returned.io.pop.fire
@@ -440,6 +448,7 @@ class G05CdcTransport(
 ) extends Component {
   require(cdcDepth >= 2 && isPow2(cdcDepth))
   private val creditWidth = log2Up(creditDepth + 1)
+  private val receiverOccupancyWidth = log2Up(fifoDepth + 1)
 
   val io = new Bundle {
     val mainRequest = slave Stream (LinkPacket())
@@ -470,6 +479,14 @@ class G05CdcTransport(
     val requestRxPacket = out Vec (LinkPacket(), linkCount)
     val responseRxPacketValid = out Vec (Bool(), linkCount)
     val responseRxPacket = out Vec (LinkPacket(), linkCount)
+    val requestRxDequeueValid = out Vec (Bool(), linkCount)
+    val requestRxDequeuePacket = out Vec (LinkPacket(), linkCount)
+    val responseRxDequeueValid = out Vec (Bool(), linkCount)
+    val responseRxDequeuePacket = out Vec (LinkPacket(), linkCount)
+    val requestRxFifoOccupancy =
+      out Vec (UInt(receiverOccupancyWidth bits), linkCount)
+    val responseRxFifoOccupancy =
+      out Vec (UInt(receiverOccupancyWidth bits), linkCount)
     val requestCreditDebitValid = out Vec (Bool(), linkCount)
     val requestCreditDebitPacket = out Vec (LinkPacket(), linkCount)
     val responseCreditDebitValid = out Vec (Bool(), linkCount)
@@ -564,6 +581,18 @@ class G05CdcTransport(
       linkArea.response.io.rxPacketValid(lane)
     io.responseRxPacket(lane) :=
       linkArea.response.io.rxPacket(lane)
+    io.requestRxDequeueValid(lane) :=
+      linkArea.request.io.rxDequeueValid(lane)
+    io.requestRxDequeuePacket(lane) :=
+      linkArea.request.io.rxDequeuePacket(lane)
+    io.responseRxDequeueValid(lane) :=
+      linkArea.response.io.rxDequeueValid(lane)
+    io.responseRxDequeuePacket(lane) :=
+      linkArea.response.io.rxDequeuePacket(lane)
+    io.requestRxFifoOccupancy(lane) :=
+      linkArea.request.io.rxFifoOccupancy(lane)
+    io.responseRxFifoOccupancy(lane) :=
+      linkArea.response.io.rxFifoOccupancy(lane)
     io.requestCreditDebitValid(lane) :=
       linkArea.request.io.creditDebitValid(lane)
     io.requestCreditDebitPacket(lane) :=
@@ -1475,6 +1504,7 @@ class G05AsyncLinkSystem(
   private val columnWidth =
     scala.math.max(1, log2Up(geometry.columns))
   private val creditWidth = log2Up(creditDepth + 1)
+  private val receiverOccupancyWidth = log2Up(fifoDepth + 1)
   private val occupancyWidth = log2Up(reorderDepth + 1)
   private val tokenOccupancyWidth = log2Up(weightFifoDepth + 1)
 
@@ -1524,6 +1554,14 @@ class G05AsyncLinkSystem(
     val requestRxPacket = out Vec (LinkPacket(), linkCount)
     val responseRxPacketValid = out Vec (Bool(), linkCount)
     val responseRxPacket = out Vec (LinkPacket(), linkCount)
+    val requestRxDequeueValid = out Vec (Bool(), linkCount)
+    val requestRxDequeuePacket = out Vec (LinkPacket(), linkCount)
+    val responseRxDequeueValid = out Vec (Bool(), linkCount)
+    val responseRxDequeuePacket = out Vec (LinkPacket(), linkCount)
+    val requestRxFifoOccupancy =
+      out Vec (UInt(receiverOccupancyWidth bits), linkCount)
+    val responseRxFifoOccupancy =
+      out Vec (UInt(receiverOccupancyWidth bits), linkCount)
     val requestCreditDebitValid = out Vec (Bool(), linkCount)
     val requestCreditDebitPacket = out Vec (LinkPacket(), linkCount)
     val responseCreditDebitValid = out Vec (Bool(), linkCount)
@@ -1920,6 +1958,18 @@ class G05AsyncLinkSystem(
       transport.io.responseRxPacketValid(lane)
     io.responseRxPacket(lane) :=
       transport.io.responseRxPacket(lane)
+    io.requestRxDequeueValid(lane) :=
+      transport.io.requestRxDequeueValid(lane)
+    io.requestRxDequeuePacket(lane) :=
+      transport.io.requestRxDequeuePacket(lane)
+    io.responseRxDequeueValid(lane) :=
+      transport.io.responseRxDequeueValid(lane)
+    io.responseRxDequeuePacket(lane) :=
+      transport.io.responseRxDequeuePacket(lane)
+    io.requestRxFifoOccupancy(lane) :=
+      transport.io.requestRxFifoOccupancy(lane)
+    io.responseRxFifoOccupancy(lane) :=
+      transport.io.responseRxFifoOccupancy(lane)
     io.requestCreditDebitValid(lane) :=
       transport.io.requestCreditDebitValid(lane)
     io.requestCreditDebitPacket(lane) :=

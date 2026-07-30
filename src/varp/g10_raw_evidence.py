@@ -14,7 +14,7 @@ from varp.workbench_support import strict_json_bytes
 
 REGISTRY = Path("schemas/g10/raw_evidence_registry.json")
 REGISTRY_SHA256 = (
-    "d37887495f5d6aa66e35f5975b3ee4e54e2ec6553ff6206ae73529f3984274d6"
+    "65575d74bbf736efa0e81f31e95c25a320b7e8484992ba773ebde980f7363c06"
 )
 UINT64_MAX = (1 << 64) - 1
 BACKEND_KEYS = {
@@ -93,6 +93,8 @@ def _load_registry(project_root: Path) -> dict[str, Any]:
         "queue_events.csv",
         "prefetch_warmup_events.csv",
         "prefetch_events.csv",
+        "link_warmup_events.csv",
+        "link_events.csv",
     }
     if set(registry["ledgers"]) != expected_files:
         raise ValueError("G10 raw-evidence ledger inventory is not closed")
@@ -1071,6 +1073,230 @@ def _validate_prefetch(
     return clock_keys, phases, dict(counts)
 
 
+def _validate_link(
+    rows: Iterable[dict[str, int | str]],
+    *,
+    epoch: int,
+    topology: str,
+    expected_packets_per_direction: int,
+    clock_phases: dict[tuple[int, int], int] | None = None,
+) -> tuple[
+    dict[str, set[tuple[int, int]]],
+    dict[str, dict[tuple[int, int], int]],
+    dict[str, int],
+]:
+    rows = list(rows)
+    clock_keys = {item: set() for item in DOMAINS}
+    phases = {item: {} for item in DOMAINS}
+    if topology == "direct":
+        if rows:
+            raise ValueError("G10 direct topology contains link events")
+        return clock_keys, phases, {}
+    if not rows:
+        raise ValueError("G10 linked topology lacks link events")
+
+    counts: Counter[str] = Counter()
+    lifecycles: dict[
+        tuple[int, int, int],
+        list[dict[str, int | str]],
+    ] = {}
+    state_groups: dict[
+        tuple[int, int, int],
+        list[dict[str, int | str]],
+    ] = {}
+    config: tuple[int, ...] | None = None
+    previous_cycle = -1
+    for row in rows:
+        event = str(row["event"])
+        cycle = int(row["link_cycle"])
+        direction = int(row["direction"])
+        lane = int(row["lane"])
+        row_config = tuple(
+            int(row[column])
+            for column in (
+                "link_count",
+                "link_width_bits",
+                "fixed_latency_cycles",
+                "fifo_depth",
+                "credit_depth",
+                "credit_return_cycles",
+            )
+        )
+        (
+            link_count,
+            width_bits,
+            _fixed_latency,
+            fifo_depth,
+            credit_depth,
+            _credit_return,
+        ) = row_config
+        key = _clock_key(row, "link_cycle")
+        if (
+            int(row["epoch"]) != epoch
+            or cycle < previous_cycle
+            or direction not in (0, 1)
+            or link_count not in (1, 2, 4)
+            or lane >= link_count
+            or width_bits not in (32, 64, 128, 256)
+            or fifo_depth <= 0
+            or credit_depth <= 0
+            or credit_depth > fifo_depth
+            or int(row["wire_bytes"]) <= 0
+            or int(row["beat_count"])
+            != (
+                int(row["wire_bytes"]) + width_bits // 8 - 1
+            )
+            // (width_bits // 8)
+            or int(row["crc_bad"]) not in (0, 1)
+            or int(row["credits_before"]) > credit_depth
+            or int(row["credits_after"]) > credit_depth
+            or int(row["rx_fifo_before"]) > fifo_depth
+            or int(row["rx_fifo_after"]) > fifo_depth
+            or int(row["run_phase"])
+            not in ((2,) if epoch == 0 else (4, 5, 6, 7))
+        ):
+            raise ValueError("G10 link row semantics mismatch")
+        if config is None:
+            config = row_config
+        elif config != row_config:
+            raise ValueError("G10 link configuration is not stable")
+        if clock_phases is not None:
+            if clock_phases.get(key) != int(row["run_phase"]):
+                raise ValueError("G10 warmup link clock join mismatch")
+        else:
+            clock_keys["link"].add(key)
+            phases["link"][key] = int(row["run_phase"])
+        previous_cycle = cycle
+        counts[event] += 1
+        lifecycle_key = (
+            direction,
+            lane,
+            int(row["transport_ordinal"]),
+        )
+        lifecycles.setdefault(lifecycle_key, []).append(row)
+        state_groups.setdefault((cycle, direction, lane), []).append(row)
+
+    assert config is not None
+    link_count, _, fixed_latency, fifo_depth, credit_depth, credit_return = (
+        config
+    )
+    previous_state: dict[tuple[int, int], tuple[int, int]] = {}
+    for (_cycle, direction, lane), group in state_groups.items():
+        states = {
+            (
+                int(row["credits_before"]),
+                int(row["credits_after"]),
+                int(row["rx_fifo_before"]),
+                int(row["rx_fifo_after"]),
+            )
+            for row in group
+        }
+        events = Counter(str(row["event"]) for row in group)
+        if (
+            len(states) != 1
+            or any(count != 1 for count in events.values())
+        ):
+            raise ValueError("G10 link edge state is ambiguous")
+        credits_before, credits_after, fifo_before, fifo_after = next(
+            iter(states)
+        )
+        if (
+            credits_after
+            != credits_before
+            - events["debit"]
+            + events["credit_return"]
+            or fifo_after
+            != fifo_before
+            + events["rx_enqueue"]
+            - events["rx_dequeue"]
+        ):
+            raise ValueError("G10 link state transition mismatch")
+        lane_key = (direction, lane)
+        if (
+            lane_key in previous_state
+            and previous_state[lane_key]
+            != (credits_before, fifo_before)
+        ):
+            raise ValueError("G10 link state continuity mismatch")
+        previous_state[lane_key] = (credits_after, fifo_after)
+
+    packet_counts = Counter()
+    observed_lanes = {0: set(), 1: set()}
+    for (direction, lane, _ordinal), events in lifecycles.items():
+        debit = [row for row in events if row["event"] == "debit"]
+        beats = [row for row in events if row["event"] == "beat"]
+        enqueue = [
+            row for row in events if row["event"] == "rx_enqueue"
+        ]
+        dequeue = [
+            row for row in events if row["event"] == "rx_dequeue"
+        ]
+        returned = [
+            row for row in events if row["event"] == "credit_return"
+        ]
+        identity_columns = (
+            "epoch",
+            "direction",
+            "lane",
+            "request_id",
+            "sequence_id",
+            "transport_ordinal",
+            "payload_bytes",
+            "wire_bytes",
+            "crc_bad",
+            "beat_count",
+        )
+        identity = {
+            tuple(row[column] for column in identity_columns)
+            for row in events
+        }
+        if (
+            len(debit) != 1
+            or not beats
+            or len(enqueue) != 1
+            or len(dequeue) != 1
+            or len(returned) != 1
+            or len(identity) != 1
+            or [int(row["beat_index"]) for row in beats]
+            != list(range(int(debit[0]["beat_count"])))
+            or int(debit[0]["link_cycle"])
+            > int(beats[0]["link_cycle"])
+            or int(enqueue[0]["link_cycle"])
+            - int(beats[-1]["link_cycle"])
+            != max(1, fixed_latency)
+            or int(dequeue[0]["link_cycle"])
+            < int(enqueue[0]["link_cycle"])
+            or int(returned[0]["link_cycle"])
+            - int(dequeue[0]["link_cycle"])
+            != credit_return + 1
+        ):
+            raise ValueError("G10 link packet lifecycle mismatch")
+        packet_counts[direction] += 1
+        observed_lanes[direction].add(lane)
+    if (
+        packet_counts
+        != Counter(
+            {
+                0: expected_packets_per_direction,
+                1: expected_packets_per_direction,
+            }
+        )
+        or (
+            epoch == 1
+            and any(
+                observed_lanes[direction] != set(range(link_count))
+                for direction in (0, 1)
+            )
+        )
+        or any(
+            state != (credit_depth, 0)
+            for state in previous_state.values()
+        )
+    ):
+        raise ValueError("G10 link packet conservation mismatch")
+    return clock_keys, phases, dict(counts)
+
+
 def _merge_clock_keys(
     target: dict[str, set[tuple[int, int]]],
     source: dict[str, set[tuple[int, int]]],
@@ -1216,6 +1442,8 @@ def validate_raw_evidence(
     queue_rows = list(read("queue_events.csv"))
     prefetch_warmup_rows = list(read("prefetch_warmup_events.csv"))
     prefetch_rows = list(read("prefetch_events.csv"))
+    link_warmup_rows = list(read("link_warmup_events.csv"))
+    link_rows = list(read("link_events.csv"))
 
     warmup_state, required, warmup_counts = _validate_warmup(
         warmup_rows, backend, first_active, periods
@@ -1276,6 +1504,25 @@ def validate_raw_evidence(
     if not prefetch_warmup_keys["memory"].issubset(warmup_memory_clocks):
         raise ValueError("G10 warmup prefetch clock join mismatch")
     _merge_clock_keys(required, prefetch_keys)
+    warmup_link_clock_phases = {
+        _clock_key(row, "domain_cycle"): int(row["run_phase"])
+        for row in warmup_rows
+        if row["event"] == "clock_link"
+    }
+    _, _, warmup_link_counts = _validate_link(
+        link_warmup_rows,
+        epoch=0,
+        topology=backend["topology"],
+        expected_packets_per_direction=backend["warmup_requests"],
+        clock_phases=warmup_link_clock_phases,
+    )
+    link_keys, link_phases, link_counts = _validate_link(
+        link_rows,
+        epoch=1,
+        topology=backend["topology"],
+        expected_packets_per_direction=backend["measured_requests"],
+    )
+    _merge_clock_keys(required, link_keys)
     native_keys, burst_completion = _validate_native_lifecycle(
         mapping_rows, dram_rows, bursts, backend
     )
@@ -1305,6 +1552,13 @@ def validate_raw_evidence(
                 and occupancy_phases[domain][key] != phase
             ):
                 raise ValueError("G10 queue/occupancy phase mismatch")
+            occupancy_phases[domain][key] = phase
+        for key, phase in link_phases[domain].items():
+            if (
+                key in occupancy_phases[domain]
+                and occupancy_phases[domain][key] != phase
+            ):
+                raise ValueError("G10 link/occupancy phase mismatch")
             occupancy_phases[domain][key] = phase
     clock_counts, final_clock_state = _validate_clocks(
         read("clock_events.csv"),
@@ -1337,6 +1591,8 @@ def validate_raw_evidence(
         "measured_queue_contention_selections": queue_contention,
         "warmup_prefetch_event_counts": warmup_prefetch_counts,
         "measured_prefetch_event_counts": prefetch_counts,
+        "warmup_link_event_counts": warmup_link_counts,
+        "measured_link_event_counts": link_counts,
         "measured_clock_edges": clock_counts,
         "warmup_event_counts": warmup_counts,
         "valid": True,

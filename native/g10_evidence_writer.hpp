@@ -89,6 +89,32 @@ struct PrefetchResultSnapshot {
   std::uint64_t data_tag{};
 };
 
+struct LinkPacketSnapshot {
+  varp::contract::PackedRecord record{};
+  std::uint32_t epoch{};
+  std::uint32_t transport_ordinal{};
+  std::uint32_t payload_bytes{};
+  bool crc_bad{};
+  std::uint32_t wire_bytes{};
+};
+
+struct LinkEventSnapshot {
+  LinkPacketSnapshot packet{};
+  std::uint32_t direction{};
+  std::uint32_t lane{};
+  std::uint32_t beat_index{};
+  std::uint32_t credits_before{};
+  std::uint32_t credits_after{};
+  std::uint32_t rx_fifo_before{};
+  std::uint32_t rx_fifo_after{};
+  std::uint32_t link_count{};
+  std::uint32_t link_width_bits{};
+  std::uint32_t fixed_latency_cycles{};
+  std::uint32_t fifo_depth{};
+  std::uint32_t credit_depth{};
+  std::uint32_t credit_return_cycles{};
+};
+
 class EvidenceWriter {
  public:
   explicit EvidenceWriter(const std::filesystem::path& root);
@@ -169,6 +195,12 @@ class EvidenceWriter {
       std::uint64_t domain_cycle,
       std::uint32_t run_phase,
       const QueueEventSnapshot& snapshot);
+  void link_event(
+      const char* event,
+      std::uint64_t time_fs,
+      std::uint64_t link_cycle,
+      std::uint32_t run_phase,
+      const LinkEventSnapshot& snapshot);
 
   void require_conserved(
       std::uint64_t expected_measured_requests);
@@ -232,6 +264,8 @@ class EvidenceWriter {
   std::ofstream queue_;
   std::ofstream prefetch_warmup_;
   std::ofstream prefetch_;
+  std::ofstream link_warmup_;
+  std::ofstream link_;
   std::map<std::uint32_t, AcceptedDemand> accepted_demands_;
   std::map<std::uint64_t, LiveNative> native_live_;
   std::map<QueueKey, QueueEventSnapshot> queue_live_;

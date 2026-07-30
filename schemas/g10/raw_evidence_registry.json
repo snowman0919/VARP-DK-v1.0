@@ -377,6 +377,90 @@
       },
       "epoch": 1,
       "production_role": "required"
+    },
+    "link_warmup_events.csv": {
+      "columns": [
+        "event",
+        "time_fs",
+        "link_cycle",
+        "epoch",
+        "direction",
+        "lane",
+        "request_id",
+        "sequence_id",
+        "transport_ordinal",
+        "payload_bytes",
+        "wire_bytes",
+        "crc_bad",
+        "beat_index",
+        "beat_count",
+        "credits_before",
+        "credits_after",
+        "rx_fifo_before",
+        "rx_fifo_after",
+        "link_count",
+        "link_width_bits",
+        "fixed_latency_cycles",
+        "fifo_depth",
+        "credit_depth",
+        "credit_return_cycles",
+        "run_phase"
+      ],
+      "text_columns": ["event"],
+      "signed_columns": [],
+      "allowed_text": {
+        "event": [
+          "debit",
+          "beat",
+          "rx_enqueue",
+          "rx_dequeue",
+          "credit_return"
+        ]
+      },
+      "epoch": 0,
+      "production_role": "required"
+    },
+    "link_events.csv": {
+      "columns": [
+        "event",
+        "time_fs",
+        "link_cycle",
+        "epoch",
+        "direction",
+        "lane",
+        "request_id",
+        "sequence_id",
+        "transport_ordinal",
+        "payload_bytes",
+        "wire_bytes",
+        "crc_bad",
+        "beat_index",
+        "beat_count",
+        "credits_before",
+        "credits_after",
+        "rx_fifo_before",
+        "rx_fifo_after",
+        "link_count",
+        "link_width_bits",
+        "fixed_latency_cycles",
+        "fifo_depth",
+        "credit_depth",
+        "credit_return_cycles",
+        "run_phase"
+      ],
+      "text_columns": ["event"],
+      "signed_columns": [],
+      "allowed_text": {
+        "event": [
+          "debit",
+          "beat",
+          "rx_enqueue",
+          "rx_dequeue",
+          "credit_return"
+        ]
+      },
+      "epoch": 1,
+      "production_role": "required"
     }
   }
 }

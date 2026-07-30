@@ -58,6 +58,7 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     scala.math.max(1, log2Up(config.memoryQueueDepth))
   private val reorderOccupancyWidth = log2Up(config.reorderDepth + 1)
   private val tokenOccupancyWidth = log2Up(config.consumerFifoDepth + 1)
+  private val maxLinks = G06CosimTop.MaxLinks
 
   val io = new Bundle {
     val mainClock = in Bool ()
@@ -86,6 +87,12 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
 
     val elaboratedChannels = out UInt (3 bits)
     val structuralLinkBypass = out Bool ()
+    val elaboratedLinkCount = out UInt (3 bits)
+    val elaboratedLinkWidthBits = out UInt (9 bits)
+    val elaboratedFixedLatencyCycles = out UInt (16 bits)
+    val elaboratedLinkFifoDepth = out UInt (6 bits)
+    val elaboratedCreditDepth = out UInt (6 bits)
+    val elaboratedCreditReturnCycles = out UInt (16 bits)
     val measurementComplete = out Bool ()
     val ordinalExhausted = out Bool ()
     val acceptedRequests = out UInt (32 bits)
@@ -163,6 +170,33 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val prefetchWaiterLines = out UInt (7 bits)
     val creditsBalanced = out Bool ()
     val transportEmpty = out Bool ()
+    val linkCycles = out UInt (64 bits)
+    val requestTxBeatValid = out Vec (Bool(), maxLinks)
+    val requestTxBeatPacket = out Vec (LinkPacket(), maxLinks)
+    val requestTxBeatIndex = out Vec (UInt(32 bits), maxLinks)
+    val responseTxBeatValid = out Vec (Bool(), maxLinks)
+    val responseTxBeatPacket = out Vec (LinkPacket(), maxLinks)
+    val responseTxBeatIndex = out Vec (UInt(32 bits), maxLinks)
+    val requestRxPacketValid = out Vec (Bool(), maxLinks)
+    val requestRxPacket = out Vec (LinkPacket(), maxLinks)
+    val responseRxPacketValid = out Vec (Bool(), maxLinks)
+    val responseRxPacket = out Vec (LinkPacket(), maxLinks)
+    val requestRxDequeueValid = out Vec (Bool(), maxLinks)
+    val requestRxDequeuePacket = out Vec (LinkPacket(), maxLinks)
+    val responseRxDequeueValid = out Vec (Bool(), maxLinks)
+    val responseRxDequeuePacket = out Vec (LinkPacket(), maxLinks)
+    val requestCreditDebitValid = out Vec (Bool(), maxLinks)
+    val requestCreditDebitPacket = out Vec (LinkPacket(), maxLinks)
+    val responseCreditDebitValid = out Vec (Bool(), maxLinks)
+    val responseCreditDebitPacket = out Vec (LinkPacket(), maxLinks)
+    val requestCreditReturnValid = out Vec (Bool(), maxLinks)
+    val requestCreditReturnPacket = out Vec (LinkPacket(), maxLinks)
+    val responseCreditReturnValid = out Vec (Bool(), maxLinks)
+    val responseCreditReturnPacket = out Vec (LinkPacket(), maxLinks)
+    val requestCredits = out Vec (UInt(6 bits), maxLinks)
+    val responseCredits = out Vec (UInt(6 bits), maxLinks)
+    val requestRxFifoOccupancy = out Vec (UInt(6 bits), maxLinks)
+    val responseRxFifoOccupancy = out Vec (UInt(6 bits), maxLinks)
 
     val parentRequestFire = out Bool ()
     val parentRequestRecord = out Bits (256 bits)
@@ -307,6 +341,12 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
 
   io.elaboratedChannels := config.channels
   io.structuralLinkBypass := True
+  io.elaboratedLinkCount := 0
+  io.elaboratedLinkWidthBits := 0
+  io.elaboratedFixedLatencyCycles := 0
+  io.elaboratedLinkFifoDepth := 0
+  io.elaboratedCreditDepth := 0
+  io.elaboratedCreditReturnCycles := 0
   io.prefetchDrainDone := io.prefetchDrain
   io.prefetchActiveTiles := 0
   io.prefetchInFlightLines := 0
@@ -314,6 +354,35 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.prefetchWaiterLines := 0
   io.creditsBalanced := True
   io.transportEmpty := True
+  io.linkCycles := 0
+  for (lane <- 0 until maxLinks) {
+    io.requestTxBeatValid(lane) := False
+    io.requestTxBeatPacket(lane) := LinkPacket().getZero
+    io.requestTxBeatIndex(lane) := 0
+    io.responseTxBeatValid(lane) := False
+    io.responseTxBeatPacket(lane) := LinkPacket().getZero
+    io.responseTxBeatIndex(lane) := 0
+    io.requestRxPacketValid(lane) := False
+    io.requestRxPacket(lane) := LinkPacket().getZero
+    io.responseRxPacketValid(lane) := False
+    io.responseRxPacket(lane) := LinkPacket().getZero
+    io.requestRxDequeueValid(lane) := False
+    io.requestRxDequeuePacket(lane) := LinkPacket().getZero
+    io.responseRxDequeueValid(lane) := False
+    io.responseRxDequeuePacket(lane) := LinkPacket().getZero
+    io.requestCreditDebitValid(lane) := False
+    io.requestCreditDebitPacket(lane) := LinkPacket().getZero
+    io.responseCreditDebitValid(lane) := False
+    io.responseCreditDebitPacket(lane) := LinkPacket().getZero
+    io.requestCreditReturnValid(lane) := False
+    io.requestCreditReturnPacket(lane) := LinkPacket().getZero
+    io.responseCreditReturnValid(lane) := False
+    io.responseCreditReturnPacket(lane) := LinkPacket().getZero
+    io.requestCredits(lane) := 0
+    io.responseCredits(lane) := 0
+    io.requestRxFifoOccupancy(lane) := 0
+    io.responseRxFifoOccupancy(lane) := 0
+  }
   io.memoryReorderOccupancy := mainArea.memory.io.reorderOccupancy
   io.measurementComplete := mainArea.measurement.io.intervalComplete
   io.ordinalExhausted := mainArea.ordinalExhausted

@@ -384,6 +384,14 @@ CommandKey key(const NativeIdentity& identity) {
       identity.internal_burst_index};
 }
 
+enum class LinkEventKind {
+  kDebit,
+  kBeat,
+  kRxEnqueue,
+  kRxDequeue,
+  kCreditReturn,
+};
+
 class Simulation {
  public:
   explicit Simulation(Options options)
@@ -587,6 +595,14 @@ class Simulation {
             model_->io_prefetchResultEpoch,
             model_->io_prefetchResultDataTag};
       }
+      const auto link_rtl_cycle = model_->io_linkCycles;
+      const auto link_events =
+          link_rising && edges_enabled
+              ? snapshot_link_events()
+              : std::vector<
+                    std::pair<
+                        const char*,
+                        varp::g10::LinkEventSnapshot>>{};
       std::optional<varp::contract::Response> response;
       std::uint32_t response_epoch = 0u;
       std::uint32_t response_ordinal = 0u;
@@ -703,6 +719,17 @@ class Simulation {
             queue_domain_cycle(),
             phase_value(),
             *prefetch_command);
+        progress = true;
+      }
+      if (!link_events.empty()) {
+        for (const auto& [event, snapshot] : link_events) {
+          evidence_->link_event(
+              event,
+              time_fs_,
+              link_rtl_cycle,
+              phase_value(),
+              snapshot);
+        }
         progress = true;
       }
       if (completion_fire) {
@@ -878,6 +905,244 @@ class Simulation {
   }
 
  private:
+  varp::g10::LinkPacketSnapshot snapshot_link_packet(
+      LinkEventKind event,
+      std::uint32_t direction,
+      std::uint32_t lane) const {
+#define VARP_LINK_PACKET_CASE(prefix, index)                         \
+  case index:                                                       \
+    return varp::g10::LinkPacketSnapshot{                           \
+        get_wide(model_->prefix##_##index##_record),                \
+        model_->prefix##_##index##_epoch,                           \
+        model_->prefix##_##index##_transportOrdinal,                \
+        model_->prefix##_##index##_payloadBytes,                    \
+        model_->prefix##_##index##_crcBad != 0u,                    \
+        model_->prefix##_##index##_wireBytes}
+#define VARP_LINK_PACKET_SWITCH(prefix)                             \
+  switch (lane) {                                                   \
+    VARP_LINK_PACKET_CASE(prefix, 0);                               \
+    VARP_LINK_PACKET_CASE(prefix, 1);                               \
+    VARP_LINK_PACKET_CASE(prefix, 2);                               \
+    VARP_LINK_PACKET_CASE(prefix, 3);                               \
+    default:                                                        \
+      throw std::logic_error("invalid G10 link lane");              \
+  }
+    if (direction == 0u) {
+      switch (event) {
+        case LinkEventKind::kDebit:
+          VARP_LINK_PACKET_SWITCH(io_requestCreditDebitPacket);
+        case LinkEventKind::kBeat:
+          VARP_LINK_PACKET_SWITCH(io_requestTxBeatPacket);
+        case LinkEventKind::kRxEnqueue:
+          VARP_LINK_PACKET_SWITCH(io_requestRxPacket);
+        case LinkEventKind::kRxDequeue:
+          VARP_LINK_PACKET_SWITCH(io_requestRxDequeuePacket);
+        case LinkEventKind::kCreditReturn:
+          VARP_LINK_PACKET_SWITCH(io_requestCreditReturnPacket);
+      }
+    } else if (direction == 1u) {
+      switch (event) {
+        case LinkEventKind::kDebit:
+          VARP_LINK_PACKET_SWITCH(io_responseCreditDebitPacket);
+        case LinkEventKind::kBeat:
+          VARP_LINK_PACKET_SWITCH(io_responseTxBeatPacket);
+        case LinkEventKind::kRxEnqueue:
+          VARP_LINK_PACKET_SWITCH(io_responseRxPacket);
+        case LinkEventKind::kRxDequeue:
+          VARP_LINK_PACKET_SWITCH(io_responseRxDequeuePacket);
+        case LinkEventKind::kCreditReturn:
+          VARP_LINK_PACKET_SWITCH(io_responseCreditReturnPacket);
+      }
+    }
+#undef VARP_LINK_PACKET_SWITCH
+#undef VARP_LINK_PACKET_CASE
+    throw std::logic_error("invalid G10 link direction");
+  }
+
+  bool link_event_valid(
+      LinkEventKind event,
+      std::uint32_t direction,
+      std::uint32_t lane) const {
+#define VARP_LINK_VALUE_CASE(prefix, index) \
+  case index:                               \
+    return model_->prefix##_##index != 0u
+#define VARP_LINK_VALUE_SWITCH(prefix)      \
+  switch (lane) {                          \
+    VARP_LINK_VALUE_CASE(prefix, 0);        \
+    VARP_LINK_VALUE_CASE(prefix, 1);        \
+    VARP_LINK_VALUE_CASE(prefix, 2);        \
+    VARP_LINK_VALUE_CASE(prefix, 3);        \
+    default:                               \
+      throw std::logic_error("invalid G10 link lane"); \
+  }
+    if (direction == 0u) {
+      switch (event) {
+        case LinkEventKind::kDebit:
+          VARP_LINK_VALUE_SWITCH(io_requestCreditDebitValid);
+        case LinkEventKind::kBeat:
+          VARP_LINK_VALUE_SWITCH(io_requestTxBeatValid);
+        case LinkEventKind::kRxEnqueue:
+          VARP_LINK_VALUE_SWITCH(io_requestRxPacketValid);
+        case LinkEventKind::kRxDequeue:
+          VARP_LINK_VALUE_SWITCH(io_requestRxDequeueValid);
+        case LinkEventKind::kCreditReturn:
+          VARP_LINK_VALUE_SWITCH(io_requestCreditReturnValid);
+      }
+    } else if (direction == 1u) {
+      switch (event) {
+        case LinkEventKind::kDebit:
+          VARP_LINK_VALUE_SWITCH(io_responseCreditDebitValid);
+        case LinkEventKind::kBeat:
+          VARP_LINK_VALUE_SWITCH(io_responseTxBeatValid);
+        case LinkEventKind::kRxEnqueue:
+          VARP_LINK_VALUE_SWITCH(io_responseRxPacketValid);
+        case LinkEventKind::kRxDequeue:
+          VARP_LINK_VALUE_SWITCH(io_responseRxDequeueValid);
+        case LinkEventKind::kCreditReturn:
+          VARP_LINK_VALUE_SWITCH(io_responseCreditReturnValid);
+      }
+    }
+#undef VARP_LINK_VALUE_SWITCH
+#undef VARP_LINK_VALUE_CASE
+    throw std::logic_error("invalid G10 link direction");
+  }
+
+  std::uint32_t link_lane_value(
+      bool fifo,
+      std::uint32_t direction,
+      std::uint32_t lane) const {
+#define VARP_LINK_LANE_CASE(prefix, index) \
+  case index:                              \
+    return model_->prefix##_##index
+#define VARP_LINK_LANE_SWITCH(prefix)      \
+  switch (lane) {                         \
+    VARP_LINK_LANE_CASE(prefix, 0);        \
+    VARP_LINK_LANE_CASE(prefix, 1);        \
+    VARP_LINK_LANE_CASE(prefix, 2);        \
+    VARP_LINK_LANE_CASE(prefix, 3);        \
+    default:                               \
+      throw std::logic_error("invalid G10 link lane"); \
+  }
+    if (fifo && direction == 0u) {
+      VARP_LINK_LANE_SWITCH(io_requestRxFifoOccupancy);
+    }
+    if (fifo && direction == 1u) {
+      VARP_LINK_LANE_SWITCH(io_responseRxFifoOccupancy);
+    }
+    if (!fifo && direction == 0u) {
+      VARP_LINK_LANE_SWITCH(io_requestCredits);
+    }
+    if (!fifo && direction == 1u) {
+      VARP_LINK_LANE_SWITCH(io_responseCredits);
+    }
+#undef VARP_LINK_LANE_SWITCH
+#undef VARP_LINK_LANE_CASE
+    throw std::logic_error("invalid G10 link direction");
+  }
+
+  std::uint32_t link_beat_index(
+      std::uint32_t direction,
+      std::uint32_t lane) const {
+#define VARP_LINK_INDEX_CASE(prefix, index) \
+  case index:                               \
+    return model_->prefix##_##index
+#define VARP_LINK_INDEX_SWITCH(prefix)      \
+  switch (lane) {                          \
+    VARP_LINK_INDEX_CASE(prefix, 0);        \
+    VARP_LINK_INDEX_CASE(prefix, 1);        \
+    VARP_LINK_INDEX_CASE(prefix, 2);        \
+    VARP_LINK_INDEX_CASE(prefix, 3);        \
+    default:                               \
+      throw std::logic_error("invalid G10 link lane"); \
+  }
+    if (direction == 0u) {
+      VARP_LINK_INDEX_SWITCH(io_requestTxBeatIndex);
+    }
+    if (direction == 1u) {
+      VARP_LINK_INDEX_SWITCH(io_responseTxBeatIndex);
+    }
+#undef VARP_LINK_INDEX_SWITCH
+#undef VARP_LINK_INDEX_CASE
+    throw std::logic_error("invalid G10 link direction");
+  }
+
+  std::vector<
+      std::pair<const char*, varp::g10::LinkEventSnapshot>>
+  snapshot_link_events() const {
+    std::vector<
+        std::pair<const char*, varp::g10::LinkEventSnapshot>>
+        result;
+    const auto link_count =
+        static_cast<std::uint32_t>(model_->io_elaboratedLinkCount);
+    if (link_count == 0u) {
+      return result;
+    }
+    if (link_count > 4u) {
+      throw std::logic_error("G10 RTL link count exceeds evidence ports");
+    }
+    constexpr std::array<
+        std::pair<LinkEventKind, const char*>,
+        5>
+        event_names{{
+            {LinkEventKind::kDebit, "debit"},
+            {LinkEventKind::kBeat, "beat"},
+            {LinkEventKind::kRxEnqueue, "rx_enqueue"},
+            {LinkEventKind::kRxDequeue, "rx_dequeue"},
+            {LinkEventKind::kCreditReturn, "credit_return"},
+        }};
+    for (std::uint32_t direction = 0u; direction < 2u; ++direction) {
+      for (std::uint32_t lane = 0u; lane < link_count; ++lane) {
+        const bool debit =
+            link_event_valid(LinkEventKind::kDebit, direction, lane);
+        const bool enqueue =
+            link_event_valid(LinkEventKind::kRxEnqueue, direction, lane);
+        const bool dequeue =
+            link_event_valid(LinkEventKind::kRxDequeue, direction, lane);
+        const bool returned =
+            link_event_valid(
+                LinkEventKind::kCreditReturn, direction, lane);
+        const auto credits_before =
+            link_lane_value(false, direction, lane);
+        const auto fifo_before =
+            link_lane_value(true, direction, lane);
+        const auto credits_after_signed =
+            static_cast<int>(credits_before) - (debit ? 1 : 0) +
+            (returned ? 1 : 0);
+        const auto fifo_after_signed =
+            static_cast<int>(fifo_before) + (enqueue ? 1 : 0) -
+            (dequeue ? 1 : 0);
+        if (credits_after_signed < 0 || fifo_after_signed < 0) {
+          throw std::logic_error("G10 link state underflow");
+        }
+        for (const auto& [event, name] : event_names) {
+          if (!link_event_valid(event, direction, lane)) {
+            continue;
+          }
+          result.emplace_back(
+              name,
+              varp::g10::LinkEventSnapshot{
+                  snapshot_link_packet(event, direction, lane),
+                  direction,
+                  lane,
+                  event == LinkEventKind::kBeat
+                      ? link_beat_index(direction, lane)
+                      : 0u,
+                  credits_before,
+                  static_cast<std::uint32_t>(credits_after_signed),
+                  fifo_before,
+                  static_cast<std::uint32_t>(fifo_after_signed),
+                  link_count,
+                  model_->io_elaboratedLinkWidthBits,
+                  model_->io_elaboratedFixedLatencyCycles,
+                  model_->io_elaboratedLinkFifoDepth,
+                  model_->io_elaboratedCreditDepth,
+                  model_->io_elaboratedCreditReturnCycles});
+        }
+      }
+    }
+    return result;
+  }
+
   static std::uint64_t active_edge_index(
       std::uint64_t rising_cycles,
       std::uint64_t reset_baseline,

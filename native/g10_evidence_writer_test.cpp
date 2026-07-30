@@ -216,6 +216,37 @@ int main() {
           varp::g10::PrefetchResultSnapshot{
               0u, false, true, false, false, false, false, false,
               false, false, false, 0u, 0u, 0u, {}, 0u, 0u});
+      const auto link_packet = varp::g10::LinkPacketSnapshot{
+          varp::contract::pack(request(0u, 1u)),
+          1u,
+          0u,
+          0u,
+          false,
+          24u};
+      const auto link_event = varp::g10::LinkEventSnapshot{
+          link_packet,
+          0u,
+          0u,
+          0u,
+          1u,
+          1u,
+          0u,
+          0u,
+          1u,
+          64u,
+          2u,
+          4u,
+          2u,
+          1u};
+      writer.link_event("beat", 80u, 8u, 4u, link_event);
+      auto invalid_link_event = link_event;
+      invalid_link_event.beat_index = 3u;
+      require_throws(
+          [&writer, &invalid_link_event]() {
+            writer.link_event(
+                "beat", 81u, 9u, 4u, invalid_link_event);
+          },
+          "invalid link beat was not rejected");
       writer.require_conserved(1u);
       require(
           line_count(complete.path / "response_events.csv") == 2u &&
@@ -237,7 +268,9 @@ int main() {
             line_count(complete.path / "queue_warmup_events.csv") == 3u &&
             line_count(complete.path / "queue_events.csv") == 3u &&
             line_count(complete.path / "prefetch_warmup_events.csv") == 1u &&
-            line_count(complete.path / "prefetch_events.csv") == 3u,
+            line_count(complete.path / "prefetch_events.csv") == 3u &&
+            line_count(complete.path / "link_warmup_events.csv") == 1u &&
+            line_count(complete.path / "link_events.csv") == 2u,
         "measured lifecycle row count mismatch");
 
     TempDirectory duplicate("g10-evidence-writer-duplicate");
@@ -259,7 +292,8 @@ int main() {
     std::cout
         << "G10_EVIDENCE_WRITER PASS warmup_events=7 "
         << "measured_demand=1 measured_native=1 clocks=1 "
-        << "occupancy=1 queue_events=2 prefetch_events=2 mutations=2\n";
+        << "occupancy=1 queue_events=2 prefetch_events=2 link_events=1 "
+        << "mutations=3\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "G10_EVIDENCE_WRITER FAIL: " << error.what() << '\n';

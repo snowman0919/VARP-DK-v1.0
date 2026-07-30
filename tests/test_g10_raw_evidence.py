@@ -9,6 +9,7 @@ import unittest
 
 from varp.g10_raw_evidence import (
     REGISTRY,
+    _validate_link,
     _validate_prefetch,
     validate_raw_evidence,
 )
@@ -307,6 +308,8 @@ class RawEvidenceFixture:
         )
         self.write("prefetch_warmup_events.csv", [])
         self.write("prefetch_events.csv", [])
+        self.write("link_warmup_events.csv", [])
+        self.write("link_events.csv", [])
 
     def write_backend(self, backend: dict[str, object]) -> None:
         (self.root / "backend.json").write_text(
@@ -646,6 +649,107 @@ class G10RawEvidenceTests(unittest.TestCase):
             with self.subTest(mutation=mutation):
                 with self.assertRaisesRegex(ValueError, message):
                     _validate_prefetch(changed, epoch=1)
+
+    def test_link_lifecycle_mutations_fail(self) -> None:
+        def packet(direction: int, start: int) -> list[dict[str, int | str]]:
+            result: list[dict[str, int | str]] = []
+            state = {
+                "debit": (2, 1, 0, 0),
+                "beat": (1, 1, 0, 0),
+                "rx_enqueue": (1, 1, 0, 1),
+                "rx_dequeue": (1, 1, 1, 0),
+                "credit_return": (1, 2, 0, 0),
+            }
+            schedule = (
+                ("debit", start, 0),
+                ("beat", start + 1, 0),
+                ("beat", start + 2, 1),
+                ("beat", start + 3, 2),
+                ("rx_enqueue", start + 5, 0),
+                ("rx_dequeue", start + 6, 0),
+                ("credit_return", start + 8, 0),
+            )
+            for event, cycle, beat_index in schedule:
+                before_credit, after_credit, before_fifo, after_fifo = (
+                    state[event]
+                )
+                result.append(
+                    {
+                        "event": event,
+                        "time_fs": cycle,
+                        "link_cycle": cycle,
+                        "epoch": 1,
+                        "direction": direction,
+                        "lane": 0,
+                        "request_id": 7,
+                        "sequence_id": 9,
+                        "transport_ordinal": 0,
+                        "payload_bytes": 0 if direction == 0 else 128,
+                        "wire_bytes": 24,
+                        "crc_bad": 0,
+                        "beat_index": beat_index,
+                        "beat_count": 3,
+                        "credits_before": before_credit,
+                        "credits_after": after_credit,
+                        "rx_fifo_before": before_fifo,
+                        "rx_fifo_after": after_fifo,
+                        "link_count": 1,
+                        "link_width_bits": 64,
+                        "fixed_latency_cycles": 2,
+                        "fifo_depth": 4,
+                        "credit_depth": 2,
+                        "credit_return_cycles": 1,
+                        "run_phase": 4,
+                    }
+                )
+            return result
+
+        rows = packet(0, 1) + packet(1, 10)
+        _validate_link(
+            rows,
+            epoch=1,
+            topology="linked",
+            expected_packets_per_direction=1,
+        )
+        mutations = (
+            ("missing_return", "packet lifecycle"),
+            ("beat_gap", "packet lifecycle"),
+            ("latency", "packet lifecycle"),
+            ("state", "state transition"),
+            ("continuity", "state continuity"),
+            ("config", "configuration"),
+            ("cardinality", "packet conservation"),
+            ("direct", "direct topology"),
+        )
+        for mutation, message in mutations:
+            changed = [dict(item) for item in rows]
+            topology = "linked"
+            if mutation == "missing_return":
+                changed.pop(6)
+            elif mutation == "beat_gap":
+                changed[2]["beat_index"] = 2
+            elif mutation == "latency":
+                changed[4]["link_cycle"] = 5
+                changed[4]["time_fs"] = 5
+            elif mutation == "state":
+                changed[0]["credits_after"] = 2
+            elif mutation == "continuity":
+                changed[1]["credits_before"] = 2
+                changed[1]["credits_after"] = 2
+            elif mutation == "config":
+                changed[-1]["fixed_latency_cycles"] = 3
+            elif mutation == "cardinality":
+                changed = changed[:7]
+            else:
+                topology = "direct"
+            with self.subTest(mutation=mutation):
+                with self.assertRaisesRegex(ValueError, message):
+                    _validate_link(
+                        changed,
+                        epoch=1,
+                        topology=topology,
+                        expected_packets_per_direction=1,
+                    )
 
 
 if __name__ == "__main__":
