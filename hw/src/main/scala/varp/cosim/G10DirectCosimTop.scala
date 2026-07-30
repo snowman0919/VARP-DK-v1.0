@@ -98,6 +98,9 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val elaboratedConsumerDenominator = out UInt (32 bits)
     val elaboratedConsumerFifoDepth = out UInt (6 bits)
     val elaboratedReorderDepth = out UInt (6 bits)
+    val elaboratedPrefetchPolicyId = out UInt (2 bits)
+    val elaboratedPrefetchDistance = out UInt (4 bits)
+    val elaboratedDoubleBufferDepth = out UInt (2 bits)
     val measurementComplete = out Bool ()
     val ordinalExhausted = out Bool ()
     val acceptedRequests = out UInt (32 bits)
@@ -357,6 +360,9 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.elaboratedConsumerDenominator := config.consumerDenominator
   io.elaboratedConsumerFifoDepth := config.consumerFifoDepth
   io.elaboratedReorderDepth := config.reorderDepth
+  io.elaboratedPrefetchPolicyId := 0
+  io.elaboratedPrefetchDistance := 0
+  io.elaboratedDoubleBufferDepth := 0
   io.prefetchDrainDone := io.prefetchDrain
   io.prefetchActiveTiles := 0
   io.prefetchInFlightLines := 0

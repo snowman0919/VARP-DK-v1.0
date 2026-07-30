@@ -43,6 +43,9 @@ BACKEND_KEYS = {
     "consumer_denominator",
     "consumer_fifo_depth",
     "reorder_depth",
+    "prefetch_policy_id",
+    "prefetch_distance_tiles",
+    "double_buffer_depth",
     "warmup_requests",
     "measured_requests",
     "measured_payload_bytes",
@@ -185,6 +188,19 @@ def _load_backend(root: Path) -> dict[str, Any]:
         not in ((3, 2), (16, 1), (48, 1))
         or backend["consumer_fifo_depth"] != 16
         or backend["reorder_depth"] != 16
+        or (
+            backend["prefetch_policy_id"],
+            backend["prefetch_distance_tiles"],
+            backend["double_buffer_depth"],
+        )
+        not in {
+            (0, 0, 0),
+            (1, 1, 2),
+            (2, 2, 2),
+            (2, 4, 2),
+            (2, 8, 2),
+            (3, 1, 2),
+        }
         or not digest.fullmatch(backend["config_sha256"])
         or not digest.fullmatch(backend["normalized_profile_sha256"])
         or backend["warmup_requests"] != 1
@@ -1740,6 +1756,60 @@ def validate_cr_factor(
     }
 
 
+def validate_p_factor(
+    raw_report: dict[str, Any],
+    expected_policy: str,
+    *,
+    distance_tiles: int | None = None,
+) -> dict[str, Any]:
+    """Validate one P policy identity and its conserved event population."""
+
+    identities = {
+        "none": (0, 0, 0),
+        "sequential_next_tile": (1, 1, 2),
+        "adaptive_threshold": (3, 1, 2),
+    }
+    if expected_policy == "fixed_distance":
+        if (
+            isinstance(distance_tiles, bool)
+            or distance_tiles not in (2, 4, 8)
+        ):
+            raise ValueError("invalid G10 fixed-distance P level")
+        expected = (2, distance_tiles, 2)
+    else:
+        if distance_tiles is not None or expected_policy not in identities:
+            raise ValueError("unknown G10 P level")
+        expected = identities[expected_policy]
+    observed = (
+        raw_report.get("prefetch_policy_id"),
+        raw_report.get("prefetch_distance_tiles"),
+        raw_report.get("double_buffer_depth"),
+    )
+    if observed != expected:
+        raise ValueError("G10 P elaborated configuration mismatch")
+    counts = raw_report.get("measured_prefetch_event_counts")
+    if not isinstance(counts, dict):
+        raise ValueError("G10 P event counts are not closed")
+    if expected_policy == "none":
+        if counts:
+            raise ValueError("G10 none P contains prefetch events")
+    elif (
+        set(counts) != {"command", "result", "issue"}
+        or counts["command"] != counts["result"]
+        or counts["command"] <= 0
+        or counts["issue"] <= 0
+    ):
+        raise ValueError("G10 enabled P lacks conserved measured events")
+    return {
+        "schema_version": "varp.g10.p-factor-validation.v1",
+        "prefetch_policy": expected_policy,
+        "prefetch_distance_tiles": expected[1],
+        "double_buffer_depth": expected[2],
+        "measured_prefetch_event_counts": counts,
+        "valid": True,
+    }
+
+
 def _require_link_configuration(
     raw_report: dict[str, Any],
 ) -> dict[str, int]:
@@ -2147,6 +2217,9 @@ def validate_raw_evidence(
         "consumer_denominator": backend["consumer_denominator"],
         "consumer_fifo_depth": backend["consumer_fifo_depth"],
         "reorder_depth": backend["reorder_depth"],
+        "prefetch_policy_id": backend["prefetch_policy_id"],
+        "prefetch_distance_tiles": backend["prefetch_distance_tiles"],
+        "double_buffer_depth": backend["double_buffer_depth"],
         "measured_consumer_events": len(consumer_rows),
         "measured_channel_transactions": channel_transactions,
         "measured_channel_schedules": channel_schedules,

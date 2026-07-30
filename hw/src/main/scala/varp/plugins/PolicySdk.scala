@@ -21,6 +21,7 @@ trait MapperProvider extends PluginProvider {
 }
 trait PrefetchProvider extends PluginProvider {
   def prefetch: PrefetchPolicy
+  def rtlMode: Int
   def rtlEnabled: Boolean
   def rtlDistance: Int = 1
   def rtlAdaptiveThreshold: Boolean = false
@@ -249,6 +250,7 @@ final class NoPrefetch extends PrefetchPolicy {
 
 final class NoPrefetchProvider extends PrefetchProvider {
   override val prefetch: PrefetchPolicy = new NoPrefetch
+  override val rtlMode: Int = 0
   override val rtlEnabled: Boolean = false
   override def configured(
       tileStrideBytes: Long,
@@ -310,6 +312,7 @@ final class SequentialNextTilePrefetch(
 final class SequentialNextTilePrefetchProvider extends PrefetchProvider {
   override val prefetch: PrefetchPolicy =
     new SequentialNextTilePrefetch
+  override val rtlMode: Int = 1
   override val rtlEnabled: Boolean = true
   override def configured(
       tileStrideBytes: Long,
@@ -381,6 +384,7 @@ final class FixedDistancePrefetchProvider(
   require(Set(2, 4, 8).contains(rtlDistance), "distance must be 2, 4, or 8")
   override val prefetch: PrefetchPolicy =
     new FixedDistancePrefetch(rtlDistance)
+  override val rtlMode: Int = 2
   override val rtlEnabled: Boolean = true
   override def configuredProvider(distance: Int): PrefetchProvider =
     new FixedDistancePrefetchProvider(distance)
@@ -432,6 +436,7 @@ final class AdaptiveThresholdPrefetch(
 final class AdaptiveThresholdPrefetchProvider extends PrefetchProvider {
   override val prefetch: PrefetchPolicy =
     new AdaptiveThresholdPrefetch
+  override val rtlMode: Int = 3
   override val rtlEnabled: Boolean = true
   override val rtlAdaptiveThreshold: Boolean = true
   override def configured(

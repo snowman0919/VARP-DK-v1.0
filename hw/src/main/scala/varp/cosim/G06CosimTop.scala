@@ -126,6 +126,9 @@ class G06CosimTop(
     val elaboratedConsumerDenominator = out UInt (32 bits)
     val elaboratedConsumerFifoDepth = out UInt (6 bits)
     val elaboratedReorderDepth = out UInt (6 bits)
+    val elaboratedPrefetchPolicyId = out UInt (2 bits)
+    val elaboratedPrefetchDistance = out UInt (4 bits)
+    val elaboratedDoubleBufferDepth = out UInt (2 bits)
     val acceptedRequests = out UInt (32 bits)
     val parentRequestsIssued = out UInt (32 bits)
     val internalBurstsIssued = out UInt (32 bits)
@@ -363,6 +366,11 @@ class G06CosimTop(
   io.elaboratedConsumerDenominator := consumerDenominator
   io.elaboratedConsumerFifoDepth := WeightFifoDepth
   io.elaboratedReorderDepth := ReorderDepth
+  io.elaboratedPrefetchPolicyId := prefetchProvider.rtlMode
+  io.elaboratedPrefetchDistance :=
+    (if (prefetchProvider.rtlEnabled) prefetchProvider.rtlDistance else 0)
+  io.elaboratedDoubleBufferDepth :=
+    (if (prefetchBufferLines > 0) 2 else 0)
   io.acceptedRequests := system.io.acceptedRequests
   io.parentRequestsIssued := system.io.parentRequestsIssued
   io.internalBurstsIssued := system.io.internalBurstsIssued

@@ -20,6 +20,7 @@ from varp.g10_raw_evidence import (
     validate_lf_factor,
     validate_ll_factor,
     validate_lr_factor,
+    validate_p_factor,
     validate_qd_factor,
     validate_r_factor,
     validate_raw_evidence,
@@ -62,6 +63,9 @@ class RawEvidenceFixture:
             "consumer_denominator": 1,
             "consumer_fifo_depth": 16,
             "reorder_depth": 16,
+            "prefetch_policy_id": 0,
+            "prefetch_distance_tiles": 0,
+            "double_buffer_depth": 0,
             "warmup_requests": 1,
             "measured_requests": 1,
             "measured_payload_bytes": 128,
@@ -375,6 +379,7 @@ class G10RawEvidenceTests(unittest.TestCase):
         self.assertEqual(report["measured_channel_transactions"], [2])
         self.assertTrue(validate_c_factor(report, 1)["valid"])
         self.assertTrue(validate_cr_factor(report, 16, 1)["valid"])
+        self.assertTrue(validate_p_factor(report, "none")["valid"])
         with self.assertRaisesRegex(ValueError, "identity"):
             validate_c_factor(report, 2)
         self.assertEqual(report["measured_dram_events"], 6)
@@ -574,6 +579,68 @@ class G10RawEvidenceTests(unittest.TestCase):
                         denominator,
                     )
 
+    def test_prefetch_factor_binds_policy_distance_and_buffer(self) -> None:
+        levels = (
+            ("none", None, (0, 0, 0), {}),
+            (
+                "sequential_next_tile",
+                None,
+                (1, 1, 2),
+                {"command": 3, "result": 3, "issue": 1},
+            ),
+            (
+                "fixed_distance",
+                2,
+                (2, 2, 2),
+                {"command": 3, "result": 3, "issue": 1},
+            ),
+            (
+                "fixed_distance",
+                4,
+                (2, 4, 2),
+                {"command": 3, "result": 3, "issue": 1},
+            ),
+            (
+                "fixed_distance",
+                8,
+                (2, 8, 2),
+                {"command": 3, "result": 3, "issue": 1},
+            ),
+            (
+                "adaptive_threshold",
+                None,
+                (3, 1, 2),
+                {"command": 3, "result": 3, "issue": 1},
+            ),
+        )
+        for policy, distance, identity, counts in levels:
+            with self.subTest(policy=policy, distance=distance):
+                report = {
+                    "prefetch_policy_id": identity[0],
+                    "prefetch_distance_tiles": identity[1],
+                    "double_buffer_depth": identity[2],
+                    "measured_prefetch_event_counts": counts,
+                }
+                proof = validate_p_factor(
+                    report,
+                    policy,
+                    distance_tiles=distance,
+                )
+                self.assertTrue(proof["valid"])
+                with self.assertRaisesRegex(ValueError, "configuration"):
+                    validate_p_factor(
+                        {
+                            **report,
+                            (
+                                "prefetch_policy_id"
+                                if policy == "none"
+                                else "double_buffer_depth"
+                            ): 1 if policy == "none" else 0,
+                        },
+                        policy,
+                        distance_tiles=distance,
+                    )
+
     def test_registry_digest_is_pinned(self) -> None:
         temporary, _fixture = self.fixture()
         self.addCleanup(temporary.cleanup)
@@ -627,6 +694,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("bridge_capacity", "invalid G10 backend summary"),
             ("queue_depth_summary", "invalid G10 backend summary"),
             ("consumer_config", "invalid G10 backend summary"),
+            ("prefetch_config", "invalid G10 backend summary"),
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
             ("burst_coordinate_range", "invalid G10 burst evidence"),
@@ -693,6 +761,7 @@ class G10RawEvidenceTests(unittest.TestCase):
                     "bridge_capacity",
                     "queue_depth_summary",
                     "consumer_config",
+                    "prefetch_config",
                 ):
                     backend = json.loads(
                         (Path(temporary.name) / "backend.json").read_text(
@@ -711,8 +780,10 @@ class G10RawEvidenceTests(unittest.TestCase):
                         backend["native_bridge_capacity"] = 3
                     elif mutation == "queue_depth_summary":
                         backend["memory_queue_depth"] = 3
-                    else:
+                    elif mutation == "consumer_config":
                         backend["consumer_numerator"] = 4
+                    else:
+                        backend["prefetch_policy_id"] = 4
                     fixture.write_backend(backend)
                 elif mutation == "relabel_direct":
                     rows = fixture.read("burst_events.csv")

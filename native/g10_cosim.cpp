@@ -1291,6 +1291,12 @@ class Simulation {
       throw std::runtime_error(
           "G10 generated RTL consumer configuration mismatch");
     }
+    if (model_->io_elaboratedPrefetchPolicyId > 3u ||
+        model_->io_elaboratedPrefetchDistance > 8u ||
+        model_->io_elaboratedDoubleBufferDepth > 2u) {
+      throw std::runtime_error(
+          "G10 generated RTL prefetch configuration mismatch");
+    }
     const bool rtl_link_bypass = model_->io_structuralLinkBypass != 0u;
     if (rtl_link_bypass != !kLinked) {
       throw std::runtime_error(
@@ -1880,6 +1886,18 @@ class Simulation {
            << ",\n"
            << "  \"reorder_depth\": "
            << static_cast<unsigned>(model_->io_elaboratedReorderDepth)
+           << ",\n"
+           << "  \"prefetch_policy_id\": "
+           << static_cast<unsigned>(
+                  model_->io_elaboratedPrefetchPolicyId)
+           << ",\n"
+           << "  \"prefetch_distance_tiles\": "
+           << static_cast<unsigned>(
+                  model_->io_elaboratedPrefetchDistance)
+           << ",\n"
+           << "  \"double_buffer_depth\": "
+           << static_cast<unsigned>(
+                  model_->io_elaboratedDoubleBufferDepth)
            << ",\n"
            << "  \"warmup_requests\": 1,\n"
            << "  \"measured_requests\": "
