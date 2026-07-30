@@ -1237,6 +1237,7 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("continuity", "state continuity"),
             ("config", "configuration"),
             ("cardinality", "packet conservation"),
+            ("selection", "row semantics"),
             ("direct", "direct topology"),
         )
         for mutation, message in mutations:
@@ -1258,6 +1259,10 @@ class G10RawEvidenceTests(unittest.TestCase):
                 changed[-1]["fixed_latency_cycles"] = 3
             elif mutation == "cardinality":
                 changed = changed[:7]
+            elif mutation == "selection":
+                for row in changed:
+                    row["lane"] = 1
+                    row["link_count"] = 2
             else:
                 topology = "direct"
             with self.subTest(mutation=mutation):

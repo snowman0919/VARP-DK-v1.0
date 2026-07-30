@@ -1368,6 +1368,8 @@ def _validate_link(
             or direction not in (0, 1)
             or link_count not in (1, 2, 4)
             or lane >= link_count
+            or lane
+            != int(row["transport_ordinal"]) % link_count
             or width_bits not in (32, 64, 128, 256)
             or fifo_depth <= 0
             or credit_depth <= 0
@@ -2563,4 +2565,45 @@ def validate_raw_evidence_for_case(
         raise ValueError("G10 raw evidence config consumption mismatch")
     if runtime["original_case_id"] != report["original_case_id"]:
         raise ValueError("G10 raw evidence runtime binding mismatch")
-    return report
+    family = config["original"]["family"]
+    level = config["original"]["level"]
+    if family == "S":
+        factor_proof = validate_s_factor(project_root, report, level)
+    elif family == "C":
+        factor_proof = validate_c_factor(report, int(level))
+    elif family == "R":
+        factor_proof = validate_r_factor(
+            project_root, report, int(level)
+        )
+    elif family == "QD":
+        factor_proof = validate_qd_factor(report, int(level))
+    elif family == "QP":
+        factor_proof = validate_qp_factor(report, level)
+    elif family == "M":
+        factor_proof = validate_mapping_factor(report, level)
+    elif family == "P":
+        prefetch = experiment["policies"]["prefetch"]
+        factor_proof = validate_p_factor(
+            report,
+            prefetch["name"],
+            distance_tiles=prefetch["params"].get("distance_tiles"),
+        )
+    elif family == "L":
+        count, width = level.split("x", 1)
+        factor_proof = validate_l_factor(
+            report, int(count), int(width)
+        )
+    elif family == "LL":
+        factor_proof = validate_ll_factor(report, int(level))
+    elif family == "LF":
+        factor_proof = validate_lf_factor(report, int(level))
+    elif family == "CR":
+        numerator, denominator = level.split("/", 1)
+        factor_proof = validate_cr_factor(
+            report, int(numerator), int(denominator)
+        )
+    elif family == "LR":
+        factor_proof = validate_lr_factor(report, int(level))
+    else:
+        raise ValueError("unknown G10 successor factor family")
+    return {**report, "factor_proof": factor_proof}
