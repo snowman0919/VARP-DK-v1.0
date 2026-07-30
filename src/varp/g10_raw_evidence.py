@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 from typing import Any, Iterable, Iterator
 
+from varp.g10_g07_evidence import validate_g07_evidence
 from varp.workbench_support import strict_json_bytes
 
 
@@ -1576,6 +1577,11 @@ def validate_raw_evidence(
         != backend["scheduler_warmup_transactions"]
     ):
         raise ValueError("G10 warmup summary differs from raw evidence")
+    g07_report = (
+        validate_g07_evidence(project_root, evidence_root)
+        if (evidence_root / "g07").exists()
+        else None
+    )
     return {
         "schema_version": "varp.g10.raw-evidence-validation.v1",
         "topology": backend["topology"],
@@ -1595,5 +1601,6 @@ def validate_raw_evidence(
         "measured_link_event_counts": link_counts,
         "measured_clock_edges": clock_counts,
         "warmup_event_counts": warmup_counts,
+        "g07_replay": g07_report,
         "valid": True,
     }
