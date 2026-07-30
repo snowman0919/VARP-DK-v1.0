@@ -18,7 +18,7 @@ CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
 DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor gui-doctor bootstrap bootstrap-gui gui gui-smoke smoke test test-all g00 validate-g00 g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 g07 validate-g07 g08 record-g08 validate-g08 record-g09 validate-g09 run sweep validate evidence reproduce-g08 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
+.PHONY: doctor gui-doctor bootstrap bootstrap-gui gui gui-smoke smoke test test-all g00 validate-g00 g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 g07 validate-g07 g08 record-g08 validate-g08 record-g09 validate-g09 g10 validate-g10 run sweep validate evidence reproduce-g08 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
 
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
@@ -147,6 +147,12 @@ record-g09:
 
 validate-g09:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g09 validate
+
+g10:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g10 run
+
+validate-g10:
+	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g10 validate
 
 contract-python:
 	$(PYTHON) scripts/generate_contract.py --check
