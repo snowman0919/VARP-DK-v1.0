@@ -98,6 +98,10 @@ class G10VariantTests(unittest.TestCase):
         changed["workload_compile"]["double_buffer_depth"] = 2
         with self.assertRaisesRegex(ValueError, "workload|prefetch"):
             validate_elaboration_key(changed)
+        changed = deepcopy(key)
+        changed["structure"] = "C"
+        with self.assertRaisesRegex(ValueError, "linked"):
+            validate_elaboration_key(changed)
 
     def test_source_closure_is_part_of_identity(self) -> None:
         base = self.base()

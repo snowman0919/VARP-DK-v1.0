@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/g10/successor_plan.schema.json",
+  "title": "G10 one-to-one scientific successor execution plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scientific_execution_contract_sha256",
+    "execution_inputs_lock_sha256",
+    "source_closure_sha256",
+    "original_matrix_spec_sha256",
+    "original_matrix_manifest_sha256",
+    "ordered_original_case_list_sha256",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "varp.g10.scientific-execution-plan.v1"
+    },
+    "scientific_execution_contract_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "execution_inputs_lock_sha256": {"$ref": "#/$defs/digest"},
+    "source_closure_sha256": {"$ref": "#/$defs/digest"},
+    "original_matrix_spec_sha256": {"$ref": "#/$defs/digest"},
+    "original_matrix_manifest_sha256": {"$ref": "#/$defs/digest"},
+    "ordered_original_case_list_sha256": {"$ref": "#/$defs/digest"},
+    "cases": {
+      "type": "array",
+      "minItems": 990,
+      "maxItems": 990,
+      "items": {"$ref": "#/$defs/case"}
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original_order_ordinal",
+        "original_case_id",
+        "source_kind",
+        "resolved_execution_config_sha256",
+        "resolved_execution_config",
+        "backend_elaboration_key_sha256",
+        "backend_elaboration_key",
+        "backend_runtime_key_sha256",
+        "backend_runtime_key",
+        "execution_identity",
+        "execution_case_id"
+      ],
+      "properties": {
+        "original_order_ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 989
+        },
+        "original_case_id": {"$ref": "#/$defs/digest"},
+        "source_kind": {
+          "enum": ["attempted_input", "resolved_config"]
+        },
+        "resolved_execution_config_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "resolved_execution_config": {
+          "$ref": "execution_config.schema.json"
+        },
+        "backend_elaboration_key_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "backend_elaboration_key": {"type": "object"},
+        "backend_runtime_key_sha256": {"$ref": "#/$defs/digest"},
+        "backend_runtime_key": {
+          "$ref": "runtime_key.schema.json"
+        },
+        "execution_identity": {"type": "object"},
+        "execution_case_id": {"$ref": "#/$defs/digest"}
+      }
+    }
+  }
+}

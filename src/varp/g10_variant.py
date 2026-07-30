@@ -132,13 +132,30 @@ def build_elaboration_key(
     project_root: Path,
     resolved_config: dict[str, Any],
     source_closure_sha256: str,
+    *,
+    registry: PluginRegistry | None = None,
+    execution_profiles: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Resolve every compile-time field into one closed canonical key."""
 
     if not HEX.fullmatch(source_closure_sha256):
         raise ValueError("invalid G10 source-closure digest")
-    validate_experiment(resolved_config)
-    registry = PluginRegistry.discover(project_root / "plugins")
+    if (
+        resolved_config.get("schema_version")
+        == "varp.g10.resolved-execution-config.v1"
+    ):
+        from varp.g10_execution import validate_resolved_execution_config
+
+        validate_resolved_execution_config(
+            project_root,
+            resolved_config,
+            registry=registry,
+            profiles=execution_profiles,
+        )
+        resolved_config = resolved_config["experiment"]
+    else:
+        validate_experiment(resolved_config)
+    registry = registry or PluginRegistry.discover(project_root / "plugins")
     registry.validate_resolved_config(resolved_config)
     plugins = registry.create_from_resolved_config(resolved_config)
     workload = plugins["workload"]
@@ -284,7 +301,13 @@ def validate_elaboration_key(key: dict[str, Any]) -> None:
     if key["topology"] == "direct":
         if link != {"applicable": False, **{
             name: None for name in LINK_KEYS - {"applicable"}
-        }} or key["structure"] not in ("A", "B"):
+        }} or (
+            key["structure"] == "A"
+            and key["channels"] != 1
+        ) or (
+            key["structure"] == "B"
+            and key["channels"] not in (2, 4)
+        ) or key["structure"] not in ("A", "B"):
             raise ValueError("invalid direct G10 elaboration link boundary")
     elif (
         link["applicable"] is not True
@@ -300,6 +323,11 @@ def validate_elaboration_key(key: dict[str, Any]) -> None:
         or link["error_rate_ppm"] != 0
         or link["error_seed"] != 1
         or key["structure"] not in ("C", "D", "E")
+        or key["channels"] not in (2, 4)
+        or key["structure"] == "C"
+        and link["count"] != 1
+        or key["structure"] in ("D", "E")
+        and link["count"] not in (2, 4)
     ):
         raise ValueError("invalid linked G10 elaboration link boundary")
     workload = key["workload_compile"]

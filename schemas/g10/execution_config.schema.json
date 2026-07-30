@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/g10/execution_config.schema.json",
+  "title": "G10 resolved scientific execution configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_kind",
+    "original",
+    "experiment",
+    "dram_profile",
+    "backend"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "varp.g10.resolved-execution-config.v1"
+    },
+    "source_kind": {
+      "enum": ["attempted_input", "resolved_config"]
+    },
+    "original": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "case_id",
+        "family",
+        "level",
+        "workload",
+        "seed",
+        "repetition"
+      ],
+      "properties": {
+        "ordinal": {"type": "integer", "minimum": 0, "maximum": 989},
+        "case_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "family": {
+          "enum": [
+            "S",
+            "C",
+            "R",
+            "QD",
+            "QP",
+            "M",
+            "P",
+            "L",
+            "LL",
+            "LF",
+            "CR",
+            "LR"
+          ]
+        },
+        "level": {"type": "string", "minLength": 1},
+        "workload": {"enum": ["attention", "lm_head", "mlp"]},
+        "seed": {"enum": [7, 19, 43]},
+        "repetition": {"type": "integer", "minimum": 0, "maximum": 4}
+      }
+    },
+    "experiment": {
+      "$ref": "../experiment.schema.json"
+    },
+    "dram_profile": {
+      "$ref": "#/$defs/dram_profile"
+    },
+    "backend": {
+      "const": {
+        "schema_version": "varp.g10.full-backend.v1",
+        "rtl_top": "varp.cosim.G10CosimTop",
+        "native_manager": "native/g10_cosim.cpp",
+        "max_demand_requests": 1000000,
+        "warmup_requests": 1
+      }
+    }
+  },
+  "$defs": {
+    "dram_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry_schema_version",
+        "registry_path",
+        "registry_sha256",
+        "rate_mtps",
+        "source_path",
+        "source_sha256",
+        "derived_path",
+        "derived_sha256",
+        "channels",
+        "tck_fs",
+        "timing_cycles",
+        "shared",
+        "dramsim3_upstream_commit"
+      ],
+      "properties": {
+        "registry_schema_version": {
+          "const": "varp.g10.dram-profiles.v1"
+        },
+        "registry_path": {"const": "configs/dram/g10_profiles.json"},
+        "registry_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rate_mtps": {"enum": [800, 1066, 1333, 1600]},
+        "source_path": {"type": "string", "minLength": 1},
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "derived_path": {"type": "string", "minLength": 1},
+        "derived_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "channels": {"enum": [1, 2, 4]},
+        "tck_fs": {"enum": [1250000, 1500000, 1875000, 2500000]},
+        "timing_cycles": {"type": "object"},
+        "shared": {"type": "object"},
+        "dramsim3_upstream_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    }
+  }
+}

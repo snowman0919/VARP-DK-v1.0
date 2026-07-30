@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/g10/runtime_key.schema.json",
+  "title": "G10 scientific backend runtime key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_closure_sha256",
+    "backend_elaboration_key_sha256",
+    "resolved_execution_config_sha256",
+    "original_case_id",
+    "repetition",
+    "run",
+    "clocks",
+    "workload",
+    "dram_profile",
+    "evidence",
+    "backend"
+  ],
+  "properties": {
+    "schema_version": {"const": "varp.g10.runtime-key.v1"},
+    "source_closure_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "backend_elaboration_key_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "resolved_execution_config_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "original_case_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "repetition": {"type": "integer", "minimum": 0, "maximum": 4},
+    "run": {"type": "object"},
+    "clocks": {"type": "object"},
+    "workload": {"type": "object"},
+    "dram_profile": {"type": "object"},
+    "evidence": {"type": "object"},
+    "backend": {"type": "object"}
+  }
+}
