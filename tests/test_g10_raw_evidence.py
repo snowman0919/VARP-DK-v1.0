@@ -9,12 +9,17 @@ import unittest
 
 from varp.g10_raw_evidence import (
     REGISTRY,
+    _classify_mapping_policy,
     _validate_link,
     _validate_prefetch,
     _validate_queue,
+    validate_mapping_factor,
     validate_raw_evidence,
     validate_qp_factor,
 )
+from varp.generated_contract import Request
+from varp.plugins.api import Geometry
+from varp.plugins.registry import PluginRegistry
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -356,10 +361,96 @@ class G10RawEvidenceTests(unittest.TestCase):
         self.assertEqual(report["measured_native_transactions"], 2)
         self.assertEqual(report["measured_dram_events"], 6)
         self.assertEqual(report["measured_queue_events"], 2)
+        self.assertGreaterEqual(
+            len(report["measured_mapping_matching_policies"]), 1
+        )
+        self.assertEqual(report["measured_mapping_observations"], 1)
         self.assertEqual(
             report["measured_clock_edges"],
             {"main": 4, "link": 4, "memory": 4, "dram": 4},
         )
+
+    def test_mapping_factor_uniquely_classifies_all_providers(self) -> None:
+        registry = PluginRegistry.discover()
+        geometry = Geometry(
+            channels=2,
+            ranks=2,
+            banks=8,
+            rows=65_536,
+            columns=64,
+            burst_bytes=128,
+        )
+        policies = (
+            "linear",
+            "burst_interleaved",
+            "output_partition",
+            "lane_affine",
+            "bank_aware",
+        )
+        demands: dict[int, dict[str, int]] = {}
+        requests: dict[int, Request] = {}
+        for request_id in range(1_024):
+            request = Request(
+                request_id=request_id,
+                sequence_id=request_id,
+                address_bytes=request_id * 128,
+                length_bytes=128,
+                tile_id=request_id // 32,
+                stream_id=request_id % 7,
+                burst_index=request_id % 32,
+                burst_count=32,
+                operation=0,
+                traffic_class=0,
+                flags=0,
+                reserved=0,
+            )
+            requests[request_id] = request
+            demands[request_id] = {
+                "tile_id": request.tile_id,
+                "stream_id": request.stream_id,
+                "burst_index": request.burst_index,
+            }
+        for policy in policies:
+            with self.subTest(policy=policy):
+                mapper = registry.create("mapping", policy)
+                bursts = {}
+                for request_id, request in requests.items():
+                    location = mapper.map(request, geometry)
+                    bursts[(0, request_id, 0)] = {
+                        "address_bytes": request.address_bytes,
+                        "channel": location.channel,
+                        "rank": location.rank,
+                        "bank": location.bank,
+                        "row": location.row,
+                        "column": location.column,
+                    }
+                matching, observations = _classify_mapping_policy(
+                    bursts, demands, geometry.channels
+                )
+                report = {
+                    "measured_mapping_matching_policies": list(matching),
+                    "measured_mapping_observations": observations,
+                }
+                self.assertEqual(matching, (policy,))
+                self.assertTrue(
+                    validate_mapping_factor(report, policy)["valid"]
+                )
+
+                first = bursts[(0, 0, 0)]
+                first["channel"] = 1 - int(first["channel"])
+                mutated, _ = _classify_mapping_policy(
+                    bursts, demands, geometry.channels
+                )
+                with self.assertRaisesRegex(ValueError, "uniquely"):
+                    validate_mapping_factor(
+                        {
+                            "measured_mapping_matching_policies": list(
+                                mutated
+                            ),
+                            "measured_mapping_observations": observations,
+                        },
+                        policy,
+                    )
 
     def test_registry_digest_is_pinned(self) -> None:
         temporary, _fixture = self.fixture()
@@ -414,6 +505,11 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("bridge_capacity", "invalid G10 backend summary"),
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
+            ("burst_coordinate_range", "invalid G10 burst evidence"),
+            (
+                "native_coordinate_range",
+                "orphan or inconsistent G10 native mapping",
+            ),
             ("warmup_phase", "warmup lifecycle phase"),
             ("occupancy_phase", "occupancy.*phase"),
             ("linked_uncovered_hit", "prefetch"),
@@ -507,6 +603,14 @@ class G10RawEvidenceTests(unittest.TestCase):
                     )
                     schedule[13] = "1"
                     fixture.rewrite("dram_events.csv", rows)
+                elif mutation == "burst_coordinate_range":
+                    rows = fixture.read("burst_events.csv")
+                    rows[1][15] = "64"
+                    fixture.rewrite("burst_events.csv", rows)
+                elif mutation == "native_coordinate_range":
+                    rows = fixture.read("mapping_events.csv")
+                    rows[1][14] = "128"
+                    fixture.rewrite("mapping_events.csv", rows)
                 elif mutation == "warmup_phase":
                     rows = fixture.read("warmup_events.csv")
                     request = next(

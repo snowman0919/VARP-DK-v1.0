@@ -59,6 +59,18 @@ LEDGER_SCHEMA_KEYS = {
     "production_role",
 }
 DOMAINS = ("main", "link", "memory", "dram")
+MAPPING_POLICIES = (
+    "linear",
+    "burst_interleaved",
+    "output_partition",
+    "lane_affine",
+    "bank_aware",
+)
+G10_RANKS = 2
+G10_BANKS = 8
+G10_ROWS = 65_536
+G10_BURST_COLUMNS = 64
+G10_NATIVE_COLUMNS = 128
 
 
 def _sha256(path: Path) -> str:
@@ -491,6 +503,10 @@ def _validate_bursts(
             traffic_class not in (0, 1)
             or row["operation"] not in (0, 1)
             or int(row["channel"]) >= backend["channels"]
+            or int(row["rank"]) >= G10_RANKS
+            or int(row["bank"]) >= G10_BANKS
+            or int(row["row"]) >= G10_ROWS
+            or int(row["column"]) >= G10_BURST_COLUMNS
             or int(row["length_bytes"]) <= 0
             or int(row["length_bytes"]) > 128
         ):
@@ -533,6 +549,76 @@ def _validate_bursts(
     return bursts, clock_keys
 
 
+def _mapping_coordinate(
+    policy: str,
+    demand: dict[str, int | str],
+    burst: dict[str, int | str],
+    channels: int,
+) -> tuple[int, int, int, int, int]:
+    burst_number = int(burst["address_bytes"]) // 128
+    if policy == "linear":
+        channel_span = G10_BURST_COLUMNS * G10_BANKS
+        channel = (burst_number // channel_span) % channels
+        lower = burst_number % channel_span
+        upper = burst_number // (channel_span * channels)
+        coordinate_index = upper * channel_span + lower
+    elif policy == "burst_interleaved":
+        channel = burst_number % channels
+        coordinate_index = burst_number // channels
+    elif policy == "output_partition":
+        channel = int(demand["tile_id"]) % channels
+        coordinate_index = burst_number
+    elif policy == "lane_affine":
+        channel = (
+            int(demand["stream_id"])
+            + int(demand["tile_id"])
+            + int(demand["burst_index"])
+        ) % channels
+        coordinate_index = burst_number
+    elif policy == "bank_aware":
+        natural_bank = (
+            burst_number // G10_BURST_COLUMNS
+        ) % G10_BANKS
+        channel = (natural_bank + int(demand["tile_id"])) % channels
+        coordinate_index = burst_number
+    else:
+        raise ValueError(f"unknown G10 mapping policy: {policy}")
+    column = coordinate_index % G10_BURST_COLUMNS
+    after_column = coordinate_index // G10_BURST_COLUMNS
+    bank = after_column % G10_BANKS
+    after_bank = after_column // G10_BANKS
+    rank = after_bank % G10_RANKS
+    row = (after_bank // G10_RANKS) % G10_ROWS
+    return channel, rank, bank, row, column
+
+
+def _classify_mapping_policy(
+    bursts: dict[tuple[int, int, int], dict[str, int | str]],
+    demands: dict[int, dict[str, int | str]],
+    channels: int,
+) -> tuple[tuple[str, ...], int]:
+    observations = [
+        (demands[request_id], burst)
+        for (traffic_class, request_id, _burst_index), burst in bursts.items()
+        if traffic_class == 0
+    ]
+    if not observations:
+        return (), 0
+    matching = tuple(
+        policy
+        for policy in MAPPING_POLICIES
+        if all(
+            tuple(
+                int(burst[key])
+                for key in ("channel", "rank", "bank", "row", "column")
+            )
+            == _mapping_coordinate(policy, demand, burst, channels)
+            for demand, burst in observations
+        )
+    )
+    return matching, len(observations)
+
+
 def _validate_native_lifecycle(
     mapping_rows: list[dict[str, int | str]],
     dram_rows: list[dict[str, int | str]],
@@ -570,6 +656,10 @@ def _validate_native_lifecycle(
             or row["bank"] != burst["bank"]
             or row["row"] != burst["row"]
             or int(row["channel"]) >= backend["channels"]
+            or int(row["rank"]) >= G10_RANKS
+            or int(row["bank"]) >= G10_BANKS
+            or int(row["row"]) >= G10_ROWS
+            or int(row["native_column"]) >= G10_NATIVE_COLUMNS
         ):
             raise ValueError("orphan or inconsistent G10 native mapping")
         group_key = (traffic_class, request_id, burst_index)
@@ -1501,6 +1591,34 @@ def validate_qp_factor(
     }
 
 
+def validate_mapping_factor(
+    raw_report: dict[str, Any],
+    expected_policy: str,
+) -> dict[str, Any]:
+    """Fail closed unless measured coordinates uniquely identify M."""
+
+    if expected_policy not in MAPPING_POLICIES:
+        raise ValueError(f"unknown G10 mapping policy: {expected_policy}")
+    matching = raw_report.get("measured_mapping_matching_policies")
+    if matching != [expected_policy]:
+        raise ValueError(
+            "G10 M does not uniquely identify the expected mapping policy"
+        )
+    observations = raw_report.get("measured_mapping_observations")
+    if (
+        isinstance(observations, bool)
+        or not isinstance(observations, int)
+        or observations <= 0
+    ):
+        raise ValueError("G10 M lacks measured mapping observations")
+    return {
+        "schema_version": "varp.g10.mapping-factor-validation.v1",
+        "mapping_policy": expected_policy,
+        "measured_mapping_observations": observations,
+        "valid": True,
+    }
+
+
 def validate_raw_evidence(
     project_root: Path,
     evidence_root: Path,
@@ -1546,6 +1664,9 @@ def validate_raw_evidence(
     _merge_clock_keys(required, lifecycle_keys)
     bursts, burst_keys = _validate_bursts(burst_rows, demands, backend)
     _merge_clock_keys(required, burst_keys)
+    mapping_policies, mapping_observations = _classify_mapping_policy(
+        bursts, demands, backend["channels"]
+    )
     warmup_queue_domain = (
         "main" if backend["topology"] == "direct" else "memory"
     )
@@ -1695,6 +1816,8 @@ def validate_raw_evidence(
         "measured_bursts": len(burst_rows),
         "measured_native_transactions": len(mapping_rows),
         "measured_dram_events": len(dram_rows),
+        "measured_mapping_matching_policies": list(mapping_policies),
+        "measured_mapping_observations": mapping_observations,
         "occupancy_samples": occupancy_count,
         "warmup_queue_events": warmup_queue_count,
         "measured_queue_events": queue_count,
