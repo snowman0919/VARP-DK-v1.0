@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://varp.local/schemas/g10/config_consumption.schema.json",
+  "title": "G10 resolved configuration consumption proof",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "execution_case_id",
+    "resolved_execution_config_sha256",
+    "backend_elaboration_key_sha256",
+    "backend_runtime_key_sha256",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {"const": "varp.g10.config-consumption.v1"},
+    "execution_case_id": {"$ref": "#/$defs/digest"},
+    "resolved_execution_config_sha256": {"$ref": "#/$defs/digest"},
+    "backend_elaboration_key_sha256": {"$ref": "#/$defs/digest"},
+    "backend_runtime_key_sha256": {"$ref": "#/$defs/digest"},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "value",
+          "status",
+          "consumer",
+          "evidence",
+          "reason"
+        ],
+        "properties": {
+          "path": {"type": "string", "pattern": "^\\$\\."},
+          "value": {},
+          "status": {"enum": ["consumed", "inapplicable"]},
+          "consumer": {
+            "type": ["string", "null"]
+          },
+          "evidence": {
+            "type": ["string", "null"]
+          },
+          "reason": {
+            "enum": ["link_inapplicable", null]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

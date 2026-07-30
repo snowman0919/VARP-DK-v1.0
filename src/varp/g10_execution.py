@@ -30,6 +30,7 @@ from varp.workbench_support import canonical_json, sha256_file, strict_json_byte
 CONFIG_SCHEMA_VERSION = "varp.g10.resolved-execution-config.v1"
 RUNTIME_SCHEMA_VERSION = "varp.g10.runtime-key.v1"
 PLAN_SCHEMA_VERSION = "varp.g10.scientific-execution-plan.v1"
+CONSUMPTION_SCHEMA_VERSION = "varp.g10.config-consumption.v1"
 EXECUTION_DOMAIN = "varp.g10.scientific-execution-case.v1"
 SCIENTIFIC_CONTRACT = Path(
     "docs/decisions/G10_scientific_execution_contract.md"
@@ -133,6 +134,22 @@ PLAN_KEYS = {
     "ordered_original_case_list_sha256",
     "cases",
 }
+CONSUMPTION_KEYS = {
+    "schema_version",
+    "execution_case_id",
+    "resolved_execution_config_sha256",
+    "backend_elaboration_key_sha256",
+    "backend_runtime_key_sha256",
+    "entries",
+}
+CONSUMPTION_ENTRY_KEYS = {
+    "path",
+    "value",
+    "status",
+    "consumer",
+    "evidence",
+    "reason",
+}
 
 
 def _digest(value: Any) -> str:
@@ -149,6 +166,131 @@ def _is_digest(value: Any) -> bool:
 
 def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _leaves(value: Any, path: str = "$") -> list[tuple[str, Any]]:
+    if isinstance(value, dict) and value:
+        return [
+            leaf
+            for name in sorted(value)
+            for leaf in _leaves(value[name], f"{path}.{name}")
+        ]
+    if isinstance(value, list) and value:
+        return [
+            leaf
+            for index, item in enumerate(value)
+            for leaf in _leaves(item, f"{path}[{index}]")
+        ]
+    return [(path, value)]
+
+
+def _consumption_class(
+    path: str, topology: str
+) -> tuple[str, str | None, str | None, str | None]:
+    if path.startswith("$.original.") or path in {
+        "$.schema_version",
+        "$.source_kind",
+    }:
+        return ("consumed", "successor_manager", "execution_identity", None)
+    if path.startswith("$.backend."):
+        return ("consumed", "successor_manager", "backend_identity", None)
+    if path.startswith("$.dram_profile."):
+        return ("consumed", "native_runtime", "backend.json", None)
+    if path.startswith("$.experiment.links."):
+        field = path.rsplit(".", 1)[1]
+        if topology == "direct" and field in {
+            "width_bits",
+            "fixed_latency_cycles",
+            "fifo_depth",
+            "credit_depth",
+            "credit_return_cycles",
+            "header_bytes",
+            "crc_bytes",
+            "error_rate_ppm",
+            "error_seed",
+        }:
+            return (
+                "inapplicable",
+                None,
+                None,
+                "link_inapplicable",
+            )
+        return (
+            "consumed",
+            "rtl_elaboration",
+            "backend_elaboration_key",
+            None,
+        )
+    if path.startswith("$.experiment.clocks."):
+        field = path.rsplit(".", 1)[1]
+        if field == "active":
+            return (
+                "consumed",
+                "topology_validation",
+                "resolved_execution_config",
+                None,
+            )
+        if field == "source":
+            return (
+                "consumed",
+                "successor_manager",
+                "runtime_provenance",
+                None,
+            )
+        return ("consumed", "native_runtime", "backend_runtime_key", None)
+    if path.startswith("$.experiment.run."):
+        field = path.rsplit(".", 1)[1]
+        if field in {"max_requests", "waveform", "trace_level"}:
+            return (
+                "consumed",
+                "successor_manager",
+                "attempt_manifest",
+                None,
+            )
+        return ("consumed", "native_runtime", "backend_runtime_key", None)
+    if path.startswith("$.experiment.workload."):
+        return (
+            "consumed",
+            "rtl_and_runtime_workload",
+            "elaboration_and_runtime_keys",
+            None,
+        )
+    if path.startswith("$.experiment.memory."):
+        field = path[len("$.experiment.memory.") :].split(".", 1)[0]
+        if field in {
+            "protocol",
+            "data_rate_mtps",
+            "config_path",
+            "config_sha256",
+            "dramsim_commit",
+        }:
+            return ("consumed", "native_runtime", "backend.json", None)
+        return (
+            "consumed",
+            "rtl_elaboration",
+            "backend_elaboration_key",
+            None,
+        )
+    if path.startswith(
+        (
+            "$.experiment.architecture.",
+            "$.experiment.consumer.",
+            "$.experiment.policies.",
+        )
+    ):
+        return (
+            "consumed",
+            "rtl_elaboration",
+            "backend_elaboration_key",
+            None,
+        )
+    if path.startswith("$.experiment.evidence.") or path in {
+        "$.experiment.contract_version",
+        "$.experiment.schema_fingerprint",
+        "$.experiment.experiment_id",
+    }:
+        return ("consumed", "successor_manager", "attempt_manifest", None)
+    raise ValueError(f"unclassified G10 config field: {path}")
 
 
 def _derived_profile_bytes(source: bytes, channels: int) -> bytes:
@@ -935,3 +1077,93 @@ def native_runtime_command(
         "--deadlock-fs",
         str(deadlock_fs),
     )
+
+
+def build_config_consumption(execution_case: dict[str, Any]) -> dict[str, Any]:
+    """Account for every resolved successor leaf exactly once."""
+
+    if set(execution_case) != CASE_KEYS:
+        raise ValueError("G10 consumption case record is not closed")
+    config = execution_case["resolved_execution_config"]
+    topology = execution_case["backend_elaboration_key"]["topology"]
+    entries = []
+    for path, value in _leaves(config):
+        status, consumer, evidence, reason = _consumption_class(
+            path, topology
+        )
+        entries.append(
+            {
+                "path": path,
+                "value": deepcopy(value),
+                "status": status,
+                "consumer": consumer,
+                "evidence": evidence,
+                "reason": reason,
+            }
+        )
+    artifact = {
+        "schema_version": CONSUMPTION_SCHEMA_VERSION,
+        "execution_case_id": execution_case["execution_case_id"],
+        "resolved_execution_config_sha256": execution_case[
+            "resolved_execution_config_sha256"
+        ],
+        "backend_elaboration_key_sha256": execution_case[
+            "backend_elaboration_key_sha256"
+        ],
+        "backend_runtime_key_sha256": execution_case[
+            "backend_runtime_key_sha256"
+        ],
+        "entries": entries,
+    }
+    validate_config_consumption(execution_case, artifact)
+    return artifact
+
+
+def validate_config_consumption(
+    execution_case: dict[str, Any],
+    artifact: dict[str, Any],
+) -> None:
+    if (
+        not isinstance(artifact, dict)
+        or set(artifact) != CONSUMPTION_KEYS
+        or artifact["schema_version"] != CONSUMPTION_SCHEMA_VERSION
+        or artifact["execution_case_id"]
+        != execution_case["execution_case_id"]
+        or artifact["resolved_execution_config_sha256"]
+        != execution_case["resolved_execution_config_sha256"]
+        or artifact["backend_elaboration_key_sha256"]
+        != execution_case["backend_elaboration_key_sha256"]
+        or artifact["backend_runtime_key_sha256"]
+        != execution_case["backend_runtime_key_sha256"]
+    ):
+        raise ValueError("G10 config consumption header mismatch")
+    leaves = _leaves(execution_case["resolved_execution_config"])
+    if len(artifact["entries"]) != len(leaves):
+        raise ValueError("G10 config consumption cardinality mismatch")
+    topology = execution_case["backend_elaboration_key"]["topology"]
+    expected_paths = []
+    for entry, (path, value) in zip(
+        artifact["entries"], leaves, strict=True
+    ):
+        if (
+            not isinstance(entry, dict)
+            or set(entry) != CONSUMPTION_ENTRY_KEYS
+            or entry["path"] != path
+            or entry["value"] != value
+        ):
+            raise ValueError("G10 config consumption leaf mismatch")
+        expected = _consumption_class(path, topology)
+        observed = (
+            entry["status"],
+            entry["consumer"],
+            entry["evidence"],
+            entry["reason"],
+        )
+        if observed != expected:
+            raise ValueError("G10 config consumption classification mismatch")
+        expected_paths.append(path)
+    if (
+        expected_paths != sorted(expected_paths)
+        or len(set(expected_paths)) != len(expected_paths)
+    ):
+        raise ValueError("G10 config consumption paths are not unique")

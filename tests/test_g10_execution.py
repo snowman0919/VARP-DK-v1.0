@@ -6,10 +6,12 @@ import tempfile
 import unittest
 
 from varp.g10_execution import (
+    build_config_consumption,
     build_successor_plan,
     native_runtime_command,
     original_to_execution_csv,
     validate_resolved_execution_config,
+    validate_config_consumption,
     validate_runtime_key,
     validate_successor_plan,
     validate_successor_plan_against_root,
@@ -303,6 +305,48 @@ class G10ExecutionTests(unittest.TestCase):
                 native_runtime_command(
                     row, executable, derived, evidence, output
                 )
+
+    def test_config_consumption_accounts_for_every_leaf_once(self) -> None:
+        direct = self.row("S", "A")
+        linked = self.row("S", "D")
+        direct_proof = build_config_consumption(direct)
+        linked_proof = build_config_consumption(linked)
+        direct_entries = {
+            entry["path"]: entry for entry in direct_proof["entries"]
+        }
+        linked_entries = {
+            entry["path"]: entry for entry in linked_proof["entries"]
+        }
+        self.assertEqual(
+            len(direct_entries), len(direct_proof["entries"])
+        )
+        self.assertEqual(
+            direct_entries["$.experiment.links.width_bits"]["status"],
+            "inapplicable",
+        )
+        self.assertEqual(
+            direct_entries["$.experiment.links.width_bits"]["reason"],
+            "link_inapplicable",
+        )
+        self.assertEqual(
+            direct_entries["$.experiment.links.count"]["consumer"],
+            "rtl_elaboration",
+        )
+        self.assertEqual(
+            linked_entries["$.experiment.links.width_bits"]["status"],
+            "consumed",
+        )
+        self.assertEqual(
+            linked_entries["$.dram_profile.timing_cycles.CL"][
+                "consumer"
+            ],
+            "native_runtime",
+        )
+
+        changed = deepcopy(direct_proof)
+        changed["entries"][0]["path"] = "$.forged"
+        with self.assertRaisesRegex(ValueError, "leaf"):
+            validate_config_consumption(direct, changed)
 
 
 if __name__ == "__main__":
