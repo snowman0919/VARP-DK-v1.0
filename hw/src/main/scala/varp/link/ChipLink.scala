@@ -943,15 +943,19 @@ class WeightTokenConsumer(
     (candidate / bytesPerCycleDenominator).resize(32)
   val nextPhase =
     (candidate % bytesPerCycleDenominator).resize(32)
-  val enoughBytes = bufferedBytes >= need.resize(64)
+  val consumeAmount = Mux(
+    bufferedBytes < need.resize(64),
+    bufferedBytes,
+    need.resize(64)
+  )
   val consumeNow =
-    io.consumerEnable && need =/= 0 && enoughBytes
+    io.consumerEnable && need =/= 0 && bufferedBytes =/= 0
   val starveNow =
-    io.consumerEnable && need =/= 0 && !enoughBytes
+    io.consumerEnable && need =/= 0 && bufferedBytes === 0
 
   val needChain = Vec(UInt(64 bits), depth + 1)
   val removeFlags = Bits(depth bits)
-  needChain(0) := need.resize(64)
+  needChain(0) := consumeAmount
   for (offset <- 0 until depth) {
     val index =
       ((head.resize(slotWidth + 1) + offset) % depth).resize(slotWidth)
@@ -1023,7 +1027,7 @@ class WeightTokenConsumer(
         io.response.payload.payloadBytes.resize(64),
         U(0, 64 bits)
       ) -
-      Mux(consumeNow, need.resize(64), U(0, 64 bits))
+      Mux(consumeNow, consumeAmount, U(0, 64 bits))
 
   when(io.response.fire) {
     completed := completed + 1
@@ -1032,9 +1036,9 @@ class WeightTokenConsumer(
     delivered := delivered + io.response.payload.payloadBytes
   }
   when(consumeNow) {
-    consumed := consumed + need
+    consumed := consumed + consumeAmount
   }
-  when(io.consumerEnable && (need === 0 || enoughBytes)) {
+  when(io.consumerEnable && (need === 0 || bufferedBytes =/= 0)) {
     phase := nextPhase
   }
   when(starveNow) {
@@ -1046,14 +1050,15 @@ class WeightTokenConsumer(
   when(count > peak) {
     peak := count
   }
-  assert(bufferedBytes >= Mux(consumeNow, need.resize(64), U(0, 64 bits)))
+  assert(bufferedBytes >= Mux(consumeNow, consumeAmount, U(0, 64 bits)))
 
   io.tokenOccupancy := count
   io.tokenPeakOccupancy := peak
   io.byteOccupancy := bufferedBytes
   io.phase := phase
   io.bytesNeeded := need
-  io.consumedThisCycle := Mux(consumeNow, need, U(0, 32 bits))
+  io.consumedThisCycle :=
+    Mux(consumeNow, consumeAmount.resize(32), U(0, 32 bits))
   io.consumeValid := consumeNow
   io.consumePacket := (if (depth == 1) packets(0) else packets(head))
   io.deliveredPayloadBytes := delivered

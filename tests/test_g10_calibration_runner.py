@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from varp.g10_calibration import build_calibration_policy
-from varp.g10_calibration_runner import run_calibration_pilot
+from varp.g10_calibration_runner import _run_timed, run_calibration_pilot
 from varp.g10_execution import build_successor_plan
 from varp.g10_profiles import derive_channel_profile
 
@@ -139,7 +139,10 @@ class G10CalibrationRunnerTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
 
         def failed(_command: tuple[str, ...], peak: Path):
-            peak.write_text("10\n", encoding="ascii")
+            peak.write_text(
+                "Command exited with non-zero status 7\n10\n",
+                encoding="ascii",
+            )
             return 7, 100, b"partial\n", b"failed\n"
 
         with patch(
@@ -161,6 +164,19 @@ class G10CalibrationRunnerTests(unittest.TestCase):
                 )
         self.assertEqual((logs / "stdout.log").read_bytes(), b"partial\n")
         self.assertEqual((logs / "stderr.log").read_bytes(), b"failed\n")
+
+    def test_gnu_time_nonzero_status_line_does_not_mask_peak_rss(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            peak = Path(directory) / "peak.txt"
+            returncode, runtime_ns, stdout, stderr = _run_timed(
+                ("/bin/sh", "-c", "exit 7"),
+                peak,
+            )
+            self.assertEqual(returncode, 7)
+            self.assertGreater(runtime_ns, 0)
+            self.assertEqual(stdout, b"")
+            self.assertEqual(stderr, b"")
+            self.assertGreater(int(peak.read_text().splitlines()[-1]), 0)
 
 
 if __name__ == "__main__":

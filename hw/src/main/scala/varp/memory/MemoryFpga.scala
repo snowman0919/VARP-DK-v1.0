@@ -599,7 +599,10 @@ class MemoryFpgaPipeline(
     externalSelected && ingressReady
 
   queue.io.now := cycle
-  queue.io.outputEnable := True
+  // Select only on an edge where the burst splitter can accept the request.
+  // This keeps priority and age policies defined over the complete eligible
+  // population at the recorded selection/fire edge.
+  queue.io.outputEnable := burst.io.request.ready
   queue.io.push.valid := ingressValid && reorder.io.allocate.ready
   queue.io.push.payload.request := ingressPayload
   queue.io.push.payload.acceptedAt := cycle

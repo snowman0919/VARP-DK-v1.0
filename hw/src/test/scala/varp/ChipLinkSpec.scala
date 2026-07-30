@@ -1166,13 +1166,14 @@ class ChipLinkSpec extends AnyFunSuite {
         assert(dut.io.tokenOccupancy.toBigInt == 1)
         dut.clockDomain.waitSampling()
         sleep(1)
-        assert(dut.io.starvationMainCycles.toBigInt == 1)
-        assert(dut.io.consumedPayloadBytes.toBigInt == 48)
+        assert(dut.io.starvationMainCycles.toBigInt == 0)
+        assert(dut.io.consumedPayloadBytes.toBigInt == 64)
+        assert(dut.io.tokenOccupancy.toBigInt == 0)
         assert(dut.io.phase.toBigInt == 0)
         dut.io.consumerEnable #= false
         enqueue(2, 32)
         sleep(1)
-        assert(dut.io.byteOccupancy.toBigInt == 48)
+        assert(dut.io.byteOccupancy.toBigInt == 32)
         dut.io.consumerEnable #= true
         dut.clockDomain.waitSampling()
         sleep(1)
@@ -1206,15 +1207,15 @@ class ChipLinkSpec extends AnyFunSuite {
         assert(dut.io.phase.toBigInt == 0)
 
         dut.io.consumerEnable #= false
-        val response = packedRequest(1, 1, 0x1000, 4)
+        val response = packedRequest(1, 1, 0x1000, 5)
         drivePacket(
           dut.io.response.payload,
           response,
           1,
           0,
-          4,
+          5,
           crcBad = false,
-          wireBytes = 44
+          wireBytes = 45
         )
         dut.io.response.valid #= true
         dut.clockDomain.waitSampling()
@@ -1234,8 +1235,13 @@ class ChipLinkSpec extends AnyFunSuite {
         assert(dut.io.phase.toBigInt == 1)
         dut.clockDomain.waitSampling()
         sleep(1)
+        assert(dut.io.consumedPayloadBytes.toBigInt == 5)
+        assert(dut.io.tokenOccupancy.toBigInt == 0)
+        assert(dut.io.phase.toBigInt == 0)
+        dut.clockDomain.waitSampling()
+        sleep(1)
         assert(dut.io.starvationMainCycles.toBigInt == 2)
-        assert(dut.io.phase.toBigInt == 1)
+        assert(dut.io.phase.toBigInt == 0)
       }
   }
 

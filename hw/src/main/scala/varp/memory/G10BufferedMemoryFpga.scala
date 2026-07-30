@@ -415,7 +415,10 @@ class G10BufferedMemoryFpgaPipeline(
     Mux(prefetchEnqueue, io.runEpoch, demandMissEpoch)
 
   queue.io.now := cycle
-  queue.io.outputEnable := True
+  // Selection is a fire-time policy decision.  Do not expose and lock a
+  // lower-priority head while the burst splitter is backpressured, because a
+  // higher-priority request may be accepted before the actual selection edge.
+  queue.io.outputEnable := burst.io.request.ready
   queue.io.push.valid := ingressValid
   queue.io.push.payload.request := ingressRequest
   queue.io.push.payload.acceptedAt := cycle

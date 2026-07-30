@@ -58,7 +58,14 @@ def _run_timed(
     )
     runtime_ns = time.monotonic_ns() - start
     try:
-        peak_kib = int(peak_rss_path.read_text(encoding="ascii").strip())
+        lines = [
+            line
+            for line in peak_rss_path.read_text(
+                encoding="ascii"
+            ).splitlines()
+            if line
+        ]
+        peak_kib = int(lines[-1])
     except (OSError, ValueError) as error:
         raise ValueError("G10 calibration peak RSS record is invalid") from error
     if runtime_ns <= 0 or peak_kib <= 0:
