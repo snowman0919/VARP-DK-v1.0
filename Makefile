@@ -18,7 +18,7 @@ CTEST ?= $(CURDIR)/.venv/bin/ctest
 NINJA ?= $(CURDIR)/.venv/bin/ninja
 DRAMSIM3_ROOT ?= $(CURDIR)/build/deps/DRAMsim3
 
-.PHONY: doctor gui-doctor bootstrap bootstrap-gui gui gui-smoke smoke test test-all g00 validate-g00 g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 g07 validate-g07 g08 record-g08 validate-g08 record-g09 validate-g09 g10 validate-g10 run sweep validate evidence reproduce-g08 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
+.PHONY: doctor gui-doctor bootstrap bootstrap-gui gui gui-smoke smoke test test-all g00 validate-g00 g01 validate-g01 g02 validate-g02 g03 validate-g03 g04-rtl g04 validate-g04 g05-rtl g05 validate-g05 g06-rtl g06-adapter g06 validate-g06 g07 validate-g07 g08 record-g08 validate-g08 record-g09 validate-g09 g10 g10-native-adapter validate-g10 run sweep validate evidence reproduce-g08 rtl native dramsim3 contract-python contract-native contract-scala contract-check schema-generate schema-check plugin-generate plugin-rtl plugin-check reproduce
 
 doctor:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.doctor --strict
@@ -106,6 +106,11 @@ g06-adapter:
 	$(CMAKE) -S . -B build/g06-adapter -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT) -DTHERMAL=OFF -DCMD_TRACE=ON -DADDR_TRACE=OFF
 	$(CMAKE) --build build/g06-adapter --target varp_g06_adapter_test
 	$(CTEST) --test-dir build/g06-adapter -R varp_g06_adapter_test --output-on-failure
+
+g10-native-adapter:
+	$(CMAKE) -S . -B build/g10-native-adapter -G Ninja -DCMAKE_MAKE_PROGRAM=$(NINJA) -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDRAMSIM3_ROOT=$(DRAMSIM3_ROOT) -DTHERMAL=OFF -DCMD_TRACE=OFF -DADDR_TRACE=OFF
+	$(CMAKE) --build build/g10-native-adapter --target varp_g10_adapter_test
+	$(CTEST) --test-dir build/g10-native-adapter -R varp_g10_adapter_test --output-on-failure
 
 g06:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m varp.g06 run --run-id $(G06_RUN_ID)
