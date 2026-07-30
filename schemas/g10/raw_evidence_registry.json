@@ -1,0 +1,236 @@
+{
+  "schema_version": "varp.g10.raw-evidence-registry.v1",
+  "integer_lexeme": "^(0|[1-9][0-9]*)$",
+  "signed_integer_lexeme": "^(0|-[1-9][0-9]*|[1-9][0-9]*)$",
+  "traffic_classes": {
+    "0": "demand",
+    "1": "prefetch"
+  },
+  "ledgers": {
+    "warmup_events.csv": {
+      "columns": [
+        "event",
+        "time_fs",
+        "domain_cycle",
+        "epoch",
+        "request_id",
+        "sequence_id",
+        "transport_ordinal",
+        "internal_burst_index",
+        "native_index",
+        "address_bytes",
+        "length_bytes",
+        "channel",
+        "data_tag",
+        "run_phase"
+      ],
+      "text_columns": ["event"],
+      "signed_columns": [],
+      "allowed_text": {
+        "event": [
+          "request_accept",
+          "burst_command",
+          "dram_issue",
+          "dram_schedule",
+          "dram_callback",
+          "terminal",
+          "clock_main",
+          "clock_link",
+          "clock_memory",
+          "clock_dram"
+        ]
+      },
+      "epoch": 0,
+      "production_role": "required"
+    },
+    "demand_ledger.csv": {
+      "columns": [
+        "time_fs",
+        "main_cycle",
+        "epoch",
+        "request_id",
+        "sequence_id",
+        "transport_ordinal",
+        "address_bytes",
+        "length_bytes",
+        "tile_id",
+        "stream_id",
+        "burst_index",
+        "burst_count",
+        "operation",
+        "traffic_class",
+        "flags",
+        "expected_data_tag"
+      ],
+      "text_columns": [],
+      "signed_columns": [],
+      "allowed_text": {},
+      "epoch": 1,
+      "production_role": "required"
+    },
+    "burst_events.csv": {
+      "columns": [
+        "time_fs",
+        "domain_cycle",
+        "epoch",
+        "request_id",
+        "sequence_id",
+        "internal_burst_index",
+        "internal_burst_count",
+        "address_bytes",
+        "length_bytes",
+        "operation",
+        "traffic_class",
+        "channel",
+        "rank",
+        "bank",
+        "row",
+        "column"
+      ],
+      "text_columns": [],
+      "signed_columns": [],
+      "allowed_text": {},
+      "epoch": 1,
+      "production_role": "required"
+    },
+    "mapping_events.csv": {
+      "columns": [
+        "time_fs",
+        "dram_cycle",
+        "epoch",
+        "request_id",
+        "internal_burst_index",
+        "native_index",
+        "native_count",
+        "traffic_class",
+        "logical_line_address_bytes",
+        "dram_address_bytes",
+        "channel",
+        "rank",
+        "bank",
+        "row",
+        "native_column"
+      ],
+      "text_columns": [],
+      "signed_columns": [],
+      "allowed_text": {},
+      "epoch": 1,
+      "production_role": "required"
+    },
+    "dram_events.csv": {
+      "columns": [
+        "event",
+        "time_fs",
+        "dram_cycle",
+        "epoch",
+        "native_transaction_id",
+        "request_id",
+        "internal_burst_index",
+        "native_index",
+        "traffic_class",
+        "dram_address_bytes",
+        "channel",
+        "rank",
+        "bankgroup",
+        "bank",
+        "target_row",
+        "open_valid",
+        "open_row",
+        "first_conflict"
+      ],
+      "text_columns": ["event"],
+      "signed_columns": [
+        "rank",
+        "bankgroup",
+        "bank",
+        "target_row",
+        "open_row"
+      ],
+      "allowed_text": {
+        "event": ["issue", "schedule", "callback"]
+      },
+      "epoch": 1,
+      "production_role": "required"
+    },
+    "response_events.csv": {
+      "columns": [
+        "time_fs",
+        "main_cycle",
+        "epoch",
+        "transport_ordinal",
+        "request_id",
+        "sequence_id",
+        "address_bytes",
+        "length_bytes",
+        "data_tag",
+        "channel_id",
+        "status",
+        "flags",
+        "error_code"
+      ],
+      "text_columns": [],
+      "signed_columns": [],
+      "allowed_text": {},
+      "epoch": 1,
+      "production_role": "required"
+    },
+    "consumer_events.csv": {
+      "columns": [
+        "time_fs",
+        "main_cycle",
+        "epoch",
+        "request_id",
+        "transport_ordinal",
+        "payload_bytes",
+        "data_tag"
+      ],
+      "text_columns": [],
+      "signed_columns": [],
+      "allowed_text": {},
+      "epoch": 1,
+      "production_role": "required"
+    },
+    "clock_events.csv": {
+      "columns": [
+        "time_fs",
+        "domain",
+        "edge_index",
+        "epoch",
+        "run_phase"
+      ],
+      "text_columns": ["domain"],
+      "signed_columns": [],
+      "allowed_text": {
+        "domain": ["main", "link", "memory", "dram"]
+      },
+      "epoch": 1,
+      "production_role": "required"
+    },
+    "occupancy_events.csv": {
+      "columns": [
+        "time_fs",
+        "domain",
+        "edge_index",
+        "epoch",
+        "run_phase",
+        "memory_queue",
+        "outstanding",
+        "memory_reorder",
+        "token",
+        "prefetch_active_tiles",
+        "prefetch_inflight_lines",
+        "prefetch_valid_lines",
+        "prefetch_waiter_lines",
+        "credits_balanced",
+        "transport_empty"
+      ],
+      "text_columns": ["domain"],
+      "signed_columns": [],
+      "allowed_text": {
+        "domain": ["main", "memory"]
+      },
+      "epoch": 1,
+      "production_role": "staging_only"
+    }
+  }
+}

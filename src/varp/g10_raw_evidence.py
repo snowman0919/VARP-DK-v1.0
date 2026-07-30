@@ -1,0 +1,980 @@
+"""Independent, closed validation of G10 raw lifecycle evidence."""
+
+from __future__ import annotations
+
+import csv
+from collections import Counter
+import hashlib
+from pathlib import Path
+import re
+from typing import Any, Iterable, Iterator
+
+from varp.workbench_support import strict_json_bytes
+
+
+REGISTRY = Path("schemas/g10/raw_evidence_registry.json")
+REGISTRY_SHA256 = (
+    "5f7d89027a09c69fbdadde29de4aa0f88d37e81f94cbb42762bc491517992b42"
+)
+UINT64_MAX = (1 << 64) - 1
+BACKEND_KEYS = {
+    "status",
+    "topology",
+    "channels",
+    "profile_rate_mtps",
+    "config_sha256",
+    "normalized_profile_sha256",
+    "main_period_fs",
+    "main_phase_fs",
+    "link_period_fs",
+    "link_phase_fs",
+    "memory_period_fs",
+    "memory_phase_fs",
+    "dram_period_fs",
+    "dram_phase_fs",
+    "workload",
+    "seed",
+    "warmup_requests",
+    "measured_requests",
+    "measured_payload_bytes",
+    "scheduler_warmup_transactions",
+    "scheduler_measured_transactions",
+    "measured_bank_conflicts",
+    "scheduler_trace_validated",
+    "warmup_boundary_dram_cycle",
+    "final_dram_cycle",
+    "main_cycles",
+    "link_cycles",
+    "memory_cycles",
+}
+LEDGER_SCHEMA_KEYS = {
+    "columns",
+    "text_columns",
+    "signed_columns",
+    "allowed_text",
+    "epoch",
+    "production_role",
+}
+DOMAINS = ("main", "link", "memory", "dram")
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _load_registry(project_root: Path) -> dict[str, Any]:
+    path = project_root / REGISTRY
+    if _sha256(path) != REGISTRY_SHA256:
+        raise ValueError("G10 raw-evidence registry digest mismatch")
+    registry = strict_json_bytes(path.read_bytes())
+    if set(registry) != {
+        "schema_version",
+        "integer_lexeme",
+        "signed_integer_lexeme",
+        "traffic_classes",
+        "ledgers",
+    }:
+        raise ValueError("G10 raw-evidence registry keys are not closed")
+    if registry["schema_version"] != "varp.g10.raw-evidence-registry.v1":
+        raise ValueError("unexpected G10 raw-evidence registry schema")
+    if registry["traffic_classes"] != {"0": "demand", "1": "prefetch"}:
+        raise ValueError("unexpected G10 raw-evidence traffic classes")
+    expected_files = {
+        "warmup_events.csv",
+        "demand_ledger.csv",
+        "burst_events.csv",
+        "mapping_events.csv",
+        "dram_events.csv",
+        "response_events.csv",
+        "consumer_events.csv",
+        "clock_events.csv",
+        "occupancy_events.csv",
+    }
+    if set(registry["ledgers"]) != expected_files:
+        raise ValueError("G10 raw-evidence ledger inventory is not closed")
+    for name, schema in registry["ledgers"].items():
+        if set(schema) != LEDGER_SCHEMA_KEYS:
+            raise ValueError(f"G10 raw-evidence schema keys differ: {name}")
+        columns = schema["columns"]
+        if (
+            not isinstance(columns, list)
+            or not columns
+            or len(columns) != len(set(columns))
+            or not set(schema["text_columns"]).issubset(columns)
+            or not set(schema["signed_columns"]).issubset(columns)
+            or set(schema["allowed_text"]) != set(schema["text_columns"])
+            or schema["epoch"] not in (0, 1)
+            or schema["production_role"] not in ("required", "staging_only")
+        ):
+            raise ValueError(f"invalid G10 raw-evidence schema: {name}")
+    if (
+        registry["ledgers"]["occupancy_events.csv"]["production_role"]
+        != "staging_only"
+        or any(
+            schema["production_role"] != "required"
+            for name, schema in registry["ledgers"].items()
+            if name != "occupancy_events.csv"
+        )
+    ):
+        raise ValueError("G10 raw-evidence production roles differ")
+    return registry
+
+
+def _load_backend(root: Path) -> dict[str, Any]:
+    backend = strict_json_bytes((root / "backend.json").read_bytes())
+    if set(backend) != BACKEND_KEYS:
+        raise ValueError("G10 backend summary keys are not closed")
+    integer_keys = BACKEND_KEYS - {
+        "status",
+        "topology",
+        "config_sha256",
+        "normalized_profile_sha256",
+        "workload",
+        "scheduler_trace_validated",
+    }
+    if any(
+        isinstance(backend[key], bool)
+        or not isinstance(backend[key], int)
+        or backend[key] < 0
+        or backend[key] > UINT64_MAX
+        for key in integer_keys
+    ):
+        raise ValueError("G10 backend integer field mismatch")
+    digest = re.compile(r"^[0-9a-f]{64}$")
+    if (
+        backend["status"] != "succeeded_component"
+        or backend["topology"] not in ("direct", "linked")
+        or backend["channels"] <= 0
+        or backend["profile_rate_mtps"] not in (800, 1066, 1333, 1600)
+        or backend["workload"] not in ("attention", "lm_head", "mlp")
+        or backend["seed"] not in (7, 19, 43)
+        or not digest.fullmatch(backend["config_sha256"])
+        or not digest.fullmatch(backend["normalized_profile_sha256"])
+        or backend["warmup_requests"] != 1
+        or backend["measured_requests"] <= 0
+        or backend["measured_payload_bytes"] <= 0
+        or backend["scheduler_warmup_transactions"] <= 0
+        or backend["scheduler_measured_transactions"] <= 0
+        or backend["main_period_fs"] <= 0
+        or backend["link_period_fs"] <= 0
+        or backend["memory_period_fs"] <= 0
+        or backend["dram_period_fs"] <= 0
+        or backend["main_phase_fs"] >= backend["main_period_fs"]
+        or backend["link_phase_fs"] >= backend["link_period_fs"]
+        or backend["memory_phase_fs"] >= backend["memory_period_fs"]
+        or backend["dram_phase_fs"] >= backend["dram_period_fs"]
+        or backend["scheduler_trace_validated"] is not True
+    ):
+        raise ValueError("invalid G10 backend summary")
+    return backend
+
+
+def _rows(
+    root: Path,
+    name: str,
+    schema: dict[str, Any],
+    unsigned: re.Pattern[str],
+    signed: re.Pattern[str],
+) -> Iterator[dict[str, int | str]]:
+    path = root / name
+    if not path.is_file():
+        raise ValueError(f"missing G10 raw-evidence ledger: {name}")
+    with path.open("r", encoding="utf-8", newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        try:
+            header = next(reader)
+        except StopIteration as error:
+            raise ValueError(f"empty G10 raw-evidence ledger: {name}") from error
+        if header != schema["columns"]:
+            raise ValueError(f"G10 raw-evidence header mismatch: {name}")
+        text_columns = set(schema["text_columns"])
+        signed_columns = set(schema["signed_columns"])
+        allowed_text = schema["allowed_text"]
+        for line_number, values in enumerate(reader, 2):
+            if len(values) != len(header):
+                raise ValueError(
+                    f"G10 raw-evidence row width mismatch: {name}:{line_number}"
+                )
+            row: dict[str, int | str] = {}
+            for column, value in zip(header, values, strict=True):
+                if column in text_columns:
+                    if value not in allowed_text[column]:
+                        raise ValueError(
+                            "G10 raw-evidence text value mismatch: "
+                            f"{name}:{line_number}:{column}"
+                        )
+                    row[column] = value
+                    continue
+                pattern = signed if column in signed_columns else unsigned
+                if not pattern.fullmatch(value):
+                    raise ValueError(
+                        "G10 raw-evidence integer lexeme mismatch: "
+                        f"{name}:{line_number}:{column}"
+                    )
+                parsed = int(value)
+                if parsed > UINT64_MAX or parsed < -(1 << 63):
+                    raise ValueError(
+                        f"G10 raw-evidence integer range mismatch: {name}"
+                    )
+                row[column] = parsed
+            if row.get("epoch") != schema["epoch"]:
+                raise ValueError(
+                    f"G10 raw-evidence epoch partition mismatch: {name}"
+                )
+            yield row
+
+
+def _unique(
+    rows: Iterable[dict[str, int | str]],
+    columns: tuple[str, ...],
+    label: str,
+) -> dict[tuple[int | str, ...], dict[str, int | str]]:
+    result: dict[tuple[int | str, ...], dict[str, int | str]] = {}
+    for row in rows:
+        key = tuple(row[column] for column in columns)
+        if key in result:
+            raise ValueError(f"duplicate G10 raw-evidence {label}")
+        result[key] = row
+    return result
+
+
+def _clock_key(row: dict[str, int | str], cycle: str) -> tuple[int, int]:
+    return int(row["time_fs"]), int(row[cycle])
+
+
+def _validate_warmup(
+    rows: list[dict[str, int | str]],
+    backend: dict[str, Any],
+    first_active: dict[str, int],
+    periods: dict[str, int],
+) -> tuple[
+    dict[str, tuple[int, int]],
+    dict[str, set[tuple[int, int]]],
+    dict[str, int],
+]:
+    event_rows: dict[str, list[dict[str, int | str]]] = {}
+    clock_state: dict[str, tuple[int, int]] = {}
+    clock_keys = {domain: set() for domain in DOMAINS}
+    clock_phases = {domain: {} for domain in DOMAINS}
+    lifecycle_keys = {domain: set() for domain in DOMAINS}
+    for row in rows:
+        event = str(row["event"])
+        event_rows.setdefault(event, []).append(row)
+        if event.startswith("clock_"):
+            domain = event.removeprefix("clock_")
+            index = int(row["domain_cycle"])
+            time_fs = int(row["time_fs"])
+            previous = clock_state.get(domain)
+            if (
+                (
+                    previous is None
+                    and (index != 0 or time_fs != first_active[domain])
+                )
+                or (
+                    previous is not None
+                    and (
+                        index != previous[0] + 1
+                        or time_fs - previous[1] != periods[domain]
+                    )
+                )
+                or int(row["run_phase"]) not in (1, 2, 3)
+            ):
+                raise ValueError("G10 warmup clock sequence mismatch")
+            clock_state[domain] = (index, time_fs)
+            clock_keys[domain].add((time_fs, index))
+            clock_phases[domain][(time_fs, index)] = int(row["run_phase"])
+    if set(clock_state) != set(DOMAINS):
+        raise ValueError("G10 warmup clock domain coverage mismatch")
+    exact_counts = {
+        "request_accept": 1,
+        "burst_command": 1,
+        "terminal": 1,
+    }
+    for event, count in exact_counts.items():
+        if len(event_rows.get(event, [])) != count:
+            raise ValueError(f"G10 warmup {event} count mismatch")
+    for event in ("dram_issue", "dram_schedule", "dram_callback"):
+        if not event_rows.get(event):
+            raise ValueError(f"G10 warmup {event} is absent")
+    def native_identity(
+        row: dict[str, int | str],
+    ) -> tuple[int | str, ...]:
+        return (
+            row["request_id"],
+            row["internal_burst_index"],
+            row["native_index"],
+            row["address_bytes"],
+            row["length_bytes"],
+            row["channel"],
+        )
+
+    native_counters = [
+        Counter(native_identity(row) for row in event_rows[event])
+        for event in ("dram_issue", "dram_schedule", "dram_callback")
+    ]
+    native_order: dict[tuple[int | str, ...], list[str]] = {}
+    for row in rows:
+        event = str(row["event"])
+        if event in ("dram_issue", "dram_schedule", "dram_callback"):
+            native_order.setdefault(native_identity(row), []).append(event)
+    if (
+        native_counters[0] != native_counters[1]
+        or native_counters[0] != native_counters[2]
+        or any(
+            count != 1
+            for counter in native_counters
+            for count in counter.values()
+        )
+        or any(
+            order != ["dram_issue", "dram_schedule", "dram_callback"]
+            for order in native_order.values()
+        )
+    ):
+        raise ValueError("G10 warmup native lifecycle mismatch")
+    request = event_rows["request_accept"][0]
+    terminal = event_rows["terminal"][0]
+    if (
+        terminal["request_id"] != request["request_id"]
+        or terminal["sequence_id"] != request["sequence_id"]
+        or terminal["transport_ordinal"] != request["transport_ordinal"]
+        or terminal["address_bytes"] != request["address_bytes"]
+        or terminal["length_bytes"] != request["length_bytes"]
+        or terminal["data_tag"] != request["data_tag"]
+        or int(terminal["channel"]) >= backend["channels"]
+    ):
+        raise ValueError("G10 warmup request/terminal semantics mismatch")
+    domain_for = {
+        "request_accept": "main",
+        "terminal": "main",
+        "burst_command": (
+            "main" if backend["topology"] == "direct" else "memory"
+        ),
+        "dram_issue": "dram",
+        "dram_schedule": "dram",
+        "dram_callback": "dram",
+    }
+    for event, domain in domain_for.items():
+        for row in event_rows[event]:
+            key = _clock_key(row, "domain_cycle")
+            lifecycle_keys[domain].add(key)
+            if event == "request_accept":
+                expected_event_phase, expected_clock_phase = 1, 2
+            elif event == "terminal":
+                expected_event_phase, expected_clock_phase = 2, 3
+            else:
+                expected_event_phase = expected_clock_phase = 2
+            if (
+                row["run_phase"] != expected_event_phase
+                or clock_phases[domain].get(key) != expected_clock_phase
+            ):
+                raise ValueError("G10 warmup lifecycle phase mismatch")
+    if any(
+        not lifecycle_keys[domain].issubset(clock_keys[domain])
+        for domain in DOMAINS
+    ):
+        raise ValueError("G10 warmup lifecycle lacks its canonical clock edge")
+    return clock_state, {domain: set() for domain in DOMAINS}, {
+        event: len(event_rows.get(event, []))
+        for event in (
+            "request_accept",
+            "burst_command",
+            "dram_issue",
+            "dram_schedule",
+            "dram_callback",
+            "terminal",
+        )
+    }
+
+
+def _validate_request_lifecycle(
+    demand_rows: list[dict[str, int | str]],
+    response_rows: list[dict[str, int | str]],
+    consumer_rows: list[dict[str, int | str]],
+    backend: dict[str, Any],
+) -> tuple[
+    dict[int, dict[str, int | str]],
+    dict[int, dict[str, int | str]],
+    dict[str, set[tuple[int, int]]],
+]:
+    demand_index = {
+        int(key[0]): row
+        for key, row in _unique(
+            demand_rows, ("request_id",), "demand request"
+        ).items()
+    }
+    response_index = {
+        int(key[0]): row
+        for key, row in _unique(
+            response_rows, ("request_id",), "response request"
+        ).items()
+    }
+    consumer_index = {
+        int(key[0]): row
+        for key, row in _unique(
+            consumer_rows, ("request_id",), "consumer request"
+        ).items()
+    }
+    expected = set(range(backend["measured_requests"]))
+    if (
+        set(demand_index) != expected
+        or set(response_index) != expected
+        or set(consumer_index) != expected
+        or {int(row["transport_ordinal"]) for row in demand_rows} != expected
+        or sum(int(row["length_bytes"]) for row in demand_rows)
+        != backend["measured_payload_bytes"]
+    ):
+        raise ValueError("G10 measured request conservation mismatch")
+    clock_keys = {domain: set() for domain in DOMAINS}
+    for request_id in expected:
+        demand = demand_index[request_id]
+        response = response_index[request_id]
+        consumer = consumer_index[request_id]
+        if (
+            demand["traffic_class"] != 0
+            or demand["operation"] not in (0, 1)
+            or int(demand["length_bytes"]) <= 0
+            or int(demand["burst_count"]) <= 0
+            or int(demand["burst_index"]) >= int(demand["burst_count"])
+            or response["transport_ordinal"] != demand["transport_ordinal"]
+            or response["sequence_id"] != demand["sequence_id"]
+            or response["address_bytes"] != demand["address_bytes"]
+            or response["length_bytes"] != demand["length_bytes"]
+            or response["data_tag"] != demand["expected_data_tag"]
+            or response["status"] != 0
+            or response["flags"] != demand["flags"]
+            or response["error_code"] != 0
+            or int(response["channel_id"]) >= backend["channels"]
+            or consumer["transport_ordinal"] != demand["transport_ordinal"]
+            or consumer["payload_bytes"] != demand["length_bytes"]
+            or consumer["data_tag"] != demand["expected_data_tag"]
+            or _clock_key(response, "main_cycle")
+            != _clock_key(consumer, "main_cycle")
+        ):
+            raise ValueError("G10 measured request semantics mismatch")
+        clock_keys["main"].add(_clock_key(demand, "main_cycle"))
+        clock_keys["main"].add(_clock_key(response, "main_cycle"))
+    return demand_index, response_index, clock_keys
+
+
+def _validate_bursts(
+    rows: list[dict[str, int | str]],
+    demands: dict[int, dict[str, int | str]],
+    backend: dict[str, Any],
+) -> tuple[
+    dict[tuple[int, int, int], dict[str, int | str]],
+    dict[str, set[tuple[int, int]]],
+]:
+    bursts = {
+        (int(key[0]), int(key[1]), int(key[2])): row
+        for key, row in _unique(
+            rows,
+            ("traffic_class", "request_id", "internal_burst_index"),
+            "burst identity",
+        ).items()
+    }
+    demand_bursts: dict[int, list[dict[str, int | str]]] = {}
+    domain = "main" if backend["topology"] == "direct" else "memory"
+    clock_keys = {item: set() for item in DOMAINS}
+    for (traffic_class, request_id, burst_index), row in bursts.items():
+        if (
+            traffic_class not in (0, 1)
+            or row["operation"] not in (0, 1)
+            or int(row["channel"]) >= backend["channels"]
+            or int(row["length_bytes"]) <= 0
+            or int(row["length_bytes"]) > 128
+        ):
+            raise ValueError("invalid G10 burst evidence")
+        if traffic_class == 0:
+            demand = demands.get(request_id)
+            if demand is None:
+                raise ValueError("orphan G10 demand burst")
+            expected_count = (int(demand["length_bytes"]) + 127) // 128
+            if (
+                row["sequence_id"] != demand["sequence_id"]
+                or row["operation"] != demand["operation"]
+                or row["internal_burst_count"] != expected_count
+                or row["address_bytes"]
+                != int(demand["address_bytes"]) + 128 * burst_index
+                or row["length_bytes"]
+                != min(
+                    128,
+                    int(demand["length_bytes"]) - 128 * burst_index,
+                )
+            ):
+                raise ValueError("G10 demand burst semantics mismatch")
+            demand_bursts.setdefault(request_id, []).append(row)
+        elif request_id < (1 << 31) or request_id in demands:
+            raise ValueError("invalid G10 prefetch burst identity")
+        clock_keys[domain].add(_clock_key(row, "domain_cycle"))
+    if (
+        backend["topology"] == "direct"
+        and set(demand_bursts) != set(demands)
+    ):
+        raise ValueError("G10 direct demand burst coverage mismatch")
+    for request_id, group in demand_bursts.items():
+        count = int(group[0]["internal_burst_count"])
+        if {int(row["internal_burst_index"]) for row in group} != set(
+            range(count)
+        ):
+            raise ValueError(
+                f"G10 demand burst index coverage mismatch: {request_id}"
+            )
+    return bursts, clock_keys
+
+
+def _validate_native_lifecycle(
+    mapping_rows: list[dict[str, int | str]],
+    dram_rows: list[dict[str, int | str]],
+    bursts: dict[tuple[int, int, int], dict[str, int | str]],
+    backend: dict[str, Any],
+) -> tuple[
+    dict[str, set[tuple[int, int]]],
+    dict[tuple[int, int, int], int],
+]:
+    mappings = {
+        (int(key[0]), int(key[1]), int(key[2]), int(key[3])): row
+        for key, row in _unique(
+            mapping_rows,
+            (
+                "traffic_class",
+                "request_id",
+                "internal_burst_index",
+                "native_index",
+            ),
+            "mapping identity",
+        ).items()
+    }
+    groups: dict[tuple[int, int, int], list[dict[str, int | str]]] = {}
+    demand_coordinates: set[tuple[int, int, int, int, int]] = set()
+    for key, row in mappings.items():
+        traffic_class, request_id, burst_index, native_index = key
+        burst = bursts.get((traffic_class, request_id, burst_index))
+        if (
+            burst is None
+            or int(row["native_count"]) <= 0
+            or row["logical_line_address_bytes"]
+            != int(burst["address_bytes"]) + 64 * native_index
+            or row["channel"] != burst["channel"]
+            or row["rank"] != burst["rank"]
+            or row["bank"] != burst["bank"]
+            or row["row"] != burst["row"]
+            or int(row["channel"]) >= backend["channels"]
+        ):
+            raise ValueError("orphan or inconsistent G10 native mapping")
+        group_key = (traffic_class, request_id, burst_index)
+        groups.setdefault(group_key, []).append(row)
+        coordinate = (
+            int(row["channel"]),
+            int(row["rank"]),
+            int(row["bank"]),
+            int(row["row"]),
+            int(row["native_column"]),
+        )
+        if traffic_class == 0:
+            if coordinate in demand_coordinates:
+                raise ValueError("colliding G10 demand native mapping")
+            demand_coordinates.add(coordinate)
+        if native_index >= int(row["native_count"]):
+            raise ValueError("G10 native mapping index exceeds count")
+    for key, group in groups.items():
+        counts = {int(row["native_count"]) for row in group}
+        if len(counts) != 1 or {
+            int(row["native_index"]) for row in group
+        } != set(range(next(iter(counts)))):
+            raise ValueError(f"G10 native mapping count mismatch: {key}")
+    if set(groups) != set(bursts):
+        raise ValueError("G10 native mapping burst coverage mismatch")
+
+    native_events: dict[int, list[dict[str, int | str]]] = {}
+    previous_cycle = -1
+    clock_keys = {domain: set() for domain in DOMAINS}
+    for row in dram_rows:
+        cycle = int(row["dram_cycle"])
+        if cycle < previous_cycle:
+            raise ValueError("G10 DRAM lifecycle cycles are not monotonic")
+        previous_cycle = cycle
+        native_events.setdefault(
+            int(row["native_transaction_id"]), []
+        ).append(row)
+        clock_keys["dram"].add(_clock_key(row, "dram_cycle"))
+    if len(native_events) != len(mappings):
+        raise ValueError("G10 native lifecycle cardinality mismatch")
+    schedule_count = 0
+    conflict_count = 0
+    used_mappings: set[tuple[int, int, int, int]] = set()
+    burst_completion: dict[tuple[int, int, int], int] = {}
+    for rows in native_events.values():
+        if [row["event"] for row in rows] != [
+            "issue",
+            "schedule",
+            "callback",
+        ]:
+            raise ValueError("G10 native lifecycle order mismatch")
+        issue, schedule, callback = rows
+        identity = (
+            int(issue["traffic_class"]),
+            int(issue["request_id"]),
+            int(issue["internal_burst_index"]),
+            int(issue["native_index"]),
+        )
+        mapping = mappings.get(identity)
+        invariant_columns = (
+            "epoch",
+            "request_id",
+            "internal_burst_index",
+            "native_index",
+            "traffic_class",
+            "dram_address_bytes",
+            "channel",
+        )
+        if (
+            mapping is None
+            or any(
+                row[column] != issue[column]
+                for row in (schedule, callback)
+                for column in invariant_columns
+            )
+            or issue["dram_address_bytes"] != mapping["dram_address_bytes"]
+            or issue["channel"] != mapping["channel"]
+            or schedule["rank"] != mapping["rank"]
+            or schedule["bankgroup"] != 0
+            or schedule["bank"] != mapping["bank"]
+            or schedule["target_row"] != mapping["row"]
+            or any(
+                row[column] != -1
+                for row in (issue, callback)
+                for column in (
+                    "rank",
+                    "bankgroup",
+                    "bank",
+                    "target_row",
+                    "open_row",
+                )
+            )
+            or issue["open_valid"] != 0
+            or issue["first_conflict"] != 0
+            or callback["open_valid"] != 0
+            or callback["first_conflict"] != 0
+            or int(schedule["channel"]) >= backend["channels"]
+            or min(
+                int(schedule["rank"]),
+                int(schedule["bankgroup"]),
+                int(schedule["bank"]),
+                int(schedule["target_row"]),
+            )
+            < 0
+            or schedule["open_valid"] not in (0, 1)
+            or schedule["first_conflict"] not in (0, 1)
+            or (
+                schedule["open_valid"] == 0
+                and schedule["open_row"] != -1
+            )
+            or (
+                schedule["open_valid"] == 1
+                and int(schedule["open_row"]) < 0
+            )
+            or bool(schedule["first_conflict"])
+            != (
+                bool(schedule["open_valid"])
+                and schedule["open_row"] != schedule["target_row"]
+            )
+        ):
+            raise ValueError("G10 native lifecycle semantics mismatch")
+        used_mappings.add(identity)
+        burst_key = identity[:3]
+        burst_completion[burst_key] = max(
+            burst_completion.get(burst_key, 0),
+            int(callback["time_fs"]),
+        )
+        schedule_count += 1
+        conflict_count += int(schedule["first_conflict"])
+    if (
+        used_mappings != set(mappings)
+        or schedule_count != backend["scheduler_measured_transactions"]
+        or conflict_count != backend["measured_bank_conflicts"]
+    ):
+        raise ValueError("G10 scheduler summary differs from raw evidence")
+    if set(burst_completion) != set(groups):
+        raise ValueError("G10 native completion burst coverage mismatch")
+    return clock_keys, burst_completion
+
+
+def _validate_linked_hit_coverage(
+    demands: dict[int, dict[str, int | str]],
+    responses: dict[int, dict[str, int | str]],
+    bursts: dict[tuple[int, int, int], dict[str, int | str]],
+    burst_completion: dict[tuple[int, int, int], int],
+    topology: str,
+) -> None:
+    if topology == "direct":
+        return
+    prefetches: dict[
+        tuple[int, int, int], list[tuple[dict[str, int | str], int]]
+    ] = {}
+    for key, burst in bursts.items():
+        if key[0] != 1:
+            continue
+        completion_time = burst_completion.get(key)
+        if completion_time is None:
+            raise ValueError("G10 prefetch burst lacks native completion")
+        range_key = (
+            int(burst["address_bytes"]),
+            int(burst["length_bytes"]),
+            int(burst["operation"]),
+        )
+        prefetches.setdefault(range_key, []).append(
+            (burst, completion_time)
+        )
+    for request_id, demand in demands.items():
+        count = (int(demand["length_bytes"]) + 127) // 128
+        for burst_index in range(count):
+            if (0, request_id, burst_index) in bursts:
+                continue
+            length = min(
+                128,
+                int(demand["length_bytes"]) - 128 * burst_index,
+            )
+            range_key = (
+                int(demand["address_bytes"]) + 128 * burst_index,
+                length,
+                int(demand["operation"]),
+            )
+            if not any(
+                int(prefetch["time_fs"]) <= int(demand["time_fs"])
+                and completion_time
+                <= int(responses[request_id]["time_fs"])
+                for prefetch, completion_time in prefetches.get(
+                    range_key, []
+                )
+            ):
+                raise ValueError(
+                    "G10 linked demand omission lacks completed "
+                    "prefetch coverage"
+                )
+
+
+def _validate_occupancy(
+    rows: Iterable[dict[str, int | str]],
+) -> tuple[
+    dict[str, set[tuple[int, int]]],
+    dict[str, dict[tuple[int, int], int]],
+    int,
+]:
+    clock_keys = {domain: set() for domain in DOMAINS}
+    phases = {domain: {} for domain in DOMAINS}
+    seen: set[tuple[str, int]] = set()
+    count = 0
+    for row in rows:
+        identity = str(row["domain"]), int(row["edge_index"])
+        if (
+            identity in seen
+            or row["run_phase"] not in (4, 5, 6, 7)
+            or row["credits_balanced"] not in (0, 1)
+            or row["transport_empty"] not in (0, 1)
+        ):
+            raise ValueError("G10 occupancy sample mismatch")
+        seen.add(identity)
+        key = _clock_key(row, "edge_index")
+        clock_keys[identity[0]].add(key)
+        phases[identity[0]][key] = int(row["run_phase"])
+        count += 1
+    if count == 0:
+        raise ValueError("G10 occupancy evidence is empty")
+    return clock_keys, phases, count
+
+
+def _merge_clock_keys(
+    target: dict[str, set[tuple[int, int]]],
+    source: dict[str, set[tuple[int, int]]],
+) -> None:
+    for domain in DOMAINS:
+        target[domain].update(source[domain])
+
+
+def _validate_clocks(
+    rows: Iterable[dict[str, int | str]],
+    warmup_state: dict[str, tuple[int, int]],
+    required: dict[str, set[tuple[int, int]]],
+    required_phases: dict[str, dict[tuple[int, int], int]],
+    periods: dict[str, int],
+) -> tuple[dict[str, int], dict[str, tuple[int, int]]]:
+    state = dict(warmup_state)
+    counts = {domain: 0 for domain in DOMAINS}
+    for row in rows:
+        domain = str(row["domain"])
+        index = int(row["edge_index"])
+        time_fs = int(row["time_fs"])
+        previous = state[domain]
+        if (
+            index != previous[0] + 1
+            or time_fs - previous[1] != periods[domain]
+            or row["run_phase"] not in (4, 5, 6, 7)
+        ):
+            raise ValueError("G10 measured clock sequence mismatch")
+        key = (time_fs, index)
+        if (
+            key in required_phases[domain]
+            and row["run_phase"] != required_phases[domain][key]
+        ):
+            raise ValueError("G10 occupancy/clock phase mismatch")
+        state[domain] = (index, time_fs)
+        required[domain].discard(key)
+        counts[domain] += 1
+    if any(required[domain] for domain in DOMAINS):
+        missing = {
+            domain: len(required[domain])
+            for domain in DOMAINS
+            if required[domain]
+        }
+        raise ValueError(
+            "G10 lifecycle event lacks its canonical clock edge: "
+            f"{missing}"
+        )
+    if any(count == 0 for count in counts.values()):
+        raise ValueError("G10 measured clock domain is empty")
+    return counts, state
+
+
+def _reset_schedule(
+    backend: dict[str, Any],
+) -> tuple[dict[str, int], dict[str, int], dict[str, int]]:
+    periods = {
+        "main": backend["main_period_fs"],
+        "link": backend["link_period_fs"],
+        "memory": backend["memory_period_fs"],
+        "dram": backend["dram_period_fs"],
+    }
+    phases = {
+        "main": backend["main_phase_fs"],
+        "link": backend["link_phase_fs"],
+        "memory": backend["memory_phase_fs"],
+        "dram": backend["dram_phase_fs"],
+    }
+    reset_release = max(
+        phases[domain] + 3 * periods[domain]
+        for domain in ("main", "link", "memory")
+    )
+    baselines: dict[str, int] = {}
+    first_active: dict[str, int] = {}
+    for domain in DOMAINS:
+        if reset_release < phases[domain]:
+            count = 0
+        else:
+            count = (
+                (reset_release - phases[domain]) // periods[domain] + 1
+            )
+        baselines[domain] = count
+        first_active[domain] = phases[domain] + count * periods[domain]
+    return baselines, first_active, periods
+
+
+def _validate_clock_aggregates(
+    backend: dict[str, Any],
+    baselines: dict[str, int],
+    warmup_state: dict[str, tuple[int, int]],
+    final_state: dict[str, tuple[int, int]],
+) -> None:
+    summary_keys = {
+        "main": "main_cycles",
+        "link": "link_cycles",
+        "memory": "memory_cycles",
+        "dram": "final_dram_cycle",
+    }
+    if any(
+        backend[summary_keys[domain]]
+        != baselines[domain] + final_state[domain][0] + 1
+        for domain in DOMAINS
+    ):
+        raise ValueError("G10 final clock aggregate differs from raw evidence")
+    if (
+        backend["warmup_boundary_dram_cycle"]
+        != baselines["dram"] + warmup_state["dram"][0] + 1
+    ):
+        raise ValueError(
+            "G10 warmup boundary aggregate differs from raw evidence"
+        )
+
+
+def validate_raw_evidence(
+    project_root: Path,
+    evidence_root: Path,
+) -> dict[str, Any]:
+    """Validate one G10 foundation run without trusting aggregate counters."""
+
+    registry = _load_registry(project_root)
+    backend = _load_backend(evidence_root)
+    unsigned = re.compile(registry["integer_lexeme"])
+    signed = re.compile(registry["signed_integer_lexeme"])
+    schemas = registry["ledgers"]
+    baselines, first_active, periods = _reset_schedule(backend)
+
+    def read(name: str) -> Iterator[dict[str, int | str]]:
+        return _rows(
+            evidence_root,
+            name,
+            schemas[name],
+            unsigned,
+            signed,
+        )
+
+    warmup_rows = list(read("warmup_events.csv"))
+    demand_rows = list(read("demand_ledger.csv"))
+    burst_rows = list(read("burst_events.csv"))
+    mapping_rows = list(read("mapping_events.csv"))
+    dram_rows = list(read("dram_events.csv"))
+    response_rows = list(read("response_events.csv"))
+    consumer_rows = list(read("consumer_events.csv"))
+
+    warmup_state, required, warmup_counts = _validate_warmup(
+        warmup_rows, backend, first_active, periods
+    )
+    demands, responses, lifecycle_keys = _validate_request_lifecycle(
+        demand_rows, response_rows, consumer_rows, backend
+    )
+    _merge_clock_keys(required, lifecycle_keys)
+    bursts, burst_keys = _validate_bursts(burst_rows, demands, backend)
+    _merge_clock_keys(required, burst_keys)
+    native_keys, burst_completion = _validate_native_lifecycle(
+        mapping_rows, dram_rows, bursts, backend
+    )
+    _merge_clock_keys(required, native_keys)
+    _validate_linked_hit_coverage(
+        demands,
+        responses,
+        bursts,
+        burst_completion,
+        backend["topology"],
+    )
+    occupancy_keys, occupancy_phases, occupancy_count = _validate_occupancy(
+        read("occupancy_events.csv")
+    )
+    _merge_clock_keys(required, occupancy_keys)
+    clock_counts, final_clock_state = _validate_clocks(
+        read("clock_events.csv"),
+        warmup_state,
+        required,
+        occupancy_phases,
+        periods,
+    )
+    _validate_clock_aggregates(
+        backend, baselines, warmup_state, final_clock_state
+    )
+    if (
+        warmup_counts["request_accept"] != backend["warmup_requests"]
+        or warmup_counts["dram_schedule"]
+        != backend["scheduler_warmup_transactions"]
+    ):
+        raise ValueError("G10 warmup summary differs from raw evidence")
+    return {
+        "schema_version": "varp.g10.raw-evidence-validation.v1",
+        "topology": backend["topology"],
+        "channels": backend["channels"],
+        "measured_requests": len(demand_rows),
+        "measured_bursts": len(burst_rows),
+        "measured_native_transactions": len(mapping_rows),
+        "measured_dram_events": len(dram_rows),
+        "occupancy_samples": occupancy_count,
+        "measured_clock_edges": clock_counts,
+        "warmup_event_counts": warmup_counts,
+        "valid": True,
+    }

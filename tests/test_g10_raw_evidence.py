@@ -1,0 +1,513 @@
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+
+from varp.g10_raw_evidence import (
+    REGISTRY,
+    validate_raw_evidence,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class RawEvidenceFixture:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        registry = json.loads((ROOT / REGISTRY).read_text(encoding="utf-8"))
+        self.schemas = registry["ledgers"]
+        backend = {
+            "status": "succeeded_component",
+            "topology": "direct",
+            "channels": 1,
+            "profile_rate_mtps": 1600,
+            "config_sha256": "1" * 64,
+            "normalized_profile_sha256": "1" * 64,
+            "main_period_fs": 1,
+            "main_phase_fs": 0,
+            "link_period_fs": 1,
+            "link_phase_fs": 0,
+            "memory_period_fs": 1,
+            "memory_phase_fs": 0,
+            "dram_period_fs": 1,
+            "dram_phase_fs": 0,
+            "workload": "attention",
+            "seed": 7,
+            "warmup_requests": 1,
+            "measured_requests": 1,
+            "measured_payload_bytes": 128,
+            "scheduler_warmup_transactions": 2,
+            "scheduler_measured_transactions": 2,
+            "measured_bank_conflicts": 0,
+            "scheduler_trace_validated": True,
+            "warmup_boundary_dram_cycle": 8,
+            "final_dram_cycle": 12,
+            "main_cycles": 12,
+            "link_cycles": 12,
+            "memory_cycles": 12,
+        }
+        self.write_backend(backend)
+        warmup_rows: list[list[object]] = []
+        for edge_index, time_fs in enumerate(range(4, 8)):
+            phase = 3 if edge_index == 3 else 2
+            for domain in ("main", "link", "memory", "dram"):
+                warmup_rows.append(
+                    [
+                        f"clock_{domain}",
+                        time_fs,
+                        edge_index,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        phase,
+                    ]
+                )
+        warmup_rows.extend(
+            [
+                [
+                    "request_accept",
+                    4,
+                    0,
+                    0,
+                    2147483647,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    0,
+                    128,
+                    0,
+                    99,
+                    1,
+                ],
+                [
+                    "burst_command",
+                    4,
+                    0,
+                    0,
+                    2147483647,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    0,
+                    128,
+                    0,
+                    0,
+                    2,
+                ],
+                [
+                    "dram_issue",
+                    4,
+                    0,
+                    0,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    64,
+                    0,
+                    0,
+                    2,
+                ],
+                [
+                    "dram_schedule",
+                    4,
+                    0,
+                    0,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    64,
+                    0,
+                    0,
+                    2,
+                ],
+                [
+                    "dram_issue",
+                    5,
+                    1,
+                    0,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    1,
+                    64,
+                    64,
+                    0,
+                    0,
+                    2,
+                ],
+                [
+                    "dram_schedule",
+                    5,
+                    1,
+                    0,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    1,
+                    64,
+                    64,
+                    0,
+                    0,
+                    2,
+                ],
+                [
+                    "dram_callback",
+                    6,
+                    2,
+                    0,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    64,
+                    0,
+                    0,
+                    2,
+                ],
+                [
+                    "dram_callback",
+                    6,
+                    2,
+                    0,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    1,
+                    64,
+                    64,
+                    0,
+                    0,
+                    2,
+                ],
+                [
+                    "terminal",
+                    7,
+                    3,
+                    0,
+                    2147483647,
+                    2147483647,
+                    0,
+                    0,
+                    0,
+                    0,
+                    128,
+                    0,
+                    99,
+                    2,
+                ],
+            ]
+        )
+        self.write(
+            "warmup_events.csv",
+            warmup_rows,
+        )
+        self.write(
+            "demand_ledger.csv",
+            [[8, 4, 1, 0, 0, 0, 0, 128, 0, 0, 0, 1, 0, 0, 0, 77]],
+        )
+        self.write(
+            "burst_events.csv",
+            [[8, 4, 1, 0, 0, 0, 1, 0, 128, 0, 0, 0, 0, 0, 0, 0]],
+        )
+        self.write(
+            "mapping_events.csv",
+            [
+                [8, 4, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+                [9, 5, 1, 0, 0, 1, 2, 0, 64, 64, 0, 0, 0, 0, 1],
+            ],
+        )
+        self.write(
+            "dram_events.csv",
+            [
+                ["issue", 8, 4, 1, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, -1, 0],
+                ["schedule", 8, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0],
+                ["issue", 9, 5, 1, 1, 0, 0, 1, 0, 64, 0, -1, -1, -1, -1, 0, -1, 0],
+                ["schedule", 9, 5, 1, 1, 0, 0, 1, 0, 64, 0, 0, 0, 0, 0, 0, -1, 0],
+                ["callback", 10, 6, 1, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, -1, 0],
+                ["callback", 10, 6, 1, 1, 0, 0, 1, 0, 64, 0, -1, -1, -1, -1, 0, -1, 0],
+            ],
+        )
+        self.write(
+            "response_events.csv",
+            [[11, 7, 1, 0, 0, 0, 0, 128, 77, 0, 0, 0, 0]],
+        )
+        self.write(
+            "consumer_events.csv",
+            [[11, 7, 1, 0, 0, 128, 77]],
+        )
+        clock_rows: list[list[object]] = []
+        for edge_index, time_fs in enumerate(range(8, 12), 4):
+            phase = 4 if edge_index < 7 else 6
+            for domain in ("main", "link", "memory", "dram"):
+                clock_rows.append(
+                    [time_fs, domain, edge_index, 1, phase]
+                )
+        self.write(
+            "clock_events.csv",
+            clock_rows,
+        )
+        self.write(
+            "occupancy_events.csv",
+            [
+                [8, "main", 4, 1, 4, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0],
+                [8, "memory", 4, 1, 4, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0],
+            ],
+        )
+
+    def write_backend(self, backend: dict[str, object]) -> None:
+        (self.root / "backend.json").write_text(
+            json.dumps(backend, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+
+    def write(self, name: str, rows: list[list[object]]) -> None:
+        with (self.root / name).open(
+            "w", encoding="utf-8", newline=""
+        ) as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(self.schemas[name]["columns"])
+            writer.writerows(rows)
+
+    def read(self, name: str) -> list[list[str]]:
+        with (self.root / name).open(
+            "r", encoding="utf-8", newline=""
+        ) as stream:
+            return list(csv.reader(stream))
+
+    def rewrite(self, name: str, rows: list[list[str]]) -> None:
+        with (self.root / name).open(
+            "w", encoding="utf-8", newline=""
+        ) as stream:
+            csv.writer(stream, lineterminator="\n").writerows(rows)
+
+
+class G10RawEvidenceTests(unittest.TestCase):
+    def fixture(self) -> tuple[tempfile.TemporaryDirectory[str], RawEvidenceFixture]:
+        temporary = tempfile.TemporaryDirectory()
+        return temporary, RawEvidenceFixture(Path(temporary.name))
+
+    def test_closed_fixture_reconstructs_lifecycle(self) -> None:
+        temporary, _fixture = self.fixture()
+        self.addCleanup(temporary.cleanup)
+        report = validate_raw_evidence(ROOT, Path(temporary.name))
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["measured_requests"], 1)
+        self.assertEqual(report["measured_native_transactions"], 2)
+        self.assertEqual(report["measured_dram_events"], 6)
+        self.assertEqual(
+            report["measured_clock_edges"],
+            {"main": 4, "link": 4, "memory": 4, "dram": 4},
+        )
+
+    def test_registry_digest_is_pinned(self) -> None:
+        temporary, _fixture = self.fixture()
+        self.addCleanup(temporary.cleanup)
+        project = Path(temporary.name) / "project"
+        (project / REGISTRY.parent).mkdir(parents=True)
+        shutil.copy2(ROOT / REGISTRY, project / REGISTRY)
+        with (project / REGISTRY).open("a", encoding="utf-8") as stream:
+            stream.write(" ")
+        with self.assertRaisesRegex(ValueError, "registry digest"):
+            validate_raw_evidence(project, Path(temporary.name))
+
+    def test_schema_and_partition_mutations_fail(self) -> None:
+        mutations = (
+            ("header", "header mismatch"),
+            ("epoch", "epoch partition"),
+            ("integer", "integer lexeme"),
+            ("signed_negative_zero", "integer lexeme"),
+        )
+        for mutation, message in mutations:
+            with self.subTest(mutation=mutation):
+                temporary, fixture = self.fixture()
+                self.addCleanup(temporary.cleanup)
+                rows = fixture.read("demand_ledger.csv")
+                if mutation == "header":
+                    rows[0][0] = "different"
+                elif mutation == "epoch":
+                    rows[1][2] = "0"
+                elif mutation == "integer":
+                    rows[1][0] = "030"
+                if mutation == "signed_negative_zero":
+                    rows = fixture.read("dram_events.csv")
+                    rows[1][11] = "-0"
+                    fixture.rewrite("dram_events.csv", rows)
+                else:
+                    fixture.rewrite("demand_ledger.csv", rows)
+                with self.assertRaisesRegex(ValueError, message):
+                    validate_raw_evidence(ROOT, Path(temporary.name))
+
+    def test_lifecycle_mutations_fail(self) -> None:
+        mutations = (
+            ("orphan_mapping", "orphan or inconsistent"),
+            ("missing_callback", "cardinality|order"),
+            ("response_tag", "request semantics"),
+            ("clock_gap", "clock sequence"),
+            ("summary_count", "scheduler summary"),
+            ("duplicate_warmup", "warmup native lifecycle"),
+            ("clock_period", "clock sequence"),
+            ("summary_final", "final clock aggregate"),
+            ("boolean_summary", "backend integer"),
+            ("relabel_direct", "prefetch|direct demand"),
+            ("schedule_coordinate", "native lifecycle semantics"),
+            ("warmup_phase", "warmup lifecycle phase"),
+            ("occupancy_phase", "occupancy/clock phase"),
+            ("linked_uncovered_hit", "prefetch coverage"),
+        )
+        for mutation, message in mutations:
+            with self.subTest(mutation=mutation):
+                temporary, fixture = self.fixture()
+                self.addCleanup(temporary.cleanup)
+                if mutation == "orphan_mapping":
+                    rows = fixture.read("mapping_events.csv")
+                    rows[1][3] = "9"
+                    fixture.rewrite("mapping_events.csv", rows)
+                elif mutation == "missing_callback":
+                    rows = fixture.read("dram_events.csv")
+                    fixture.rewrite("dram_events.csv", rows[:-1])
+                elif mutation == "response_tag":
+                    rows = fixture.read("response_events.csv")
+                    rows[1][8] = "78"
+                    fixture.rewrite("response_events.csv", rows)
+                elif mutation == "clock_gap":
+                    rows = fixture.read("clock_events.csv")
+                    rows[1][2] = "3"
+                    fixture.rewrite("clock_events.csv", rows)
+                elif mutation == "duplicate_warmup":
+                    rows = fixture.read("warmup_events.csv")
+                    duplicate = next(
+                        row for row in rows[1:] if row[0] == "dram_issue"
+                    )
+                    rows.append(duplicate)
+                    fixture.rewrite("warmup_events.csv", rows)
+                elif mutation == "clock_period":
+                    rows = fixture.read("clock_events.csv")
+                    target = next(
+                        row
+                        for row in rows[1:]
+                        if row[1] == "main" and row[2] == "7"
+                    )
+                    target[0] = "12"
+                    fixture.rewrite("clock_events.csv", rows)
+                    for name in (
+                        "response_events.csv",
+                        "consumer_events.csv",
+                    ):
+                        joined = fixture.read(name)
+                        joined[1][0] = "12"
+                        fixture.rewrite(name, joined)
+                elif mutation in (
+                    "summary_count",
+                    "summary_final",
+                    "boolean_summary",
+                ):
+                    backend = json.loads(
+                        (Path(temporary.name) / "backend.json").read_text(
+                            encoding="utf-8"
+                        )
+                    )
+                    if mutation == "summary_count":
+                        backend["scheduler_measured_transactions"] = 3
+                    elif mutation == "summary_final":
+                        backend["main_cycles"] = 13
+                    else:
+                        backend["warmup_requests"] = True
+                    fixture.write_backend(backend)
+                elif mutation == "relabel_direct":
+                    rows = fixture.read("burst_events.csv")
+                    rows[1][10] = "1"
+                    fixture.rewrite("burst_events.csv", rows)
+                    rows = fixture.read("mapping_events.csv")
+                    for row in rows[1:]:
+                        row[7] = "1"
+                    fixture.rewrite("mapping_events.csv", rows)
+                    rows = fixture.read("dram_events.csv")
+                    for row in rows[1:]:
+                        row[8] = "1"
+                    fixture.rewrite("dram_events.csv", rows)
+                elif mutation == "schedule_coordinate":
+                    rows = fixture.read("dram_events.csv")
+                    schedule = next(
+                        row for row in rows[1:] if row[0] == "schedule"
+                    )
+                    schedule[13] = "1"
+                    fixture.rewrite("dram_events.csv", rows)
+                elif mutation == "warmup_phase":
+                    rows = fixture.read("warmup_events.csv")
+                    request = next(
+                        row
+                        for row in rows[1:]
+                        if row[0] == "request_accept"
+                    )
+                    request[13] = "3"
+                    fixture.rewrite("warmup_events.csv", rows)
+                elif mutation == "occupancy_phase":
+                    rows = fixture.read("occupancy_events.csv")
+                    rows[1][4] = "7"
+                    fixture.rewrite("occupancy_events.csv", rows)
+                elif mutation == "linked_uncovered_hit":
+                    backend = json.loads(
+                        (Path(temporary.name) / "backend.json").read_text(
+                            encoding="utf-8"
+                        )
+                    )
+                    backend["topology"] = "linked"
+                    fixture.write_backend(backend)
+                    rows = fixture.read("burst_events.csv")
+                    rows[1][3] = str(1 << 31)
+                    rows[1][4] = str(1 << 31)
+                    rows[1][7] = "128"
+                    rows[1][10] = "1"
+                    fixture.rewrite("burst_events.csv", rows)
+                    rows = fixture.read("mapping_events.csv")
+                    for index, row in enumerate(rows[1:]):
+                        row[3] = str(1 << 31)
+                        row[7] = "1"
+                        row[8] = str(128 + 64 * index)
+                        row[9] = str(128 + 64 * index)
+                    fixture.rewrite("mapping_events.csv", rows)
+                    rows = fixture.read("dram_events.csv")
+                    for row in rows[1:]:
+                        native_index = int(row[7])
+                        row[5] = str(1 << 31)
+                        row[8] = "1"
+                        row[9] = str(128 + 64 * native_index)
+                    fixture.rewrite("dram_events.csv", rows)
+                with self.assertRaisesRegex(ValueError, message):
+                    validate_raw_evidence(ROOT, Path(temporary.name))
+
+    def test_required_ledger_cannot_be_missing(self) -> None:
+        temporary, _fixture = self.fixture()
+        self.addCleanup(temporary.cleanup)
+        (Path(temporary.name) / "mapping_events.csv").unlink()
+        with self.assertRaisesRegex(ValueError, "missing"):
+            validate_raw_evidence(ROOT, Path(temporary.name))
+
+
+if __name__ == "__main__":
+    unittest.main()
