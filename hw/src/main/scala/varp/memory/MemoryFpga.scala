@@ -191,6 +191,8 @@ class ResponseReorder(
     val allocate = slave Stream (AllocatedRequest())
     val completion = slave Stream (DramCompletion())
     val response = master Stream (Bits(256 bits))
+    val responseIsPrefetch = out Bool ()
+    val responseRequestId = out UInt (32 bits)
     val occupancy = out UInt (occupancyWidth bits)
     val duplicateResponses = out UInt (32 bits)
     val invalidResponses = out UInt (32 bits)
@@ -356,6 +358,9 @@ class ResponseReorder(
       errorCodes(head)
     ).asBits
   io.response.payload(255 downto 248) := B(0, 8 bits)
+  io.responseIsPrefetch :=
+    requests(head)(243 downto 242).asUInt === 1
+  io.responseRequestId := requests(head)(31 downto 0).asUInt
 
   when(io.response.fire) {
     valid(head) := False
@@ -370,6 +375,64 @@ class ResponseReorder(
   io.tagMismatches := tagMismatchCount
 }
 
+case class MemoryFpgaPipelineIo(
+    geometry: Geometry,
+    queueDepth: Int,
+    reorderDepth: Int
+) extends Bundle {
+  private val channelWidth =
+    scala.math.max(1, log2Up(geometry.channels))
+  private val rankWidth = scala.math.max(1, log2Up(geometry.ranks))
+  private val bankWidth = scala.math.max(1, log2Up(geometry.banks))
+  private val rowWidth = scala.math.max(1, log2Up(geometry.rows))
+  private val columnWidth =
+    scala.math.max(1, log2Up(geometry.columns))
+  private val queueOccupancyWidth = log2Up(queueDepth + 1)
+  private val reorderOccupancyWidth = log2Up(reorderDepth + 1)
+
+  val runEpoch = in UInt (32 bits)
+  val prefetchDrain = in Bool ()
+  val prefetchDrainDone = out Bool ()
+  val request = slave Stream (Bits(256 bits))
+  val command = master Stream (
+    DramCommand(
+      channelWidth,
+      rankWidth,
+      bankWidth,
+      rowWidth,
+      columnWidth
+    )
+  )
+  val completion = slave Stream (DramCompletion())
+  val response = master Stream (Bits(256 bits))
+  val queueOccupancy = out UInt (queueOccupancyWidth bits)
+  val reorderOccupancy = out UInt (reorderOccupancyWidth bits)
+  val queuePeakOccupancy = out UInt (queueOccupancyWidth bits)
+  val acceptedRequests = out UInt (32 bits)
+  val acceptedPrefetches = out UInt (32 bits)
+  val prefetchIdsExhausted = out Bool ()
+  val issuedBursts = out UInt (32 bits)
+  val completedRequests = out UInt (32 bits)
+  val duplicateResponses = out UInt (32 bits)
+  val invalidResponses = out UInt (32 bits)
+  val tagMismatches = out UInt (32 bits)
+  val prefetchUseful = out UInt (32 bits)
+  val prefetchWasted = out UInt (32 bits)
+  val prefetchDeduplicated = out UInt (32 bits)
+  val prefetchNoSlot = out UInt (32 bits)
+  val prefetchIdExhausted = out UInt (32 bits)
+  val prefetchPeakTiles = out UInt (2 bits)
+  val prefetchErrors = out UInt (32 bits)
+}
+
+abstract class MemoryFpgaPipelineBase(
+    geometry: Geometry,
+    queueDepth: Int,
+    reorderDepth: Int
+) extends Component {
+  val io = MemoryFpgaPipelineIo(geometry, queueDepth, reorderDepth)
+}
+
 class MemoryFpgaPipeline(
     queueProvider: QueueProvider,
     mapperProvider: MapperProvider,
@@ -381,7 +444,7 @@ class MemoryFpgaPipeline(
     tileStrideBytes: BigInt = 128,
     addressLimit: BigInt = BigInt(1) << 64,
     prefetchIdStart: BigInt = 0
-) extends Component {
+) extends MemoryFpgaPipelineBase(geometry, queueDepth, reorderDepth) {
   require(
     burstBytes == geometry.burstBytes,
     "internal burst bytes must match mapper geometry burst bytes"
@@ -399,33 +462,6 @@ class MemoryFpgaPipeline(
     scala.math.max(1, log2Up(geometry.columns))
   private val queueOccupancyWidth = log2Up(queueDepth + 1)
   private val reorderOccupancyWidth = log2Up(reorderDepth + 1)
-
-  val io = new Bundle {
-    val runEpoch = in UInt (32 bits)
-    val request = slave Stream (Bits(256 bits))
-    val command = master Stream (
-      DramCommand(
-        channelWidth,
-        rankWidth,
-        bankWidth,
-        rowWidth,
-        columnWidth
-      )
-    )
-    val completion = slave Stream (DramCompletion())
-    val response = master Stream (Bits(256 bits))
-    val queueOccupancy = out UInt (queueOccupancyWidth bits)
-    val reorderOccupancy = out UInt (reorderOccupancyWidth bits)
-    val queuePeakOccupancy = out UInt (queueOccupancyWidth bits)
-    val acceptedRequests = out UInt (32 bits)
-    val acceptedPrefetches = out UInt (32 bits)
-    val prefetchIdsExhausted = out Bool ()
-    val issuedBursts = out UInt (32 bits)
-    val completedRequests = out UInt (32 bits)
-    val duplicateResponses = out UInt (32 bits)
-    val invalidResponses = out UInt (32 bits)
-    val tagMismatches = out UInt (32 bits)
-  }
 
   val cycle = Reg(UInt(32 bits)) init (0)
   cycle := cycle + 1
@@ -545,8 +581,7 @@ class MemoryFpgaPipeline(
   mapper.io.command.ready := io.command.ready
 
   reorder.io.completion << io.completion
-  val reorderedIsPrefetch =
-    reorder.io.response.payload(243 downto 242).asUInt === 1
+  val reorderedIsPrefetch = reorder.io.responseIsPrefetch
   io.response.valid :=
     reorder.io.response.valid && !reorderedIsPrefetch
   io.response.payload := reorder.io.response.payload
@@ -585,4 +620,12 @@ class MemoryFpgaPipeline(
   io.duplicateResponses := reorder.io.duplicateResponses
   io.invalidResponses := reorder.io.invalidResponses
   io.tagMismatches := reorder.io.tagMismatches
+  io.prefetchUseful := 0
+  io.prefetchWasted := 0
+  io.prefetchDeduplicated := 0
+  io.prefetchNoSlot := 0
+  io.prefetchIdExhausted := 0
+  io.prefetchPeakTiles := 0
+  io.prefetchErrors := 0
+  io.prefetchDrainDone := io.prefetchDrain
 }

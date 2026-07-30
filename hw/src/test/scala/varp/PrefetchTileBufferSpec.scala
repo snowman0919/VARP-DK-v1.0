@@ -15,6 +15,10 @@ object PrefetchTileBufferSpec {
       slot: Int = 0,
       generation: Long = 0,
       memoryEdge: Long = -1,
+      demandRequest: BigInt = 0,
+      epoch: Long = 0,
+      dataTag: BigInt = 0,
+      idExhausted: Boolean = false,
       externalDeduplicate: Boolean = false
   )
 
@@ -58,6 +62,10 @@ class PrefetchTileBufferSpec extends AnyFunSuite {
     dut.io.command.payload.slotId #= 0
     dut.io.command.payload.generation #= 0
     dut.io.command.payload.memoryEdge #= 0
+    dut.io.command.payload.demandRequest #= 0
+    dut.io.command.payload.epoch #= 0
+    dut.io.command.payload.dataTag #= 0
+    dut.io.command.payload.idExhausted #= false
     dut.io.command.payload.externalDeduplicate #= false
     dut.clockDomain.forkStimulus(period = 10)
     dut.clockDomain.waitSampling()
@@ -78,6 +86,10 @@ class PrefetchTileBufferSpec extends AnyFunSuite {
     dut.io.command.payload.memoryEdge #=
       (if (command.memoryEdge >= 0) command.memoryEdge
        else simTime() / 10)
+    dut.io.command.payload.demandRequest #= command.demandRequest
+    dut.io.command.payload.epoch #= command.epoch
+    dut.io.command.payload.dataTag #= command.dataTag
+    dut.io.command.payload.idExhausted #= command.idExhausted
     dut.io.command.payload.externalDeduplicate #=
       command.externalDeduplicate
     dut.io.command.valid #= true

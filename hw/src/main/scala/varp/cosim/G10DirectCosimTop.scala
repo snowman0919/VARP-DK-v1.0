@@ -6,6 +6,11 @@ import varp.link.{LinkPacket, MeasurementTracker, WeightTokenConsumer}
 import varp.memory.{DramCommand, DramCompletion, MemoryFpgaPipeline}
 import varp.plugins.{Geometry, PolicyRegistry}
 
+case class G10DirectRequestIdentity() extends Bundle {
+  val epoch = UInt(32 bits)
+  val ordinal = UInt(32 bits)
+}
+
 final case class G10DirectConfig(
     channels: Int,
     queueKey: String,
@@ -96,8 +101,10 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
 
     val parentRequestFire = out Bool ()
     val parentRequestRecord = out Bits (256 bits)
+    val parentRequestEpoch = out UInt (32 bits)
     val parentResponseFire = out Bool ()
     val parentResponseRecord = out Bits (256 bits)
+    val parentResponseEpoch = out UInt (32 bits)
     val consumeValid = out Bool ()
     val consumePacket = out (LinkPacket())
     val consumedThisCycle = out UInt (32 bits)
@@ -121,7 +128,8 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
       tileStrideBytes = config.tileStrideBytes,
       addressLimit = config.addressLimit
     )
-    val ordinals = StreamFifo(UInt(32 bits), config.reorderDepth)
+    val identities =
+      StreamFifo(G10DirectRequestIdentity(), config.reorderDepth)
     val consumer = new WeightTokenConsumer(
       config.consumerFifoDepth,
       config.consumerNumerator,
@@ -130,15 +138,38 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val measurement = new MeasurementTracker
     val nextOrdinal = Reg(UInt(32 bits)) init (0)
     val ordinalExhausted = Reg(Bool()) init (False)
+    val ordinalEpoch = Reg(UInt(32 bits)) init (0)
+    val epochChanging = io.currentEpoch =/= ordinalEpoch
+    assert(io.measurementEnable === (io.currentEpoch === 1))
+
+    // Epoch changes are legal only at the contract's fully drained boundary.
+    // Block admission for the transition edge, then restart transport
+    // ordinals at zero for the new logical epoch.
+    when(epochChanging) {
+      assert(identities.io.occupancy === 0)
+      assert(memory.io.reorderOccupancy === 0)
+      assert(consumer.io.tokenOccupancy === 0)
+      ordinalEpoch := io.currentEpoch
+      nextOrdinal := 0
+      ordinalExhausted := False
+    }
 
     memory.io.runEpoch := io.currentEpoch
+    memory.io.prefetchDrain := False
     memory.io.request.valid :=
-      io.request.valid && ordinals.io.push.ready && !ordinalExhausted
+      io.request.valid &&
+        identities.io.push.ready &&
+        !ordinalExhausted &&
+        !epochChanging
     memory.io.request.payload := io.request.payload
     io.request.ready :=
-      memory.io.request.ready && ordinals.io.push.ready && !ordinalExhausted
-    ordinals.io.push.valid := io.request.fire
-    ordinals.io.push.payload := nextOrdinal
+      memory.io.request.ready &&
+        identities.io.push.ready &&
+        !ordinalExhausted &&
+        !epochChanging
+    identities.io.push.valid := io.request.fire
+    identities.io.push.payload.epoch := io.currentEpoch
+    identities.io.push.payload.ordinal := nextOrdinal
     when(io.request.fire) {
       when(nextOrdinal === U(BigInt("ffffffff", 16), 32 bits)) {
         ordinalExhausted := True
@@ -159,15 +190,16 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
       memory.io.response.payload(159 downto 128).asUInt,
       U(0, 32 bits)
     )
-    response.valid := memory.io.response.valid && ordinals.io.pop.valid
+    response.valid := memory.io.response.valid && identities.io.pop.valid
     response.payload.record := memory.io.response.payload
-    response.payload.epoch := io.currentEpoch
-    response.payload.transportOrdinal := ordinals.io.pop.payload
+    response.payload.epoch := identities.io.pop.payload.epoch
+    response.payload.transportOrdinal :=
+      identities.io.pop.payload.ordinal
     response.payload.payloadBytes := payloadBytes
     response.payload.wireBytes := 0
     response.payload.crcBad := False
-    memory.io.response.ready := response.ready && ordinals.io.pop.valid
-    ordinals.io.pop.ready := response.ready && memory.io.response.valid
+    memory.io.response.ready := response.ready && identities.io.pop.valid
+    identities.io.pop.ready := response.ready && memory.io.response.valid
 
     consumer.io.response << response
     consumer.io.consumerEnable := io.consumerEnable
@@ -180,20 +212,27 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
       consumer.io.completion.payload.payloadBytes,
       U(0, 32 bits)
     )
-    measurement.io.acceptedMeasured :=
-      io.measurementEnable && io.request.fire
+    val acceptedMeasured =
+      io.request.fire && io.currentEpoch === 1
+    val terminalMeasured =
+      consumer.io.completion.fire &&
+        consumer.io.completion.payload.epoch === 1
+    val consumedMeasured =
+      consumer.io.consumeValid &&
+        consumer.io.consumePacket.epoch === 1
+    measurement.io.acceptedMeasured := acceptedMeasured
     measurement.io.terminalMeasured :=
-      io.measurementEnable && consumer.io.completion.fire
+      terminalMeasured
     measurement.io.deliveredMeasuredBytes :=
-      Mux(io.measurementEnable, terminalDelivered, U(0, 32 bits))
+      Mux(terminalMeasured, terminalDelivered, U(0, 32 bits))
     measurement.io.consumedMeasuredBytes :=
       Mux(
-        io.measurementEnable,
+        consumedMeasured,
         consumer.io.consumedThisCycle,
         U(0, 32 bits)
       )
     measurement.io.consumerEnable :=
-      io.measurementEnable && io.consumerEnable
+      io.currentEpoch === 1 && io.consumerEnable
 
     val accepted = Reg(UInt(32 bits)) init (0)
     when(io.request.fire) {
@@ -229,8 +268,11 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     mainArea.memory.io.queuePeakOccupancy
   io.parentRequestFire := io.request.fire
   io.parentRequestRecord := io.request.payload
+  io.parentRequestEpoch := io.currentEpoch
   io.parentResponseFire := mainArea.memory.io.response.fire
   io.parentResponseRecord := mainArea.memory.io.response.payload
+  io.parentResponseEpoch :=
+    mainArea.identities.io.pop.payload.epoch
   io.consumeValid := mainArea.consumer.io.consumeValid
   io.consumePacket := mainArea.consumer.io.consumePacket
   io.consumedThisCycle := mainArea.consumer.io.consumedThisCycle

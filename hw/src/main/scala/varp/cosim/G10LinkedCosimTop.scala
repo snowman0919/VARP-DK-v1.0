@@ -23,7 +23,9 @@ final case class G10LinkedConfig(
     tileStrideBytes: BigInt,
     addressLimit: BigInt,
     consumerNumerator: Int,
-    consumerDenominator: Int
+    consumerDenominator: Int,
+    workloadLineCount: Int,
+    enableEPrefetchBuffer: Boolean
 ) {
   require(Set(1, 2, 4).contains(channels), "channels must be 1, 2, or 4")
   require(Set(1, 2, 4).contains(linkCount), "link count must be 1, 2, or 4")
@@ -47,6 +49,14 @@ final case class G10LinkedConfig(
   require(tileStrideBytes > 0 && tileStrideBytes % 128 == 0)
   require(addressLimit > tileStrideBytes && addressLimit <= (BigInt(1) << 64))
   require(consumerNumerator > 0 && consumerDenominator > 0)
+  require(
+    workloadLineCount == 32 || workloadLineCount == 36,
+    "G10 workload line count must be 32 or 36"
+  )
+  require(
+    !enableEPrefetchBuffer || prefetchKey != "none",
+    "E prefetch buffering requires an enabled prefetch policy"
+  )
 }
 
 /** Parameterized linked C/D/E top.
@@ -73,6 +83,9 @@ class G10LinkedCosimTop(config: G10LinkedConfig)
       tileStrideBytes = config.tileStrideBytes,
       addressLimit = config.addressLimit,
       prefetchIdStart = 0,
+      prefetchBufferLines =
+        if (config.enableEPrefetchBuffer) config.workloadLineCount else 0,
+      g10EpochContract = true,
       consumerNumerator = config.consumerNumerator,
       consumerDenominator = config.consumerDenominator
     )

@@ -72,6 +72,7 @@ class G06CosimTopSpec extends AnyFunSuite {
       .compile(new G06CosimTop(1))
       .doSim(seed = 0x606) { dut =>
         dut.io.currentEpoch #= 1
+        dut.io.prefetchDrain #= false
         dut.io.request.valid #= false
         dut.io.request.payload #= 0
         dut.io.command.ready #= true

@@ -100,7 +100,8 @@ class MainLinkRequester(
     crcBytes: Int,
     errorRatePpm: Int,
     errorSeed: BigInt,
-    ordinalStart: BigInt = 0
+    ordinalStart: BigInt = 0,
+    resetOrdinalOnEpoch: Boolean = false
 ) extends Component {
   require(Set(32, 64, 128, 256).contains(widthBits))
   require(headerBytes >= 8)
@@ -116,11 +117,13 @@ class MainLinkRequester(
     val reservation = master Stream (LinkPacket())
     val nextOrdinal = out UInt (32 bits)
     val ordinalExhausted = out Bool ()
+    val epochTransition = out Bool ()
     val acceptedRequests = out UInt (32 bits)
     val linkWaitMainCycles = out UInt (64 bits)
   }
 
   val ordinal = Reg(UInt(32 bits)) init (ordinalStart)
+  val ordinalEpoch = Reg(UInt(32 bits)) init (0)
   val exhausted = Reg(Bool()) init (False)
   val accepted = Reg(UInt(32 bits)) init (0)
   val waitCycles = Reg(UInt(64 bits)) init (0)
@@ -130,7 +133,17 @@ class MainLinkRequester(
   val supported =
     trafficClass === 0 && (operation === 0 || operation === 2)
   val injectLegal = if (crcBytes == 4) True else !forceError
-  val canOffer = supported && injectLegal && !exhausted
+  val epochChanging =
+    if (resetOrdinalOnEpoch) io.currentEpoch =/= ordinalEpoch
+    else False
+  val canOffer =
+    supported && injectLegal && !exhausted && !epochChanging
+
+  when(epochChanging) {
+    ordinalEpoch := io.currentEpoch
+    ordinal := U(ordinalStart, 32 bits)
+    exhausted := False
+  }
 
   val packet = LinkPacket()
   packet.record := io.request.payload
@@ -185,6 +198,7 @@ class MainLinkRequester(
 
   io.nextOrdinal := ordinal
   io.ordinalExhausted := exhausted
+  io.epochTransition := epochChanging
   io.acceptedRequests := accepted
   io.linkWaitMainCycles := waitCycles
 }
@@ -1186,6 +1200,7 @@ class G05LinkSystem(
 
   val ingressCrcBad = memoryIngress.io.packetOut.payload.crcBad
   memory.io.runEpoch := io.currentEpoch
+  memory.io.prefetchDrain := False
   memory.io.request.valid :=
     memoryIngress.io.packetOut.valid &&
       !ingressCrcBad &&
@@ -1401,8 +1416,15 @@ class G05AsyncLinkSystem(
     tileStrideBytes: BigInt = 128,
     addressLimit: BigInt = BigInt(1) << 64,
     prefetchIdStart: BigInt = 0,
-    ordinalStart: BigInt = 0
+    prefetchBufferLines: Int = 0,
+    ordinalStart: BigInt = 0,
+    g10EpochContract: Boolean = false
 ) extends Component {
+  require(
+    prefetchBufferLines == 0 ||
+      prefetchBufferLines == 32 ||
+      prefetchBufferLines == 36
+  )
   private val channelWidth =
     scala.math.max(1, log2Up(geometry.channels))
   private val rankWidth = scala.math.max(1, log2Up(geometry.ranks))
@@ -1416,6 +1438,8 @@ class G05AsyncLinkSystem(
 
   val io = new Bundle {
     val currentEpoch = in UInt (32 bits)
+    val prefetchDrain = in Bool ()
+    val prefetchDrainDone = out Bool ()
     val request = slave Stream (Bits(256 bits))
     val command = master Stream (
       DramCommand(
@@ -1502,6 +1526,13 @@ class G05AsyncLinkSystem(
     val consumeValid = out Bool ()
     val consumePacket = out (LinkPacket())
     val consumedThisCycle = out UInt (32 bits)
+    val prefetchUseful = out UInt (32 bits)
+    val prefetchWasted = out UInt (32 bits)
+    val prefetchDeduplicated = out UInt (32 bits)
+    val prefetchNoSlot = out UInt (32 bits)
+    val prefetchIdExhausted = out UInt (32 bits)
+    val prefetchPeakTiles = out UInt (2 bits)
+    val prefetchErrors = out UInt (32 bits)
   }
 
   val transport = new G05CdcTransport(
@@ -1524,7 +1555,8 @@ class G05AsyncLinkSystem(
       crcBytes,
       errorRatePpm,
       errorSeed,
-      ordinalStart
+      ordinalStart,
+      resetOrdinalOnEpoch = g10EpochContract
     )
     val reorder = new MainOutstandingReorder(reorderDepth)
     val consumer = new WeightTokenConsumer(
@@ -1551,36 +1583,73 @@ class G05AsyncLinkSystem(
       consumer.io.completion.payload.payloadBytes,
       U(0, 32 bits)
     )
-    measurement.io.acceptedMeasured :=
-      io.measurementEnable && io.request.fire
-    measurement.io.terminalMeasured :=
-      io.measurementEnable && consumer.io.completion.fire
+    if (g10EpochContract) {
+      assert(io.measurementEnable === (io.currentEpoch === 1))
+      when(requester.io.epochTransition) {
+        assert(reorder.io.occupancy === 0)
+        assert(consumer.io.tokenOccupancy === 0)
+      }
+    }
+    val acceptedMeasured =
+      if (g10EpochContract) io.request.fire && io.currentEpoch === 1
+      else io.measurementEnable && io.request.fire
+    val terminalMeasured =
+      if (g10EpochContract) {
+        consumer.io.completion.fire &&
+          consumer.io.completion.payload.epoch === 1
+      } else io.measurementEnable && consumer.io.completion.fire
+    val consumedMeasured =
+      if (g10EpochContract) {
+        consumer.io.consumeValid &&
+          consumer.io.consumePacket.epoch === 1
+      } else io.measurementEnable
+    measurement.io.acceptedMeasured := acceptedMeasured
+    measurement.io.terminalMeasured := terminalMeasured
     measurement.io.deliveredMeasuredBytes :=
-      Mux(io.measurementEnable, terminalDelivered, U(0, 32 bits))
+      Mux(terminalMeasured, terminalDelivered, U(0, 32 bits))
     measurement.io.consumedMeasuredBytes :=
       Mux(
-        io.measurementEnable,
+        consumedMeasured,
         consumer.io.consumedThisCycle,
         U(0, 32 bits)
       )
     measurement.io.consumerEnable :=
-      io.measurementEnable && io.consumerEnable
+      (
+        if (g10EpochContract) io.currentEpoch === 1
+        else io.measurementEnable
+      ) && io.consumerEnable
   }
 
   val memoryArea = new ClockingArea(memoryClock) {
     val ingress = new TransportResequencer(reorderDepth)
-    val memory = new MemoryFpgaPipeline(
-      queueProvider,
-      mapperProvider,
-      prefetchProvider,
-      geometry,
-      queueDepth = memoryQueueDepth,
-      reorderDepth = reorderDepth,
-      burstBytes = burstBytes,
-      tileStrideBytes = tileStrideBytes,
-      addressLimit = addressLimit,
-      prefetchIdStart = prefetchIdStart
-    )
+    val memory: MemoryFpgaPipelineBase =
+      if (prefetchBufferLines == 0) {
+        new MemoryFpgaPipeline(
+          queueProvider,
+          mapperProvider,
+          prefetchProvider,
+          geometry,
+          queueDepth = memoryQueueDepth,
+          reorderDepth = reorderDepth,
+          burstBytes = burstBytes,
+          tileStrideBytes = tileStrideBytes,
+          addressLimit = addressLimit,
+          prefetchIdStart = prefetchIdStart
+        )
+      } else {
+        new G10BufferedMemoryFpgaPipeline(
+          queueProvider,
+          mapperProvider,
+          prefetchProvider,
+          geometry,
+          lineCount = prefetchBufferLines,
+          queueDepth = memoryQueueDepth,
+          reorderDepth = reorderDepth,
+          burstBytes = burstBytes,
+          tileStrideBytes = tileStrideBytes,
+          addressLimit = addressLimit
+        )
+      }
     val ordinals = StreamFifo(LinkPacket(), reorderDepth)
     val syntheticResponses = StreamFifo(LinkPacket(), reorderDepth)
 
@@ -1588,6 +1657,7 @@ class G05AsyncLinkSystem(
     ingress.io.packetIn << transport.io.memoryRequest
     val ingressCrcBad = ingress.io.packetOut.payload.crcBad
     memory.io.runEpoch := io.currentEpoch
+    memory.io.prefetchDrain := io.prefetchDrain
     memory.io.request.valid :=
       ingress.io.packetOut.valid &&
         !ingressCrcBad &&
@@ -1744,6 +1814,16 @@ class G05AsyncLinkSystem(
   io.consumeValid := mainArea.consumer.io.consumeValid
   io.consumePacket := mainArea.consumer.io.consumePacket
   io.consumedThisCycle := mainArea.consumer.io.consumedThisCycle
+  io.prefetchUseful := memoryArea.memory.io.prefetchUseful
+  io.prefetchWasted := memoryArea.memory.io.prefetchWasted
+  io.prefetchDeduplicated :=
+    memoryArea.memory.io.prefetchDeduplicated
+  io.prefetchNoSlot := memoryArea.memory.io.prefetchNoSlot
+  io.prefetchIdExhausted :=
+    memoryArea.memory.io.prefetchIdExhausted
+  io.prefetchPeakTiles := memoryArea.memory.io.prefetchPeakTiles
+  io.prefetchErrors := memoryArea.memory.io.prefetchErrors
+  io.prefetchDrainDone := memoryArea.memory.io.prefetchDrainDone
   for (lane <- 0 until linkCount) {
     io.requestCredits(lane) := transport.io.requestCredits(lane)
     io.responseCredits(lane) := transport.io.responseCredits(lane)

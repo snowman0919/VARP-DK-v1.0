@@ -36,6 +36,10 @@ case class PrefetchTileBufferCommand() extends Bundle {
   // Several serialized commands may represent the same logical memory edge.
   // Keeping the edge explicit preserves the contract's equal-edge LRU tie.
   val memoryEdge = UInt(32 bits)
+  val demandRequest = Bits(256 bits)
+  val epoch = UInt(32 bits)
+  val dataTag = Bits(64 bits)
+  val idExhausted = Bool()
 
   // Integration supplies this for candidates matching a queued/selected
   // demand or an independently issued demand line.
@@ -52,10 +56,14 @@ case class PrefetchTileBufferResult() extends Bundle {
   val joined = Bool()
   val miss = Bool()
   val useful = Bool()
+  val idExhausted = Bool()
   val drainViolation = Bool()
   val wastedLines = UInt(7 bits)
   val slotId = UInt(1 bits)
   val generation = UInt(32 bits)
+  val demandRequest = Bits(256 bits)
+  val epoch = UInt(32 bits)
+  val dataTag = Bits(64 bits)
 }
 
 case class PrefetchTileBufferFillToken() extends Bundle {
@@ -106,6 +114,7 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
     val prefetchWasted = out UInt (32 bits)
     val prefetchDeduplicated = out UInt (32 bits)
     val prefetchNoSlot = out UInt (32 bits)
+    val prefetchIdExhausted = out UInt (32 bits)
     val invalidCandidates = out UInt (32 bits)
     val correctnessErrors = out UInt (32 bits)
   }
@@ -129,12 +138,22 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
   val lineWaiter = Vec.fill(SlotCount)(
     Vec.fill(LineCount)(Reg(Bool()) init (False))
   )
+  val lineWaiterRequest = Vec.fill(SlotCount)(
+    Vec.fill(LineCount)(Reg(Bits(256 bits)) init (0))
+  )
+  val lineWaiterEpoch = Vec.fill(SlotCount)(
+    Vec.fill(LineCount)(Reg(UInt(32 bits)) init (0))
+  )
+  val lineDataTag = Vec.fill(SlotCount)(
+    Vec.fill(LineCount)(Reg(Bits(64 bits)) init (0))
+  )
 
   val issued = Reg(UInt(32 bits)) init (0)
   val useful = Reg(UInt(32 bits)) init (0)
   val wasted = Reg(UInt(32 bits)) init (0)
   val deduplicated = Reg(UInt(32 bits)) init (0)
   val noSlot = Reg(UInt(32 bits)) init (0)
+  val idExhausted = Reg(UInt(32 bits)) init (0)
   val invalidCandidates = Reg(UInt(32 bits)) init (0)
   val correctnessErrors = Reg(UInt(32 bits)) init (0)
   val peakTiles = Reg(UInt(2 bits)) init (0)
@@ -214,6 +233,7 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
   io.prefetchWasted := wasted
   io.prefetchDeduplicated := deduplicated
   io.prefetchNoSlot := noSlot
+  io.prefetchIdExhausted := idExhausted
   io.invalidCandidates := invalidCandidates
   io.correctnessErrors := correctnessErrors
 
@@ -304,10 +324,14 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
     resultPayload.joined := False
     resultPayload.miss := False
     resultPayload.useful := False
+    resultPayload.idExhausted := False
     resultPayload.drainViolation := False
     resultPayload.wastedLines := U(0, 7 bits)
     resultPayload.slotId := U(0, 1 bits)
     resultPayload.generation := U(0, 32 bits)
+    resultPayload.demandRequest := B(0, 256 bits)
+    resultPayload.epoch := U(0, 32 bits)
+    resultPayload.dataTag := B(0, 64 bits)
 
     switch(command.operation) {
       is(PrefetchTileBufferOp.Candidate) {
@@ -332,6 +356,9 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
         } elsewhen (!tilePresent && !emptySlotAvailable && !replacementAvailable) {
           resultPayload.noSlot := True
           noSlot := noSlot + 1
+        } elsewhen (command.idExhausted) {
+          resultPayload.idExhausted := True
+          idExhausted := idExhausted + 1
         } otherwise {
           resultPayload.accepted := True
           resultPayload.slotId := selectedSlot
@@ -359,6 +386,9 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
               lineAddress(selectedSlot)(line) := U(0, 64 bits)
               lineLength(selectedSlot)(line) := U(0, 32 bits)
               lineWaiter(selectedSlot)(line) := False
+              lineWaiterRequest(selectedSlot)(line) := B(0, 256 bits)
+              lineWaiterEpoch(selectedSlot)(line) := U(0, 32 bits)
+              lineDataTag(selectedSlot)(line) := B(0, 64 bits)
             }
           }
 
@@ -369,6 +399,9 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
           lineLength(selectedSlot)(tableIndex) :=
             command.lengthBytes
           lineWaiter(selectedSlot)(tableIndex) := False
+          lineWaiterRequest(selectedSlot)(tableIndex) := B(0, 256 bits)
+          lineWaiterEpoch(selectedSlot)(tableIndex) := U(0, 32 bits)
+          lineDataTag(selectedSlot)(tableIndex) := B(0, 64 bits)
 
           fillValid := True
           fillPayload.streamId := command.streamId
@@ -386,6 +419,8 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
         val demandSlot =
           Mux(exactLineMatches(0), U(0, 1 bits), U(1, 1 bits))
         val demandLineIndex = matchedLineIndex(demandSlot)
+        resultPayload.demandRequest := command.demandRequest
+        resultPayload.epoch := command.epoch
         resultPayload.miss := True
         when(exactMatch) {
           resultPayload.slotId := demandSlot
@@ -394,6 +429,10 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
             resultPayload.hit := True
             resultPayload.miss := False
             resultPayload.useful := True
+            resultPayload.demandRequest := command.demandRequest
+            resultPayload.epoch := command.epoch
+            resultPayload.dataTag :=
+              lineDataTag(demandSlot)(demandLineIndex)
             lineState(demandSlot)(demandLineIndex) :=
               U(Empty, 2 bits)
             lineWaiter(demandSlot)(demandLineIndex) := False
@@ -409,6 +448,10 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
             } otherwise {
               resultPayload.joined := True
               lineWaiter(demandSlot)(demandLineIndex) := True
+              lineWaiterRequest(demandSlot)(demandLineIndex) :=
+                command.demandRequest
+              lineWaiterEpoch(demandSlot)(demandLineIndex) :=
+                command.epoch
               slotLastUse(demandSlot) := command.memoryEdge
             }
           }
@@ -443,10 +486,19 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
             lineWaiter(fillSlot)(tableIndex) := False
             useful := useful + 1
             resultPayload.useful := True
+            resultPayload.demandRequest :=
+              lineWaiterRequest(fillSlot)(tableIndex)
+            resultPayload.epoch :=
+              lineWaiterEpoch(fillSlot)(tableIndex)
+            resultPayload.dataTag := command.dataTag
+            lineWaiterRequest(fillSlot)(tableIndex) := B(0, 256 bits)
+            lineWaiterEpoch(fillSlot)(tableIndex) := U(0, 32 bits)
+            lineDataTag(fillSlot)(tableIndex) := B(0, 64 bits)
             slotLastUse(fillSlot) := command.memoryEdge
           } otherwise {
             lineState(fillSlot)(tableIndex) :=
               U(Valid, 2 bits)
+            lineDataTag(fillSlot)(tableIndex) := command.dataTag
           }
         }
       }
@@ -467,6 +519,9 @@ class PrefetchTileBuffer(val activeLines: Int) extends Component {
             when(lineState(slot)(line) === Valid) {
               lineState(slot)(line) := U(Empty, 2 bits)
               lineWaiter(slot)(line) := False
+              lineWaiterRequest(slot)(line) := B(0, 256 bits)
+              lineWaiterEpoch(slot)(line) := U(0, 32 bits)
+              lineDataTag(slot)(line) := B(0, 64 bits)
             }
           }
           when(!slotPinned(slot)) {

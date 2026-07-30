@@ -60,6 +60,8 @@ class G06CosimTop(
     tileStrideBytes: BigInt = 128,
     addressLimit: BigInt = BigInt(1) << 64,
     prefetchIdStart: BigInt = 0,
+    prefetchBufferLines: Int = 0,
+    g10EpochContract: Boolean = false,
     consumerNumerator: Int = 16,
     consumerDenominator: Int = 1
 ) extends Component {
@@ -89,6 +91,8 @@ class G06CosimTop(
     val memoryReset = in Bool ()
 
     val currentEpoch = in UInt (32 bits)
+    val prefetchDrain = in Bool ()
+    val prefetchDrainDone = out Bool ()
     val request = slave Stream (Bits(256 bits))
     val command = master Stream (
       DramCommand(
@@ -177,6 +181,13 @@ class G06CosimTop(
     val consumeValid = out Bool ()
     val consumePacket = out (LinkPacket())
     val consumedThisCycle = out UInt (32 bits)
+    val prefetchUseful = out UInt (32 bits)
+    val prefetchWasted = out UInt (32 bits)
+    val prefetchDeduplicated = out UInt (32 bits)
+    val prefetchNoSlot = out UInt (32 bits)
+    val prefetchIdExhausted = out UInt (32 bits)
+    val prefetchPeakTiles = out UInt (2 bits)
+    val prefetchErrors = out UInt (32 bits)
   }
 
   val mainClockDomain = ClockDomain(
@@ -222,10 +233,13 @@ class G06CosimTop(
     burstBytes = BurstBytes,
     tileStrideBytes = tileStrideBytes,
     addressLimit = addressLimit,
-    prefetchIdStart = prefetchIdStart
+    prefetchIdStart = prefetchIdStart,
+    prefetchBufferLines = prefetchBufferLines,
+    g10EpochContract = g10EpochContract
   )
 
   system.io.currentEpoch := io.currentEpoch
+  system.io.prefetchDrain := io.prefetchDrain
   system.io.request << io.request
   io.command << system.io.command
   system.io.completion << io.completion
@@ -372,6 +386,14 @@ class G06CosimTop(
   io.consumeValid := system.io.consumeValid
   io.consumePacket := system.io.consumePacket
   io.consumedThisCycle := system.io.consumedThisCycle
+  io.prefetchUseful := system.io.prefetchUseful
+  io.prefetchWasted := system.io.prefetchWasted
+  io.prefetchDeduplicated := system.io.prefetchDeduplicated
+  io.prefetchNoSlot := system.io.prefetchNoSlot
+  io.prefetchIdExhausted := system.io.prefetchIdExhausted
+  io.prefetchPeakTiles := system.io.prefetchPeakTiles
+  io.prefetchErrors := system.io.prefetchErrors
+  io.prefetchDrainDone := system.io.prefetchDrainDone
 }
 
 object GenerateG06CosimTop {
