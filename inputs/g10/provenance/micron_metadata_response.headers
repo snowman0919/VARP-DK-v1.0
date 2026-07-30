@@ -1,0 +1,23 @@
+HTTP/2 200 
+date: Thu, 30 Jul 2026 02:30:33 GMT
+content-type: application/json
+content-length: 3959
+x-vhost: publish
+strict-transport-security: max-age=63072000; includeSubdomains;
+referrer-policy: strict-origin-when-cross-origin
+cache-control: max-age=0
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+set-cookie: JSESSIONID=node031e0ak70qx5xks4kap7bnxqk3359.node0; Path=/; Secure; HttpOnly
+x-frame-options: SAMEORIGIN
+age: 0
+x-content-type-options: nosniff
+set-cookie: affinity="c5cbef24e13d87f9"; Path=/; HttpOnly; secure
+x-served-by: cache-icn1450066-ICN
+x-cache: CONFIG_NOCACHE
+x-timer: S1785378633.040488,VS0,VS0,VE284
+vary: Accept-Encoding
+x-azure-ref: 20260730T023033Z-15ddc4b8b7fgx785hC1SELkp4n0000000e2000000000ckww
+content-security-policy: frame-ancestors 'self' https://resources.micron.com;
+permissions-policy: geolocation=(), camera=(), microphone=()
+accept-ranges: bytes
+

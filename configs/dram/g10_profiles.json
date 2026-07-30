@@ -41,6 +41,12 @@
     "power_1066_1333_1600": "Micron Table 20 x8 values",
     "rounding": "all nanosecond minima convert with mathematical ceiling to integer DRAM cycles"
   },
+  "derivation_table": {
+    "path": "configs/dram/g10_derivation.csv",
+    "sha256": "e3c0d9ab0f9e080c96ef452ebf114212aefa0a2e15a7840e61dfa68d2f9afa2b",
+    "row_count": 236,
+    "generator": "scripts/generate_g10_dram_derivation.py"
+  },
   "profiles": [
     {
       "rate_mtps": 800,
@@ -93,7 +99,7 @@
     {
       "rate_mtps": 1333,
       "path": "configs/dram/g10_ddr3l_4gb_x8_1333.ini",
-      "sha256": "bbe1aa3ee3e32dc7637ee43c3e57910e5b0006365de6aa35d33e3ddabc4b7f34",
+      "sha256": "b948e1530e62b663333896bc8cccb31ea2ee85b3bf8abfc73b1b64872eebaa94",
       "tck_ns": "1.5",
       "timing_cycles": {
         "CL": 10,
@@ -111,7 +117,7 @@
         "tCKE": 4,
         "tCKESR": 5,
         "tXS": 181,
-        "tXP": 5
+        "tXP": 4
       }
     },
     {

@@ -1,4 +1,7 @@
+import json
 from pathlib import Path
+import shutil
+import tempfile
 import unittest
 
 from varp.g10_profiles import EXPECTED_RATES, load_and_validate
@@ -18,6 +21,11 @@ class G10ProfileTests(unittest.TestCase):
             [row["tck_ns"] for row in registry["profiles"]],
             ["2.5", "1.875", "1.5", "1.25"],
         )
+        self.assertEqual(
+            [row["timing_cycles"]["tXP"] for row in registry["profiles"]],
+            [3, 4, 4, 5],
+        )
+        self.assertEqual(registry["derivation_table"]["row_count"], 236)
 
     def test_provenance_does_not_claim_official_byte_equality(self) -> None:
         provenance = load_and_validate(ROOT)["provenance"]
@@ -28,6 +36,29 @@ class G10ProfileTests(unittest.TestCase):
         self.assertEqual(
             provenance["official_document_id"], "CCMTD-1725822587-3354"
         )
+
+    def test_registry_cannot_self_declare_geometry_or_digest_changes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory)
+            shutil.copytree(
+                ROOT / "configs/dram", fixture / "configs/dram"
+            )
+            registry_path = fixture / "configs/dram/g10_profiles.json"
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+            registry["shared"]["ranks"] = 999
+            registry_path.write_text(
+                json.dumps(registry, indent=2) + "\n", encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "shared geometry"):
+                load_and_validate(fixture)
+
+            registry["shared"]["ranks"] = 2
+            registry["profiles"][0]["sha256"] = "0" * 64
+            registry_path.write_text(
+                json.dumps(registry, indent=2) + "\n", encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "locked profile digest"):
+                load_and_validate(fixture)
 
 
 if __name__ == "__main__":
