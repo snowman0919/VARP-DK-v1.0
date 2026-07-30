@@ -408,6 +408,23 @@ case class MemoryFpgaPipelineIo(
   val queueOccupancy = out UInt (queueOccupancyWidth bits)
   val reorderOccupancy = out UInt (reorderOccupancyWidth bits)
   val queuePeakOccupancy = out UInt (queueOccupancyWidth bits)
+  val queueCycle = out UInt (32 bits)
+  val queueAcceptFire = out Bool ()
+  val queueAcceptRequest = out Bits (256 bits)
+  val queueAcceptIndex =
+    out UInt (scala.math.max(1, log2Up(queueDepth)) bits)
+  val queueAcceptPriority = out UInt (8 bits)
+  val queueSelectFire = out Bool ()
+  val queueSelectRequest = out Bits (256 bits)
+  val queueSelectAcceptedCycle = out UInt (32 bits)
+  val queueSelectedIndex =
+    out UInt (scala.math.max(1, log2Up(queueDepth)) bits)
+  val queueSelectedAge = out UInt (32 bits)
+  val queueSelectedPriority = out UInt (8 bits)
+  val queueEligibleCount = out UInt (queueOccupancyWidth bits)
+  val queueOccupancyBefore = out UInt (queueOccupancyWidth bits)
+  val queueOccupancyAfter = out UInt (queueOccupancyWidth bits)
+  val queuePolicyId = out UInt (2 bits)
   val acceptedRequests = out UInt (32 bits)
   val acceptedPrefetches = out UInt (32 bits)
   val prefetchIdsExhausted = out Bool ()
@@ -616,6 +633,26 @@ class MemoryFpgaPipeline(
   io.queueOccupancy := queue.io.occupancy
   io.reorderOccupancy := reorder.io.occupancy
   io.queuePeakOccupancy := queuePeak
+  io.queueCycle := cycle
+  io.queueAcceptFire := queue.io.push.fire
+  io.queueAcceptRequest := queue.io.push.payload.request
+  io.queueAcceptIndex := queue.io.pushIndex
+  io.queueAcceptPriority := queue.io.push.payload.priority
+  io.queueSelectFire := queue.io.pop.fire
+  io.queueSelectRequest := queue.io.pop.payload.request
+  io.queueSelectAcceptedCycle := queue.io.pop.payload.acceptedAt
+  io.queueSelectedIndex := queue.io.selectedIndex
+  io.queueSelectedAge := queue.io.selectedAge
+  io.queueSelectedPriority := queue.io.pop.payload.priority
+  io.queueEligibleCount := queue.io.eligibleCount
+  io.queueOccupancyBefore := queue.io.occupancy
+  io.queueOccupancyAfter :=
+    (
+      queue.io.occupancy.resize(queueOccupancyWidth + 1) +
+        queue.io.push.fire.asUInt -
+        queue.io.pop.fire.asUInt
+    ).resize(queueOccupancyWidth)
+  io.queuePolicyId := queue.io.policyId
   io.acceptedRequests := accepted
   io.acceptedPrefetches := acceptedPrefetch
   io.prefetchIdsExhausted := prefetchIdsExhausted

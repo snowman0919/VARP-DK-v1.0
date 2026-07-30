@@ -21,6 +21,6 @@
   "source_digests": [
     {"path": "src/varp/plugins/prefetch.py", "sha256": "e99e2e471dc6ba4e0f2de1fe86142ac69df940812fa4bf9184776a8bab57f246"},
     {"path": "hw/src/main/scala/varp/plugins/PolicySdk.scala", "sha256": "b3c67e8284d877718193229652c9a9b9947d92a679419686ae2107eee276d522"},
-    {"path": "hw/src/main/scala/varp/plugins/PolicyRtl.scala", "sha256": "f6d7f9b3e446c89d55acb82ebdb4f094cd28fdc5e95702f511a8bdeabe933567"}
+    {"path": "hw/src/main/scala/varp/plugins/PolicyRtl.scala", "sha256": "a13318c792e836389e54a35aaad9a5c4975955da23e2a652d19ba931a96228b9"}
   ]
 }

@@ -336,15 +336,24 @@ class PolicyRtlSpec extends AnyFunSuite {
           dut.io.push.valid #= false
         }
         dut.io.push.payload.request #= packedRequest(3, 384)
+        dut.io.push.payload.acceptedAt #= 20
+        dut.io.push.payload.priority #= 0
         dut.io.push.valid #= true
         sleep(1)
         val stalled = dut.io.pop.payload.request.toBigInt
         assert(!dut.io.push.ready.toBoolean)
+        assert(dut.io.selectedIndex.toInt == 0)
+        assert(dut.io.eligibleCount.toInt == 2)
+        assert(dut.io.selectedAge.toBigInt == 19)
+        assert(dut.io.policyId.toInt == 0)
         dut.clockDomain.waitSampling(2)
         assert(dut.io.pop.payload.request.toBigInt == stalled)
         dut.io.pop.ready #= true
         sleep(1)
         assert(dut.io.push.ready.toBoolean)
+        assert(dut.io.selectedIndex.toInt == 0)
+        assert(dut.io.pushIndex.toInt == 1)
+        assert(dut.io.eligibleCount.toInt == 2)
         dut.clockDomain.waitSampling()
         sleep(1)
         assert(dut.io.occupancy.toInt == 2)

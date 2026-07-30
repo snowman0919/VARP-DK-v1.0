@@ -531,6 +531,26 @@ class G10BufferedMemoryFpgaPipeline(
   io.queueOccupancy := queue.io.occupancy
   io.reorderOccupancy := reorder.io.occupancy
   io.queuePeakOccupancy := queuePeak
+  io.queueCycle := cycle
+  io.queueAcceptFire := queue.io.push.fire
+  io.queueAcceptRequest := queue.io.push.payload.request
+  io.queueAcceptIndex := queue.io.pushIndex
+  io.queueAcceptPriority := queue.io.push.payload.priority
+  io.queueSelectFire := queue.io.pop.fire
+  io.queueSelectRequest := queue.io.pop.payload.request
+  io.queueSelectAcceptedCycle := queue.io.pop.payload.acceptedAt
+  io.queueSelectedIndex := queue.io.selectedIndex
+  io.queueSelectedAge := queue.io.selectedAge
+  io.queueSelectedPriority := queue.io.pop.payload.priority
+  io.queueEligibleCount := queue.io.eligibleCount
+  io.queueOccupancyBefore := queue.io.occupancy
+  io.queueOccupancyAfter :=
+    (
+      queue.io.occupancy.resize(queueOccupancyWidth + 1) +
+        queue.io.push.fire.asUInt -
+        queue.io.pop.fire.asUInt
+    ).resize(queueOccupancyWidth)
+  io.queuePolicyId := queue.io.policyId
   io.acceptedRequests := accepted
   io.acceptedPrefetches := acceptedPrefetch
   io.prefetchIdsExhausted := idsExhausted

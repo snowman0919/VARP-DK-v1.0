@@ -22,6 +22,10 @@ class QueuePolicyDut(provider: QueueProvider, depth: Int = 4)
     val pop = master Stream (QueuePayload())
     val occupancy = out UInt (occupancyWidth bits)
     val selectedAge = out UInt (32 bits)
+    val selectedIndex = out UInt (indexWidth bits)
+    val pushIndex = out UInt (indexWidth bits)
+    val eligibleCount = out UInt (occupancyWidth bits)
+    val policyId = out UInt (2 bits)
   }
 
   val count = Reg(UInt(occupancyWidth bits)) init (0)
@@ -62,6 +66,10 @@ class QueuePolicyDut(provider: QueueProvider, depth: Int = 4)
   io.pop.payload.acceptedAt := acceptedAts(selected)
   io.pop.payload.priority := priorities(selected)
   io.selectedAge := io.now - acceptedAts(selected)
+  io.selectedIndex := selected
+  io.pushIndex := (count - io.pop.fire.asUInt).resize(indexWidth)
+  io.eligibleCount := count
+  io.policyId := U(provider.rtlMode, 2 bits)
 
   val popFire = io.pop.fire
   val pushFire = io.push.fire

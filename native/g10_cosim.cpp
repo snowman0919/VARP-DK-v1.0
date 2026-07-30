@@ -504,6 +504,46 @@ class Simulation {
       if (command_fire) {
         command = snapshot_command();
       }
+      const bool queue_accept_fire =
+          command_rising && model_->io_queueAcceptFire;
+      const bool queue_select_fire =
+          command_rising && model_->io_queueSelectFire;
+      std::optional<varp::g10::QueueEventSnapshot> queue_accept;
+      std::optional<varp::g10::QueueEventSnapshot> queue_select;
+      if (queue_accept_fire) {
+        queue_accept = varp::g10::QueueEventSnapshot{
+            model_->io_queueCycle,
+            model_->io_currentEpoch,
+            varp::contract::unpack_request(
+                get_wide(model_->io_queueAcceptRequest)),
+            model_->io_queueAcceptIndex,
+            model_->io_queueCycle,
+            0u,
+            model_->io_queueAcceptPriority,
+            model_->io_queueEligibleCount,
+            model_->io_queueOccupancyBefore,
+            model_->io_queueOccupancyAfter,
+            model_->io_queuePolicyId,
+            queue_accept_fire,
+            queue_select_fire};
+      }
+      if (queue_select_fire) {
+        queue_select = varp::g10::QueueEventSnapshot{
+            model_->io_queueCycle,
+            model_->io_currentEpoch,
+            varp::contract::unpack_request(
+                get_wide(model_->io_queueSelectRequest)),
+            model_->io_queueSelectedIndex,
+            model_->io_queueSelectAcceptedCycle,
+            model_->io_queueSelectedAge,
+            model_->io_queueSelectedPriority,
+            model_->io_queueEligibleCount,
+            model_->io_queueOccupancyBefore,
+            model_->io_queueOccupancyAfter,
+            model_->io_queuePolicyId,
+            queue_accept_fire,
+            queue_select_fire};
+      }
       std::optional<varp::contract::Response> response;
       std::uint32_t response_epoch = 0u;
       std::uint32_t response_ordinal = 0u;
@@ -576,6 +616,27 @@ class Simulation {
             phase_value(),
             *command);
         accept_command(*command);
+        progress = true;
+      }
+      const auto queue_domain_cycle = [&]() {
+        return kLinked
+            ? active_edge_index(
+                  memory.rising_cycles,
+                  memory_reset_baseline_,
+                  "memory")
+            : active_edge_index(
+                  main.rising_cycles, main_reset_baseline_, "main");
+      };
+      // Selection precedes insertion in the queue's simultaneous pop/push
+      // transition, which also permits a just-freed identity to be reused.
+      if (queue_select) {
+        evidence_->queue_selected(
+            time_fs_, queue_domain_cycle(), phase_value(), *queue_select);
+        progress = true;
+      }
+      if (queue_accept) {
+        evidence_->queue_accepted(
+            time_fs_, queue_domain_cycle(), phase_value(), *queue_accept);
         progress = true;
       }
       if (completion_fire) {

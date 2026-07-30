@@ -37,6 +37,10 @@ class G10CosimTopSpec extends AnyFunSuite {
     assert(
       verilog.contains("assign io_structuralLinkBypass = 1'b1;")
     )
+    assert(verilog.contains("io_queueAcceptFire"))
+    assert(verilog.contains("io_queueSelectFire"))
+    assert(verilog.contains("io_queueSelectedAge"))
+    assert(verilog.contains("io_queueOccupancyAfter"))
   }
 
   test("linked G10 top consumes non-default matrix parameters") {
@@ -70,6 +74,10 @@ class G10CosimTopSpec extends AnyFunSuite {
     assert(verilog.contains("memoryQueueOccupancy"))
     assert(verilog.contains("PrefetchTileBuffer"))
     assert(verilog.contains("prefetchPeakTiles"))
+    assert(verilog.contains("io_queueAcceptFire"))
+    assert(verilog.contains("io_queueSelectFire"))
+    assert(verilog.contains("io_queueSelectedAge"))
+    assert(verilog.contains("io_queueOccupancyAfter"))
   }
 
   test("non-E linked top structurally contains no tile buffer") {

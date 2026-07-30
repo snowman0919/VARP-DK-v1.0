@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <tuple>
 
 namespace varp::g10 {
 
@@ -30,6 +31,22 @@ struct OccupancySnapshot {
   std::uint64_t prefetch_waiter_lines{};
   bool credits_balanced{};
   bool transport_empty{};
+};
+
+struct QueueEventSnapshot {
+  std::uint32_t rtl_cycle{};
+  std::uint32_t epoch{};
+  varp::contract::Request request{};
+  std::uint32_t index{};
+  std::uint32_t accepted_rtl_cycle{};
+  std::uint32_t selected_age{};
+  std::uint32_t priority{};
+  std::uint32_t eligible_count{};
+  std::uint32_t occupancy_before{};
+  std::uint32_t occupancy_after{};
+  std::uint32_t policy_id{};
+  bool accept_fire{};
+  bool select_fire{};
 };
 
 class EvidenceWriter {
@@ -87,6 +104,16 @@ class EvidenceWriter {
       std::uint32_t epoch,
       std::uint32_t run_phase,
       const OccupancySnapshot& snapshot);
+  void queue_accepted(
+      std::uint64_t time_fs,
+      std::uint64_t domain_cycle,
+      std::uint32_t run_phase,
+      const QueueEventSnapshot& snapshot);
+  void queue_selected(
+      std::uint64_t time_fs,
+      std::uint64_t domain_cycle,
+      std::uint32_t run_phase,
+      const QueueEventSnapshot& snapshot);
 
   void require_conserved(
       std::uint64_t expected_measured_requests);
@@ -103,6 +130,16 @@ class EvidenceWriter {
     varp::g06::NativeIdentity identity{};
     std::uint8_t traffic_class{};
   };
+
+  using QueueKey =
+      std::tuple<std::uint32_t, std::uint32_t, std::uint8_t>;
+
+  void queue_event(
+      const char* event,
+      std::uint64_t time_fs,
+      std::uint64_t domain_cycle,
+      std::uint32_t run_phase,
+      const QueueEventSnapshot& snapshot);
 
   void warmup_event(
       const char* event,
@@ -129,8 +166,11 @@ class EvidenceWriter {
   std::ofstream consumers_;
   std::ofstream clocks_;
   std::ofstream occupancies_;
+  std::ofstream queue_warmup_;
+  std::ofstream queue_;
   std::map<std::uint32_t, AcceptedDemand> accepted_demands_;
   std::map<std::uint64_t, LiveNative> native_live_;
+  std::map<QueueKey, QueueEventSnapshot> queue_live_;
   std::uint64_t measured_accepted_{};
   std::uint64_t measured_terminal_{};
   std::uint64_t native_issued_{};

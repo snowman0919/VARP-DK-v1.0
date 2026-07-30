@@ -278,6 +278,32 @@ class RawEvidenceFixture:
                 [8, "memory", 4, 1, 4, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0],
             ],
         )
+        self.write(
+            "queue_warmup_events.csv",
+            [
+                [
+                    "accept", 4, 0, 0, 0, 2147483647, 2147483647,
+                    0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 2,
+                ],
+                [
+                    "select", 5, 1, 1, 0, 2147483647, 2147483647,
+                    0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 2,
+                ],
+            ],
+        )
+        self.write(
+            "queue_events.csv",
+            [
+                [
+                    "accept", 8, 4, 4, 1, 0, 0, 0, 0, 0,
+                    4, 0, 0, 0, 0, 1, 0, 1, 0, 4,
+                ],
+                [
+                    "select", 9, 5, 5, 1, 0, 0, 0, 0, 0,
+                    4, 1, 0, 1, 1, 0, 0, 0, 1, 4,
+                ],
+            ],
+        )
 
     def write_backend(self, backend: dict[str, object]) -> None:
         (self.root / "backend.json").write_text(
@@ -319,6 +345,7 @@ class G10RawEvidenceTests(unittest.TestCase):
         self.assertEqual(report["measured_requests"], 1)
         self.assertEqual(report["measured_native_transactions"], 2)
         self.assertEqual(report["measured_dram_events"], 6)
+        self.assertEqual(report["measured_queue_events"], 2)
         self.assertEqual(
             report["measured_clock_edges"],
             {"main": 4, "link": 4, "memory": 4, "dram": 4},
@@ -376,8 +403,13 @@ class G10RawEvidenceTests(unittest.TestCase):
             ("relabel_direct", "prefetch|direct demand"),
             ("schedule_coordinate", "native lifecycle semantics"),
             ("warmup_phase", "warmup lifecycle phase"),
-            ("occupancy_phase", "occupancy/clock phase"),
+            ("occupancy_phase", "occupancy.*phase"),
             ("linked_uncovered_hit", "prefetch coverage"),
+            ("queue_age", "queue selection semantics"),
+            ("queue_orphan", "queue lifecycle order"),
+            ("queue_clock", "canonical clock edge"),
+            ("queue_external_index", "queue lifecycle semantics"),
+            ("queue_policy", "queue lifecycle semantics"),
         )
         for mutation, message in mutations:
             with self.subTest(mutation=mutation):
@@ -498,6 +530,31 @@ class G10RawEvidenceTests(unittest.TestCase):
                         row[8] = "1"
                         row[9] = str(128 + 64 * native_index)
                     fixture.rewrite("dram_events.csv", rows)
+                    rows = fixture.read("queue_events.csv")
+                    for row in rows[1:]:
+                        row[5] = str(1 << 31)
+                        row[6] = str(1 << 31)
+                        row[8] = "1"
+                    fixture.rewrite("queue_events.csv", rows)
+                elif mutation == "queue_age":
+                    rows = fixture.read("queue_events.csv")
+                    rows[2][11] = "2"
+                    fixture.rewrite("queue_events.csv", rows)
+                elif mutation == "queue_orphan":
+                    rows = fixture.read("queue_events.csv")
+                    fixture.rewrite("queue_events.csv", rows[:-1])
+                elif mutation == "queue_clock":
+                    rows = fixture.read("queue_events.csv")
+                    rows[2][1] = "10"
+                    fixture.rewrite("queue_events.csv", rows)
+                elif mutation == "queue_external_index":
+                    rows = fixture.read("queue_events.csv")
+                    rows[2][7] = "1"
+                    fixture.rewrite("queue_events.csv", rows)
+                elif mutation == "queue_policy":
+                    rows = fixture.read("queue_events.csv")
+                    rows[2][16] = "1"
+                    fixture.rewrite("queue_events.csv", rows)
                 with self.assertRaisesRegex(ValueError, message):
                     validate_raw_evidence(ROOT, Path(temporary.name))
 

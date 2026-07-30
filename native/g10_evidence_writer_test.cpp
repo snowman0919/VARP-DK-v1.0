@@ -84,6 +84,42 @@ void emit_lifecycle(
   const auto run_phase = epoch == 0u ? 2u : 4u;
   writer.request_accepted(
       10u, 1u, epoch, run_phase, 0u, req, kTag);
+  writer.queue_accepted(
+      15u,
+      2u,
+      run_phase,
+      varp::g10::QueueEventSnapshot{
+          2u,
+          epoch,
+          req,
+          0u,
+          2u,
+          0u,
+          0u,
+          0u,
+          0u,
+          1u,
+          0u,
+          true,
+          false});
+  writer.queue_selected(
+      20u,
+      3u,
+      run_phase,
+      varp::g10::QueueEventSnapshot{
+          3u,
+          epoch,
+          req,
+          0u,
+          2u,
+          1u,
+          0u,
+          1u,
+          1u,
+          0u,
+          0u,
+          false,
+          true});
   writer.command_selected(
       20u,
       2u,
@@ -183,7 +219,9 @@ int main() {
             line_count(complete.path / "response_events.csv") == 2u &&
             line_count(complete.path / "consumer_events.csv") == 2u &&
             line_count(complete.path / "clock_events.csv") == 2u &&
-            line_count(complete.path / "occupancy_events.csv") == 2u,
+            line_count(complete.path / "occupancy_events.csv") == 2u &&
+            line_count(complete.path / "queue_warmup_events.csv") == 3u &&
+            line_count(complete.path / "queue_events.csv") == 3u,
         "measured lifecycle row count mismatch");
 
     TempDirectory duplicate("g10-evidence-writer-duplicate");
@@ -205,7 +243,7 @@ int main() {
     std::cout
         << "G10_EVIDENCE_WRITER PASS warmup_events=7 "
         << "measured_demand=1 measured_native=1 clocks=1 "
-        << "occupancy=1 mutations=2\n";
+        << "occupancy=1 queue_events=2 mutations=2\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "G10_EVIDENCE_WRITER FAIL: " << error.what() << '\n';

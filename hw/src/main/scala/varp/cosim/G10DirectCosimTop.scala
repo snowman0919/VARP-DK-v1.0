@@ -54,6 +54,8 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   private val columnWidth =
     scala.math.max(1, log2Up(G06CosimTop.InternalColumns))
   private val queueOccupancyWidth = log2Up(config.memoryQueueDepth + 1)
+  private val queueIndexWidth =
+    scala.math.max(1, log2Up(config.memoryQueueDepth))
   private val reorderOccupancyWidth = log2Up(config.reorderDepth + 1)
   private val tokenOccupancyWidth = log2Up(config.consumerFifoDepth + 1)
 
@@ -106,6 +108,21 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
     val measurementConsumerActiveMainCycles = out UInt (64 bits)
     val memoryQueueOccupancy = out UInt (queueOccupancyWidth bits)
     val memoryQueuePeakOccupancy = out UInt (queueOccupancyWidth bits)
+    val queueCycle = out UInt (32 bits)
+    val queueAcceptFire = out Bool ()
+    val queueAcceptRequest = out Bits (256 bits)
+    val queueAcceptIndex = out UInt (queueIndexWidth bits)
+    val queueAcceptPriority = out UInt (8 bits)
+    val queueSelectFire = out Bool ()
+    val queueSelectRequest = out Bits (256 bits)
+    val queueSelectAcceptedCycle = out UInt (32 bits)
+    val queueSelectedIndex = out UInt (queueIndexWidth bits)
+    val queueSelectedAge = out UInt (32 bits)
+    val queueSelectedPriority = out UInt (8 bits)
+    val queueEligibleCount = out UInt (queueOccupancyWidth bits)
+    val queueOccupancyBefore = out UInt (queueOccupancyWidth bits)
+    val queueOccupancyAfter = out UInt (queueOccupancyWidth bits)
+    val queuePolicyId = out UInt (2 bits)
     val prefetchActiveTiles = out UInt (2 bits)
     val prefetchInFlightLines = out UInt (7 bits)
     val prefetchValidLines = out UInt (7 bits)
@@ -288,6 +305,23 @@ class G10DirectCosimTop(config: G10DirectConfig) extends Component {
   io.memoryQueueOccupancy := mainArea.memory.io.queueOccupancy
   io.memoryQueuePeakOccupancy :=
     mainArea.memory.io.queuePeakOccupancy
+  io.queueCycle := mainArea.memory.io.queueCycle
+  io.queueAcceptFire := mainArea.memory.io.queueAcceptFire
+  io.queueAcceptRequest := mainArea.memory.io.queueAcceptRequest
+  io.queueAcceptIndex := mainArea.memory.io.queueAcceptIndex
+  io.queueAcceptPriority := mainArea.memory.io.queueAcceptPriority
+  io.queueSelectFire := mainArea.memory.io.queueSelectFire
+  io.queueSelectRequest := mainArea.memory.io.queueSelectRequest
+  io.queueSelectAcceptedCycle :=
+    mainArea.memory.io.queueSelectAcceptedCycle
+  io.queueSelectedIndex := mainArea.memory.io.queueSelectedIndex
+  io.queueSelectedAge := mainArea.memory.io.queueSelectedAge
+  io.queueSelectedPriority :=
+    mainArea.memory.io.queueSelectedPriority
+  io.queueEligibleCount := mainArea.memory.io.queueEligibleCount
+  io.queueOccupancyBefore := mainArea.memory.io.queueOccupancyBefore
+  io.queueOccupancyAfter := mainArea.memory.io.queueOccupancyAfter
+  io.queuePolicyId := mainArea.memory.io.queuePolicyId
   io.parentRequestFire := io.request.fire
   io.parentRequestRecord := io.request.payload
   io.parentRequestEpoch := io.currentEpoch

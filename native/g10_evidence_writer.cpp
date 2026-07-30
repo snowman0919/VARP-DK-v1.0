@@ -82,7 +82,21 @@ EvidenceWriter::EvidenceWriter(const std::filesystem::path& root)
           "time_fs,domain,edge_index,epoch,run_phase,memory_queue,"
           "outstanding,memory_reorder,token,prefetch_active_tiles,"
           "prefetch_inflight_lines,prefetch_valid_lines,"
-          "prefetch_waiter_lines,credits_balanced,transport_empty")) {
+          "prefetch_waiter_lines,credits_balanced,transport_empty")),
+      queue_warmup_(open_ledger(
+          root / "queue_warmup_events.csv",
+          "event,time_fs,domain_cycle,rtl_cycle,epoch,request_id,"
+          "sequence_id,external_burst_index,traffic_class,index,"
+          "accepted_rtl_cycle,selected_age,priority,eligible_count,"
+          "occupancy_before,occupancy_after,policy_id,accept_fire,"
+          "select_fire,run_phase")),
+      queue_(open_ledger(
+          root / "queue_events.csv",
+          "event,time_fs,domain_cycle,rtl_cycle,epoch,request_id,"
+          "sequence_id,external_burst_index,traffic_class,index,"
+          "accepted_rtl_cycle,selected_age,priority,eligible_count,"
+          "occupancy_before,occupancy_after,policy_id,accept_fire,"
+          "select_fire,run_phase")) {
   if (!std::filesystem::is_directory(root)) {
     throw std::invalid_argument(
         "G10 evidence root must be an existing directory");
@@ -469,6 +483,78 @@ void EvidenceWriter::occupancy(
   require_stream(occupancies_);
 }
 
+void EvidenceWriter::queue_accepted(
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t run_phase,
+    const QueueEventSnapshot& snapshot) {
+  const QueueKey key{
+      snapshot.epoch,
+      snapshot.request.request_id,
+      snapshot.request.traffic_class};
+  if (!snapshot.accept_fire ||
+      snapshot.accepted_rtl_cycle != snapshot.rtl_cycle ||
+      snapshot.selected_age != 0u ||
+      !queue_live_.emplace(key, snapshot).second) {
+    throw std::logic_error("invalid or duplicate G10 queue acceptance");
+  }
+  queue_event("accept", time_fs, domain_cycle, run_phase, snapshot);
+}
+
+void EvidenceWriter::queue_selected(
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t run_phase,
+    const QueueEventSnapshot& snapshot) {
+  const QueueKey key{
+      snapshot.epoch,
+      snapshot.request.request_id,
+      snapshot.request.traffic_class};
+  const auto found = queue_live_.find(key);
+  if (!snapshot.select_fire || found == queue_live_.end() ||
+      found->second.request.sequence_id != snapshot.request.sequence_id ||
+      found->second.request.burst_index != snapshot.request.burst_index ||
+      found->second.accepted_rtl_cycle != snapshot.accepted_rtl_cycle ||
+      found->second.priority != snapshot.priority ||
+      snapshot.rtl_cycle - snapshot.accepted_rtl_cycle !=
+          snapshot.selected_age) {
+    throw std::logic_error(
+        "G10 queue selection lacks its conserved acceptance");
+  }
+  queue_event("select", time_fs, domain_cycle, run_phase, snapshot);
+  queue_live_.erase(found);
+}
+
+void EvidenceWriter::queue_event(
+    const char* event,
+    std::uint64_t time_fs,
+    std::uint64_t domain_cycle,
+    std::uint32_t run_phase,
+    const QueueEventSnapshot& snapshot) {
+  if (snapshot.epoch > 1u ||
+      !varp::contract::valid(snapshot.request) ||
+      snapshot.occupancy_after !=
+          snapshot.occupancy_before +
+              (snapshot.accept_fire ? 1u : 0u) -
+              (snapshot.select_fire ? 1u : 0u)) {
+    throw std::logic_error("invalid G10 queue event evidence");
+  }
+  auto& stream = snapshot.epoch == 0u ? queue_warmup_ : queue_;
+  stream << event << ',' << time_fs << ',' << domain_cycle << ','
+         << snapshot.rtl_cycle << ',' << snapshot.epoch << ','
+         << snapshot.request.request_id << ','
+         << snapshot.request.sequence_id << ','
+         << snapshot.request.burst_index << ','
+         << static_cast<unsigned>(snapshot.request.traffic_class) << ','
+         << snapshot.index << ',' << snapshot.accepted_rtl_cycle << ','
+         << snapshot.selected_age << ',' << snapshot.priority << ','
+         << snapshot.eligible_count << ',' << snapshot.occupancy_before
+         << ',' << snapshot.occupancy_after << ',' << snapshot.policy_id
+         << ',' << (snapshot.accept_fire ? 1 : 0) << ','
+         << (snapshot.select_fire ? 1 : 0) << ',' << run_phase << '\n';
+  require_stream(stream);
+}
+
 void EvidenceWriter::require_conserved(
     std::uint64_t expected_measured_requests) {
   flush_and_require(warmup_);
@@ -480,7 +566,10 @@ void EvidenceWriter::require_conserved(
   flush_and_require(consumers_);
   flush_and_require(clocks_);
   flush_and_require(occupancies_);
+  flush_and_require(queue_warmup_);
+  flush_and_require(queue_);
   if (!accepted_demands_.empty() || !native_live_.empty() ||
+      !queue_live_.empty() ||
       measured_accepted_ != expected_measured_requests ||
       measured_terminal_ != expected_measured_requests ||
       native_issued_ == 0u || native_issued_ != native_scheduled_ ||

@@ -231,6 +231,68 @@
       },
       "epoch": 1,
       "production_role": "staging_only"
+    },
+    "queue_warmup_events.csv": {
+      "columns": [
+        "event",
+        "time_fs",
+        "domain_cycle",
+        "rtl_cycle",
+        "epoch",
+        "request_id",
+        "sequence_id",
+        "external_burst_index",
+        "traffic_class",
+        "index",
+        "accepted_rtl_cycle",
+        "selected_age",
+        "priority",
+        "eligible_count",
+        "occupancy_before",
+        "occupancy_after",
+        "policy_id",
+        "accept_fire",
+        "select_fire",
+        "run_phase"
+      ],
+      "text_columns": ["event"],
+      "signed_columns": [],
+      "allowed_text": {
+        "event": ["accept", "select"]
+      },
+      "epoch": 0,
+      "production_role": "required"
+    },
+    "queue_events.csv": {
+      "columns": [
+        "event",
+        "time_fs",
+        "domain_cycle",
+        "rtl_cycle",
+        "epoch",
+        "request_id",
+        "sequence_id",
+        "external_burst_index",
+        "traffic_class",
+        "index",
+        "accepted_rtl_cycle",
+        "selected_age",
+        "priority",
+        "eligible_count",
+        "occupancy_before",
+        "occupancy_after",
+        "policy_id",
+        "accept_fire",
+        "select_fire",
+        "run_phase"
+      ],
+      "text_columns": ["event"],
+      "signed_columns": [],
+      "allowed_text": {
+        "event": ["accept", "select"]
+      },
+      "epoch": 1,
+      "production_role": "required"
     }
   }
 }

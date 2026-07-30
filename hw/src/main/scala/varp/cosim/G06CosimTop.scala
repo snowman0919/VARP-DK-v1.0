@@ -81,6 +81,8 @@ class G06CosimTop(
   private val reorderOccupancyWidth = log2Up(ReorderDepth + 1)
   private val tokenOccupancyWidth = log2Up(WeightFifoDepth + 1)
   private val memoryQueueOccupancyWidth = log2Up(memoryQueueDepth + 1)
+  private val memoryQueueIndexWidth =
+    scala.math.max(1, log2Up(memoryQueueDepth))
 
   val io = new Bundle {
     val mainClock = in Bool ()
@@ -165,6 +167,24 @@ class G06CosimTop(
     val memoryFpgaCycles = out UInt (64 bits)
     val memoryCommandWaitCycles = out UInt (64 bits)
     val memoryQueueOccupancyArea = out UInt (68 bits)
+    val queueCycle = out UInt (32 bits)
+    val queueAcceptFire = out Bool ()
+    val queueAcceptRequest = out Bits (256 bits)
+    val queueAcceptIndex = out UInt (memoryQueueIndexWidth bits)
+    val queueAcceptPriority = out UInt (8 bits)
+    val queueSelectFire = out Bool ()
+    val queueSelectRequest = out Bits (256 bits)
+    val queueSelectAcceptedCycle = out UInt (32 bits)
+    val queueSelectedIndex = out UInt (memoryQueueIndexWidth bits)
+    val queueSelectedAge = out UInt (32 bits)
+    val queueSelectedPriority = out UInt (8 bits)
+    val queueEligibleCount =
+      out UInt (memoryQueueOccupancyWidth bits)
+    val queueOccupancyBefore =
+      out UInt (memoryQueueOccupancyWidth bits)
+    val queueOccupancyAfter =
+      out UInt (memoryQueueOccupancyWidth bits)
+    val queuePolicyId = out UInt (2 bits)
 
     val parentRequestFire = out Bool ()
     val parentRequestRecord = out Bits (256 bits)
@@ -349,6 +369,36 @@ class G06CosimTop(
     system.memoryArea.memory.io.response.payload.pull()
   val observedParentEpoch =
     system.memoryArea.memory.io.runEpoch.pull()
+  val observedQueueCycle =
+    system.memoryArea.memory.io.queueCycle.pull()
+  val observedQueueAcceptFire =
+    system.memoryArea.memory.io.queueAcceptFire.pull()
+  val observedQueueAcceptRequest =
+    system.memoryArea.memory.io.queueAcceptRequest.pull()
+  val observedQueueAcceptIndex =
+    system.memoryArea.memory.io.queueAcceptIndex.pull()
+  val observedQueueAcceptPriority =
+    system.memoryArea.memory.io.queueAcceptPriority.pull()
+  val observedQueueSelectFire =
+    system.memoryArea.memory.io.queueSelectFire.pull()
+  val observedQueueSelectRequest =
+    system.memoryArea.memory.io.queueSelectRequest.pull()
+  val observedQueueSelectAcceptedCycle =
+    system.memoryArea.memory.io.queueSelectAcceptedCycle.pull()
+  val observedQueueSelectedIndex =
+    system.memoryArea.memory.io.queueSelectedIndex.pull()
+  val observedQueueSelectedAge =
+    system.memoryArea.memory.io.queueSelectedAge.pull()
+  val observedQueueSelectedPriority =
+    system.memoryArea.memory.io.queueSelectedPriority.pull()
+  val observedQueueEligibleCount =
+    system.memoryArea.memory.io.queueEligibleCount.pull()
+  val observedQueueOccupancyBefore =
+    system.memoryArea.memory.io.queueOccupancyBefore.pull()
+  val observedQueueOccupancyAfter =
+    system.memoryArea.memory.io.queueOccupancyAfter.pull()
+  val observedQueuePolicyId =
+    system.memoryArea.memory.io.queuePolicyId.pull()
 
   val memoryMetrics = new ClockingArea(memoryClockDomain) {
     val cycles = Reg(UInt(64 bits)) init (0)
@@ -373,6 +423,21 @@ class G06CosimTop(
   io.memoryFpgaCycles := memoryMetrics.cycles
   io.memoryCommandWaitCycles := memoryMetrics.commandWait
   io.memoryQueueOccupancyArea := memoryMetrics.queueArea
+  io.queueCycle := observedQueueCycle
+  io.queueAcceptFire := observedQueueAcceptFire
+  io.queueAcceptRequest := observedQueueAcceptRequest
+  io.queueAcceptIndex := observedQueueAcceptIndex
+  io.queueAcceptPriority := observedQueueAcceptPriority
+  io.queueSelectFire := observedQueueSelectFire
+  io.queueSelectRequest := observedQueueSelectRequest
+  io.queueSelectAcceptedCycle := observedQueueSelectAcceptedCycle
+  io.queueSelectedIndex := observedQueueSelectedIndex
+  io.queueSelectedAge := observedQueueSelectedAge
+  io.queueSelectedPriority := observedQueueSelectedPriority
+  io.queueEligibleCount := observedQueueEligibleCount
+  io.queueOccupancyBefore := observedQueueOccupancyBefore
+  io.queueOccupancyAfter := observedQueueOccupancyAfter
+  io.queuePolicyId := observedQueuePolicyId
 
   io.parentRequestFire :=
     observedParentRequestValid && observedParentRequestReady

@@ -14,7 +14,7 @@ from varp.workbench_support import strict_json_bytes
 
 REGISTRY = Path("schemas/g10/raw_evidence_registry.json")
 REGISTRY_SHA256 = (
-    "5f7d89027a09c69fbdadde29de4aa0f88d37e81f94cbb42762bc491517992b42"
+    "1ef2057f15726964676f0ffc9aa3cd5bb7832de8e79477b0791fcd963cbb2e59"
 )
 UINT64_MAX = (1 << 64) - 1
 BACKEND_KEYS = {
@@ -89,6 +89,8 @@ def _load_registry(project_root: Path) -> dict[str, Any]:
         "consumer_events.csv",
         "clock_events.csv",
         "occupancy_events.csv",
+        "queue_warmup_events.csv",
+        "queue_events.csv",
     }
     if set(registry["ledgers"]) != expected_files:
         raise ValueError("G10 raw-evidence ledger inventory is not closed")
@@ -783,6 +785,119 @@ def _validate_occupancy(
     return clock_keys, phases, count
 
 
+def _validate_queue(
+    rows: Iterable[dict[str, int | str]],
+    *,
+    epoch: int,
+    topology: str,
+    bursts: dict[tuple[int, int, int], dict[str, int | str]] | None,
+    warmup_clock_phases: dict[tuple[int, int], int] | None = None,
+) -> tuple[
+    dict[str, set[tuple[int, int]]],
+    dict[str, dict[tuple[int, int], int]],
+    int,
+    int,
+]:
+    domain = "main" if topology == "direct" else "memory"
+    clock_keys = {item: set() for item in DOMAINS}
+    phases = {item: {} for item in DOMAINS}
+    lifecycles: dict[tuple[int, int], list[dict[str, int | str]]] = {}
+    edge_state: dict[tuple[int, int], tuple[int, int, int, int]] = {}
+    policy_ids: set[int] = set()
+    count = 0
+    contention = 0
+    for row in rows:
+        key = (
+            int(row["traffic_class"]),
+            int(row["request_id"]),
+        )
+        event = str(row["event"])
+        accept_fire = int(row["accept_fire"])
+        select_fire = int(row["select_fire"])
+        before = int(row["occupancy_before"])
+        after = int(row["occupancy_after"])
+        eligible = int(row["eligible_count"])
+        canonical = _clock_key(row, "domain_cycle")
+        state = (before, after, accept_fire, select_fire)
+        if (
+            int(row["epoch"]) != epoch
+            or int(row["traffic_class"]) not in (0, 1)
+            or int(row["policy_id"]) not in (0, 1, 2)
+            or accept_fire not in (0, 1)
+            or select_fire not in (0, 1)
+            or after != before + accept_fire - select_fire
+            or eligible != before
+            or event == "accept" and accept_fire != 1
+            or event == "select" and select_fire != 1
+            or canonical in edge_state and edge_state[canonical] != state
+            or int(row["run_phase"])
+            not in ((2,) if epoch == 0 else (4, 5, 6, 7))
+        ):
+            raise ValueError("G10 queue transition mismatch")
+        edge_state[canonical] = state
+        policy_ids.add(int(row["policy_id"]))
+        if event == "accept":
+            if (
+                int(row["accepted_rtl_cycle"]) != int(row["rtl_cycle"])
+                or int(row["selected_age"]) != 0
+                or int(row["index"]) != before - select_fire
+            ):
+                raise ValueError("G10 queue acceptance semantics mismatch")
+        else:
+            if (
+                before == 0
+                or int(row["index"]) >= before
+                or int(row["rtl_cycle"])
+                - int(row["accepted_rtl_cycle"])
+                != int(row["selected_age"])
+            ):
+                raise ValueError("G10 queue selection semantics mismatch")
+            if eligible > 1:
+                contention += 1
+        if warmup_clock_phases is not None:
+            if warmup_clock_phases.get(canonical) != int(row["run_phase"]):
+                raise ValueError("G10 warmup queue clock join mismatch")
+        else:
+            clock_keys[domain].add(canonical)
+            phases[domain][canonical] = int(row["run_phase"])
+        lifecycles.setdefault(key, []).append(row)
+        count += 1
+    if not lifecycles:
+        raise ValueError("G10 queue evidence is empty")
+    for key, events in lifecycles.items():
+        if [row["event"] for row in events] != ["accept", "select"]:
+            raise ValueError("G10 queue lifecycle order mismatch")
+        accept, select = events
+        if (
+            accept["sequence_id"] != select["sequence_id"]
+            or accept["external_burst_index"]
+            != select["external_burst_index"]
+            or accept["accepted_rtl_cycle"]
+            != select["accepted_rtl_cycle"]
+            or accept["priority"] != select["priority"]
+            or accept["policy_id"] != select["policy_id"]
+        ):
+            raise ValueError("G10 queue lifecycle semantics mismatch")
+        if bursts is not None:
+            matching = [
+                burst
+                for burst_key, burst in bursts.items()
+                if burst_key[:2] == key
+            ]
+            if not matching or any(
+                select["sequence_id"] != burst["sequence_id"]
+                for burst in matching
+            ):
+                raise ValueError("G10 queue/burst coverage mismatch")
+    if len(policy_ids) != 1:
+        raise ValueError("G10 queue policy identity mismatch")
+    if bursts is not None and set(lifecycles) != {
+        key[:2] for key in bursts
+    }:
+        raise ValueError("G10 queue/burst coverage mismatch")
+    return clock_keys, phases, count, contention
+
+
 def _merge_clock_keys(
     target: dict[str, set[tuple[int, int]]],
     source: dict[str, set[tuple[int, int]]],
@@ -924,6 +1039,8 @@ def validate_raw_evidence(
     dram_rows = list(read("dram_events.csv"))
     response_rows = list(read("response_events.csv"))
     consumer_rows = list(read("consumer_events.csv"))
+    queue_warmup_rows = list(read("queue_warmup_events.csv"))
+    queue_rows = list(read("queue_events.csv"))
 
     warmup_state, required, warmup_counts = _validate_warmup(
         warmup_rows, backend, first_active, periods
@@ -934,6 +1051,30 @@ def validate_raw_evidence(
     _merge_clock_keys(required, lifecycle_keys)
     bursts, burst_keys = _validate_bursts(burst_rows, demands, backend)
     _merge_clock_keys(required, burst_keys)
+    warmup_queue_domain = (
+        "main" if backend["topology"] == "direct" else "memory"
+    )
+    warmup_queue_clock_phases = {
+        _clock_key(row, "domain_cycle"): int(row["run_phase"])
+        for row in warmup_rows
+        if row["event"] == f"clock_{warmup_queue_domain}"
+    }
+    _, _, warmup_queue_count, warmup_queue_contention = _validate_queue(
+        queue_warmup_rows,
+        epoch=0,
+        topology=backend["topology"],
+        bursts=None,
+        warmup_clock_phases=warmup_queue_clock_phases,
+    )
+    queue_keys, queue_phases, queue_count, queue_contention = (
+        _validate_queue(
+            queue_rows,
+            epoch=1,
+            topology=backend["topology"],
+            bursts=bursts,
+        )
+    )
+    _merge_clock_keys(required, queue_keys)
     native_keys, burst_completion = _validate_native_lifecycle(
         mapping_rows, dram_rows, bursts, backend
     )
@@ -949,6 +1090,14 @@ def validate_raw_evidence(
         read("occupancy_events.csv")
     )
     _merge_clock_keys(required, occupancy_keys)
+    for domain in DOMAINS:
+        for key, phase in queue_phases[domain].items():
+            if (
+                key in occupancy_phases[domain]
+                and occupancy_phases[domain][key] != phase
+            ):
+                raise ValueError("G10 queue/occupancy phase mismatch")
+            occupancy_phases[domain][key] = phase
     clock_counts, final_clock_state = _validate_clocks(
         read("clock_events.csv"),
         warmup_state,
@@ -974,6 +1123,10 @@ def validate_raw_evidence(
         "measured_native_transactions": len(mapping_rows),
         "measured_dram_events": len(dram_rows),
         "occupancy_samples": occupancy_count,
+        "warmup_queue_events": warmup_queue_count,
+        "measured_queue_events": queue_count,
+        "warmup_queue_contention_selections": warmup_queue_contention,
+        "measured_queue_contention_selections": queue_contention,
         "measured_clock_edges": clock_counts,
         "warmup_event_counts": warmup_counts,
         "valid": True,
